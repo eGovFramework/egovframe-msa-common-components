@@ -124,20 +124,17 @@ public class EgovRoleInfoServiceImpl extends EgovAbstractServiceImpl implements 
     public RoleInfoVO insert(RoleInfoVO roleInfoVO) {
         try {
             String roleTy = roleInfoVO.getRoleTy();
-            if ("method".equals(roleTy)) {
-                roleInfoVO.setRoleCode("mtd-".concat(idgenService.getNextStringId()));
-                roleInfoVO.setRoleCreatDe(LocalDateTime.now().format(formatter));
-            } else if ("pointcut".equals(roleTy)) {
-                roleInfoVO.setRoleCode("pct-".concat(idgenService.getNextStringId()));
-                roleInfoVO.setRoleCreatDe(LocalDateTime.now().format(formatter));
-            } else {
-                roleInfoVO.setRoleCode("web-".concat(idgenService.getNextStringId()));
-                roleInfoVO.setRoleCreatDe(LocalDateTime.now().format(formatter));
-            }
+            String prefix = "method".equals(roleTy) ? "mtd-" : "pointcut".equals(roleTy) ? "pct-" : "web-";
+            // 채번 테이블(ROLE_ID)이 기존 데이터보다 뒤처져도 기존 롤을 덮어쓰지 않도록 사용 중인 코드는 건너뛴다
+            String roleCode;
+            do {
+                roleCode = prefix.concat(idgenService.getNextStringId());
+            } while (repository.existsById(roleCode));
+            roleInfoVO.setRoleCode(roleCode);
+            roleInfoVO.setRoleCreatDe(LocalDateTime.now().format(formatter));
 
             RoleInfo roleInfo = EgovRoleInfoUtility.roleVOToEntity(roleInfoVO);
             return EgovRoleInfoUtility.roleEntityToVO(repository.save(roleInfo));
-        //2026.02.28 KISA 보안취약점 조치
         } catch (FdlException ex) {
             leaveaTrace("fail.common.insert");
             return null;
@@ -173,7 +170,7 @@ public class EgovRoleInfoServiceImpl extends EgovAbstractServiceImpl implements 
         if (userInfo == null || ObjectUtils.isEmpty(userInfo.get("uniqId"))) {
             throw new IllegalStateException("인증 정보가 없습니다.");
         }
-        // 2026.07.13 KISA 보안취약점 조치 - 권한 마스터 데이터는 인증된 사용자만 접근
+        // 권한 마스터 데이터는 인증된 사용자만 접근
     }
 
 }

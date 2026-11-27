@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comUssOlpQmc.comUssOlpQri.title}+' '+#{comUssOlpQmc.comUssOlpQnn.regist.statistics}"></title>
     <div th:replace="~{uss/olp/qri/fragement/linkFragment}"></div>
     <style>
-        .g_bar{
+        .g_bar {
             display: block;
             width: 100%;
             background-color: whitesmoke;
@@ -35,13 +35,14 @@
         </dl>
     </div>
 
-    <h3 class="sec-tit" th:text="#{comUssOlpQmc.comUssOlpQri.title}+' '+#{comUssOlpQmc.comUssOlpQnn.regist.statistics}"></h3>
+    <h3 class="sec-tit"
+        th:text="#{comUssOlpQmc.comUssOlpQri.title}+' '+#{comUssOlpQmc.comUssOlpQnn.regist.statistics}"></h3>
 
     <div class="krds-table-wrap" id="qustnrResult"></div>
 
 </div>
 
-<script th:inline="javascript" defer>
+<script defer th:inline="javascript">
     function escapeHtml(s) {
         if (s === null || s === undefined) return '';
         return String(s)
@@ -72,7 +73,7 @@
                 document.getElementById('qustnrPurps').textContent = qestnrInfo.qustnrPurps;
                 document.getElementById('qustnrWritingGuidanceCn').textContent = qestnrInfo.qustnrWritingGuidanceCn;
                 document.getElementById('qustnrTrget').textContent = qestnrInfo.qustnrTrgetNm;
-                document.getElementById('qustnrDe').textContent = qestnrInfo.qustnrBgnde+' ~ '+qestnrInfo.qustnrEndde;
+                document.getElementById('qustnrDe').textContent = qestnrInfo.qustnrBgnde + ' ~ ' + qestnrInfo.qustnrEndde;
 
                 const qustnrQesitmList = response.qustnrQesitmList;
                 const qustnrIemList = response.qustnrIemList;
@@ -81,39 +82,39 @@
 
                 let html = '';
 
-                if(qustnrQesitmList.length === 0){
+                if (qustnrQesitmList.length === 0) {
                     html = `<tr><td colspan="6">[(#{info.nodata.msg})]</td></tr>`
-                }else {
-                    qustnrQesitmList.forEach(function(qustnrQesitm, index) {
+                } else {
+                    qustnrQesitmList.forEach(function (qustnrQesitm, index) {
                         const number = index + 1;
                         html += '<table class="tbl col data">';
-                        html += '<caption>'+qustnrQesitm.length+'</caption>';
-                        html += '<thead><tr><th colspan="4">'+number+'. '+escapeHtml(qustnrQesitm.qestnCn)+'</th></tr></thead>';
+                        html += '<caption class="sr-only">' + escapeHtml(qustnrQesitm.qestnCn) + '</caption>';
+                        html += '<thead><tr><th colspan="4">' + number + '. ' + escapeHtml(qustnrQesitm.qestnCn) + '</th></tr></thead>';
                         html += '<tbody>';
 
-                        qustnrIemList.forEach(function(qustnrIem) {
+                        qustnrIemList.forEach(function (qustnrIem) {
                             if (qustnrQesitm.qustnrQesitmId === qustnrIem.qustnrQesitmId) {
-                                qustnrRspnsResultMCStats.forEach(function(qustnrRspnsResultMC) {
+                                qustnrRspnsResultMCStats.forEach(function (qustnrRspnsResultMC) {
                                     if (qustnrIem.qustnrIemId === qustnrRspnsResultMC.qustnrIemId) {
                                         if (qustnrRspnsResultMC.qustnrIemIdCount !== 0) {
                                             html += '<tr>';
-                                            html += '<th scope="row" style="width: 30%">'+escapeHtml(qustnrRspnsResultMC.iemCn)+'</th>';
+                                            html += '<th scope="row" style="width: 30%">' + escapeHtml(qustnrRspnsResultMC.iemCn) + '</th>';
                                             html += '<td style="width: 40%">';
                                             html += '<span class="g_bar">';
-                                            html += '<span style="width: '+qustnrRspnsResultMC.qustnrIemIdPercent+'%; display: block; background-color: #1D56BC; height:1rem;"></span>';
+                                            html += '<span style="width: ' + qustnrRspnsResultMC.qustnrIemIdPercent + '%; display: block; background-color: #1D56BC; height:1rem;"></span>';
                                             html += '</span>';
                                             html += '</td>';
-                                            html += '<td style="text-align: center; width: 30%">'+qustnrRspnsResultMC.qustnrIemIdPercent+'%</td>';
+                                            html += '<td style="text-align: center; width: 30%">' + qustnrRspnsResultMC.qustnrIemIdPercent + '%</td>';
                                             html += '</tr>';
                                         } else {
                                             html += '<tr>';
-                                            html += '<th scope="row" style="width: 30%">'+escapeHtml(qustnrRspnsResultMC.iemCn)+'</th>';
+                                            html += '<th scope="row" style="width: 30%">' + escapeHtml(qustnrRspnsResultMC.iemCn) + '</th>';
                                             html += '<td style="width: 40%">';
                                             html += '<span class="g_bar">';
-                                            html += '<span style="width: '+qustnrRspnsResultMC.qustnrIemIdCount+'%; display: block; background-color: #1D56BC; height:1rem;"></span>';
+                                            html += '<span style="width: ' + qustnrRspnsResultMC.qustnrIemIdCount + '%; display: block; background-color: #1D56BC; height:1rem;"></span>';
                                             html += '</span>';
                                             html += '</td>';
-                                            html += '<td style="text-align: center; width: 30%">'+qustnrRspnsResultMC.qustnrIemIdCount+'%</td>';
+                                            html += '<td style="text-align: center; width: 30%">' + qustnrRspnsResultMC.qustnrIemIdCount + '%</td>';
                                             html += '</tr>';
                                         }
                                     }
@@ -121,10 +122,10 @@
                             }
                         });
 
-                        qustnrRspnsResultESStats.forEach(function(qustnrRspnsResultES) {
+                        qustnrRspnsResultESStats.forEach(function (qustnrRspnsResultES) {
                             if (qustnrQesitm.qustnrQesitmId === qustnrRspnsResultES.qustnrQesitmId) {
                                 html += '<tr>';
-                                html += '<th scope="row" colspan="4" style="width: 100%">'+escapeHtml(qustnrRspnsResultES.respondAnswerCn)+'</th>';
+                                html += '<th scope="row" colspan="4" style="width: 100%">' + escapeHtml(qustnrRspnsResultES.respondAnswerCn) + '</th>';
                                 html += '</tr>';
                             }
                         });

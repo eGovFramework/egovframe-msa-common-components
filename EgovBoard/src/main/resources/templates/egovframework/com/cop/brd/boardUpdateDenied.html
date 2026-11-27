@@ -1,21 +1,48 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"/>
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title>게시글 수정</title>
 </head>
 <body>
-<script th:inline="javascript">
-    /*<![CDATA[*/
-    (function () {
-        var m = /*[[${errorMessage}]]*/ '';
-        if (typeof m !== 'string') {
-            m = '';
-        }
-        alert(m || '요청을 처리할 수 없습니다.');
-        history.back();
-    })();
-    /*]]>*/
-</script>
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
+</div>
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
+
+                        <div id="container">
+                            <script th:inline="javascript">
+                                /*<![CDATA[*/
+                                (function () {
+                                    var m = /*[[${errorMessage}]]*/ '';
+                                    if (typeof m !== 'string') {
+                                        m = '';
+                                    }
+                                    alert(m || '요청을 처리할 수 없습니다.');
+                                    history.back();
+                                })();
+                                /*]]>*/
+                            </script>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
 </body>
 </html>

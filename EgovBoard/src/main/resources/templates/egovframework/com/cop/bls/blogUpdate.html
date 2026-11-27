@@ -1,148 +1,185 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comCopBlog.blogMasterVO.title}+' '+#{title.update}"></title>
     <div th:replace="~{cop/bls/fragment/linkFragment}"></div>
 </head>
 
 <body>
-<div id="container">
-    <nav class="krds-breadcrumb-wrap" aria-label="브레드크럼" id="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="home"><a href="/" class="txt">홈</a></li>
-            <li th:text="#{comCmm.cop.title}">협업</li>
-        </ol>
-    </nav>
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
+</div>
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
 
-    <h2 class="heading-l" style="margin-bottom: 2rem;"><span th:text="#{comCopBlog.blogMasterVO.title}+' '+#{title.update}"></span></h2>
+                        <div id="container">
+                            <nav aria-label="브레드크럼" class="krds-breadcrumb-wrap" id="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="home"><a class="txt" href="/" th:text="#{comCmm.home.title}"></a></li>
+                                    <li th:text="#{comCmm.cop.title}"></li>
+                                </ol>
+                            </nav>
 
-    <form id="updateForm" name="updateForm" th:object="${blogVO}">
-    <input type="hidden" th:id="blogId" th:name="blogId" th:value="${blogVO.blogId}"/>
-    <input type="hidden" th:id="searchCondition" th:name="searchCondition" th:value="${blogVO.searchCondition}"/>
-    <input type="hidden" th:id="searchKeyword" th:name="searchKeyword" th:value="${blogVO.searchKeyword}"/>
+                            <h1 class="h-tit"><span
+                                    th:text="#{comCopBlog.blogMasterVO.title}+' '+#{title.update}"></span></h1>
 
-        <div class="conts-wrap">
-            <div class="fieldset input-form">
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="blogNm" th:text="#{comCopBlog.blogMasterVO.regist.blogNm}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <input type="text" id="blogNm" name="blogNm" class="krds-input" maxlength="70"
-                               th:field="*{blogNm}"
-                               th:placeholder="#{comCopBlog.blogMasterVO.regist.blogNm}+' '+#{input.input}">
-                    </div>
-                    <p class="form-hint-invalid" id="blogNmError" style="display:none"></p>
-                </div>
+                            <form id="updateForm" name="updateForm" th:object="${blogVO}">
+                                <input th:id="blogId" th:name="blogId" th:value="${blogVO.blogId}" type="hidden"/>
+                                <input th:id="searchCondition" th:name="searchCondition"
+                                       th:value="${blogVO.searchCondition}"
+                                       type="hidden"/>
+                                <input th:id="searchKeyword" th:name="searchKeyword" th:value="${blogVO.searchKeyword}"
+                                       type="hidden"/>
 
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="blogIntrcn" th:text="#{comCopBlog.blogMasterVO.regist.blogIntrcn}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <div class="textarea-wrap">
-                                <textarea id="blogIntrcn" name="blogIntrcn" maxlength="200" class="krds-input"
+                                <div class="conts-wrap">
+                                    <div class="fieldset input-form">
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="blogNm"
+                                                       th:text="#{comCopBlog.blogMasterVO.regist.blogNm}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <input class="krds-input" id="blogNm" maxlength="70" name="blogNm"
+                                                       th:field="*{blogNm}"
+                                                       th:placeholder="#{comCopBlog.blogMasterVO.regist.blogNm}+' '+#{input.input}"
+                                                       type="text">
+                                            </div>
+                                            <p class="form-hint-invalid" id="blogNmError" style="display:none"></p>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="blogIntrcn"
+                                                       th:text="#{comCopBlog.blogMasterVO.regist.blogIntrcn}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <div class="textarea-wrap">
+                                <textarea class="krds-input" id="blogIntrcn" maxlength="200" name="blogIntrcn"
                                           th:field="*{blogIntrcn}"
                                           th:placeholder="#{comCopBlog.blogMasterVO.regist.blogIntrcn}+' '+#{input.input}"></textarea>
-                            <p class="textarea-count">
-                                <span id="textCount" class="text-primary">0</span>
-                                <span class="text-num">/200</span></p>
+                                                    <p class="textarea-count">
+                                                        <span class="text-primary" id="textCount">0</span>
+                                                        <span class="text-num">/200</span></p>
+                                                </div>
+                                            </div>
+                                            <p class="form-hint-invalid" id="blogIntrcnError" style="display:none"></p>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="useAt"
+                                                       th:text="#{comCopBlog.blogMasterVO.regist.useAt}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <select class="krds-form-select" id="useAt" name="useAt"
+                                                        th:title="#{comCopBlog.blogMasterVO.regist.useAt}"></select>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                    <div class="page-btn-wrap">
+                                        <button class="krds-btn medium tertiary" th:onclick="blogList()"
+                                                th:text="#{button.list}"
+                                                type="button"></button>
+                                        <button class="krds-btn medium" th:onclick="blogUpdate()"
+                                                th:text="#{button.update}"
+                                                type="button"></button>
+                                    </div>
+                                </div>
+                            </form>
                         </div>
-                    </div>
-                    <p class="form-hint-invalid" id="blogIntrcnError" style="display:none"></p>
-                </div>
 
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="useAt" th:text="#{comCopBlog.blogMasterVO.regist.useAt}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <select class="krds-form-select" id="useAt" name="useAt" th:title="#{comCopBlog.blogMasterVO.regist.useAt}"></select>
+                        <script defer th:inline="javascript">
+                            $(document).ready(function () {
+                                blogDetail();
+
+                                $('#blogIntrcn').on('input', function () {
+                                    $('#textCount').text($(this).val().length);
+                                });
+                            });
+
+                            function blogList() {
+                                $(location).attr('href', '/cop/bls/blogListView');
+                            }
+
+                            function blogDetail() {
+                                $.ajax({
+                                    url: '/cop/bls/blogDetail',
+                                    method: 'POST',
+                                    data: $('#updateForm').serialize()
+                                }).done(function (response) {
+                                    if (response.status !== 'success') { // 오류·권한 없음 응답은 화면에 채우지 않는다
+                                        alert('[(#{fail.request.msg})]');
+                                        blogList();
+                                    } else {
+                                        $('#blogNm').val(response.result.blogNm);
+                                        let blogIntrcn = $('#blogIntrcn');
+                                        blogIntrcn.val(response.result.blogIntrcn);
+                                        $('#textCount').text(blogIntrcn.val().length);
+                                        let html = '';
+                                        if (response.result.useAt === 'Y') {
+                                            html += '<option value="Y" selected>[(#{input.yes})]</option>';
+                                            html += '<option value="N">[(#{input.no})]</option>';
+                                        } else {
+                                            html += '<option value="Y">[(#{input.yes})]</option>';
+                                            html += '<option value="N" selected>[(#{input.no})]</option>';
+                                        }
+                                        $('#useAt').html(html);
+                                    }
+                                }).fail(function (jqXHR, textStatus, errorThrown) {
+                                    console.error("Error details:", textStatus, errorThrown);
+                                    alert('[(#{fail.common.msg})]');
+                                });
+                            }
+
+                            function blogUpdate() {
+                                if (confirm('[(#{common.update.msg})]')) {
+                                    $('#blogNmError, #blogIntrcnError').text('');
+                                    $('#blogNmError, #blogIntrcnError').css('display', 'none');
+                                    $.ajax({
+                                        url: '/cop/bls/blogUpdate',
+                                        method: 'POST',
+                                        data: $('#updateForm').serialize()
+                                    }).done(function (response) {
+                                        if (response.status === 'valid') {
+                                            $.each(response.errors, function (key, value) {
+                                                $('#' + key + 'Error').text(value);
+                                                $('#' + key + 'Error').css('display', 'block');
+                                            });
+                                        } else if (response.status !== 'success') { // 처리 실패(오류 응답 포함)는 성공으로 안내하지 않는다
+                                            alert('[(#{fail.common.update})]');
+                                            blogList();
+                                        } else {
+                                            alert('[(#{success.common.update})]');
+                                            blogList();
+                                        }
+                                    }).fail(function (jqXHR, textStatus, errorThrown) {
+                                        console.error("Error details:", textStatus, errorThrown);
+                                        alert('[(#{fail.common.msg})]');
+                                    });
+                                }
+                            }
+                        </script>
+
+
                     </div>
                 </div>
-
-            </div>
-            <div class="page-btn-wrap">
-                <button type="button" class="krds-btn medium tertiary" th:text="#{button.list}" th:onclick="blogList()"></button>
-                <button type="button" class="krds-btn medium" th:text="#{button.update}" th:onclick="blogUpdate()"></button>
             </div>
         </div>
-    </form>
+    </main>
 </div>
-
-<script th:inline="javascript" defer>
-    $(document).ready(function() {
-        blogDetail();
-
-        $('#blogIntrcn').on('input', function() {
-            $('#textCount').text($(this).val().length);
-        });
-    });
-
-    function blogList() {
-        $(location).attr('href', '/cop/bls/blogListView');
-    }
-
-    function blogDetail() {
-        $.ajax({
-            url: '/cop/bls/blogDetail',
-            method: 'POST',
-            data: $('#updateForm').serialize()
-        }).done(function(response) {
-            if (response.status === 'error') {
-                alert('[(#{fail.request.msg})]');
-                blogList();
-            } else {
-                $('#blogNm').val(response.result.blogNm);
-                let blogIntrcn = $('#blogIntrcn');
-                blogIntrcn.val(response.result.blogIntrcn);
-                $('#textCount').text(blogIntrcn.val().length);
-                let html = '';
-                if (response.result.useAt === 'Y') {
-                    html += '<option value="Y" selected>[(#{input.yes})]</option>';
-                    html += '<option value="N">[(#{input.no})]</option>';
-                } else {
-                    html += '<option value="Y">[(#{input.yes})]</option>';
-                    html += '<option value="N" selected>[(#{input.no})]</option>';
-                }
-                $('#useAt').html(html);
-            }
-        }).fail(function(jqXHR, textStatus, errorThrown) {
-            console.error("Error details:", textStatus, errorThrown);
-            alert('[(#{fail.common.msg})]');
-        });
-    }
-
-    function blogUpdate() {
-        if (confirm('[(#{common.update.msg})]')) {
-            $('#blogNmError, #blogIntrcnError').text('');
-            $('#blogNmError, #blogIntrcnError').css('display','none');
-            $.ajax({
-                url: '/cop/bls/blogUpdate',
-                method: 'POST',
-                data: $('#updateForm').serialize()
-            }).done(function(response) {
-                if(response.status === 'valid') {
-                    $.each(response.errors, function(key, value) {
-                        $('#'+key+'Error').text(value);
-                        $('#'+key+'Error').css('display','block');
-                    });
-                } else if (response.status === 'error') {
-                    alert('[(#{fail.common.update})]');
-                    blogList();
-                } else {
-                    alert('[(#{success.common.update})]');
-                    blogList();
-                }
-            }).fail(function(jqXHR, textStatus, errorThrown) {
-                console.error("Error details:", textStatus, errorThrown);
-                alert('[(#{fail.common.msg})]');
-            });
-        }
-    }
-</script>
-
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
 </body>
 </html>

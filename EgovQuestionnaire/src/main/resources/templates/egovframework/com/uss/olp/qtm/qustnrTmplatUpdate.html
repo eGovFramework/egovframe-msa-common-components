@@ -1,244 +1,295 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comUssOlpQtm.title}+' '+#{title.update}"></title>
     <div th:replace="~{uss/olp/qtm/fragement/linkFragment}"></div>
 </head>
 
 <body>
-<div id="container">
-    <nav class="krds-breadcrumb-wrap" aria-label="브레드크럼" id="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="home"><a href="/" class="txt" th:text="#{comCmm.home.title}"></a></li>
-            <li th:text="#{comCmm.uss.title}"></li>
-        </ol>
-    </nav>
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
+</div>
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
 
-    <h2 class="heading-large"><span th:text="#{comUssOlpQtm.title}+' '+#{title.update}"></span></h2>
+                        <div id="container">
+                            <nav aria-label="브레드크럼" class="krds-breadcrumb-wrap" id="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="home"><a class="txt" href="/" th:text="#{comCmm.home.title}"></a></li>
+                                    <li th:text="#{comCmm.uss.title}"></li>
+                                </ol>
+                            </nav>
 
-    <form id="updateForm" name="updateForm" enctype="multipart/form-data" th:object="${qustnrTmplatVO}">
-    <input type="hidden" th:id="qustnrTmplatId" th:name="qustnrTmplatId" th:value="${qustnrTmplatVO.qustnrTmplatId}"/>
+                            <h1 class="h-tit"><span th:text="#{comUssOlpQtm.title}+' '+#{title.update}"></span>
+                            </h1>
 
-        <div class="conts-wrap">
-            <div class="fieldset input-form">
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="qustnrTmplatTy" th:text="#{comUssOlpQtm.regist.qestnrTmplatTy}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <input type="text" id="qustnrTmplatTy" name="qustnrTmplatTy" class="krds-input" maxlength="100"
-                               th:field="*{qustnrTmplatTy}"
-                               th:placeholder="#{comUssOlpQtm.regist.qestnrTmplatTy}+' '+#{input.input}"/>
-                    </div>
-                    <p class="form-hint-invalid" id="qustnrTmplatTyError" style="display:none"></p>
-                </div>
+                            <form enctype="multipart/form-data" id="updateForm" name="updateForm"
+                                  th:object="${qustnrTmplatVO}">
+                                <input th:id="qustnrTmplatId" th:name="qustnrTmplatId"
+                                       th:value="${qustnrTmplatVO.qustnrTmplatId}"
+                                       type="hidden"/>
 
-                <div class="form-group">
-                    <div class="krds-file-upload">
-                        <div class="file-upload" id="fileUploadArea">
-                            <p class="txt" th:text="#{comUssOlpQtm.alert.image}"></p>
-                            <div class="file-upload-btn-wrap">
-                                <input type="file" name="qustnrTmplatImageInfo" id="fileUpload" accept="image/*" hidden>
-                                <label for="fileUpload" class="krds-btn medium">
-                                    <button type="button" th:text="#{input.cSelect}"><i class="svg-icon ico-upload"></i></button>
-                                </label>
-                            </div>
+                                <div class="conts-wrap">
+                                    <div class="fieldset input-form">
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="qustnrTmplatTy"
+                                                       th:text="#{comUssOlpQtm.regist.qestnrTmplatTy}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <input class="krds-input" id="qustnrTmplatTy" maxlength="100"
+                                                       name="qustnrTmplatTy" th:field="*{qustnrTmplatTy}"
+                                                       th:placeholder="#{comUssOlpQtm.regist.qestnrTmplatTy}+' '+#{input.input}"
+                                                       type="text"/>
+                                            </div>
+                                            <p class="form-hint-invalid" id="qustnrTmplatTyError"
+                                               style="display:none"></p>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="krds-file-upload">
+                                                <div class="file-upload" id="fileUploadArea">
+                                                    <p class="txt" th:text="#{comUssOlpQtm.alert.image}"></p>
+                                                    <div class="file-upload-btn-wrap">
+                                                        <input accept="image/*" hidden id="fileUpload"
+                                                               name="qustnrTmplatImageInfo" type="file">
+                                                        <label class="krds-btn medium" for="fileUpload">
+                                                            <button th:text="#{input.cSelect}" type="button"><i
+                                                                    class="svg-icon ico-upload"></i></button>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="file-upload-result file-list" style="display: none">
+                                                    <ul class="upload-list" id="fileUploadList"></ul>
+                                                </div>
+                                            </div>
+                                            <p class="form-hint-invalid" id="qustnrTmplatImageMessage"
+                                               style="display:none"></p>
+                                            <input th:id="qustnrTmplatImageState" th:name="qustnrTmplatImageState"
+                                                   type="hidden"/>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="qustnrTmplatDc"
+                                                       th:text="#{comUssOlpQtm.regist.qestnrTmplatCn}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <div class="textarea-wrap">
+                                                    <textarea class="krds-input" id="qustnrTmplatDc" maxlength="1000"
+                                                              name="qustnrTmplatDc"
+                                                              th:placeholder="#{comUssOlpQtm.regist.qestnrTmplatCn}+' '+#{input.input}"></textarea>
+                                                    <p class="textarea-count">
+                                                        <span class="text-primary" id="textCount">0</span>
+                                                        <span class="text-num">/1000</span></p>
+                                                </div>
+                                            </div>
+                                            <p class="form-hint-invalid" id="qustnrTmplatDcError"
+                                               style="display:none"></p>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="qustnrTmplatPathNm"
+                                                       th:text="#{comUssOlpQtm.regist.qestnrTmplatCours}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <input class="krds-input" id="qustnrTmplatPathNm" maxlength="100"
+                                                       name="qustnrTmplatPathNm" th:field="*{qustnrTmplatPathNm}"
+                                                       th:placeholder="#{comUssOlpQtm.regist.qestnrTmplatCours}+' '+#{input.input}"
+                                                       type="text"/>
+                                            </div>
+                                            <p class="form-hint-invalid" id="qustnrTmplatPathNmError"
+                                               style="display:none"></p>
+                                        </div>
+
+                                    </div>
+                                    <div class="page-btn-wrap">
+                                        <button class="krds-btn medium tertiary" th:onclick="qustnrTmplatList()"
+                                                th:text="#{button.list}"
+                                                type="button"></button>
+                                        <button class="krds-btn medium" th:onclick="qustnrTmplatUpdate()"
+                                                th:text="#{button.update}"
+                                                type="button"></button>
+                                    </div>
+                                </div>
+
+                            </form>
                         </div>
-                        <div class="file-upload-result file-list" style="display: none">
-                            <ul class="upload-list" id="fileUploadList"></ul>
-                        </div>
-                    </div>
-                    <p class="form-hint-invalid" id="qustnrTmplatImageMessage" style="display:none"></p>
-                    <input type="hidden" th:id="qustnrTmplatImageState" th:name="qustnrTmplatImageState"/>
-                </div>
 
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="qustnrTmplatDc" th:text="#{comUssOlpQtm.regist.qestnrTmplatCn}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <div class="textarea-wrap">
-                            <textarea id="qustnrTmplatDc" name="qustnrTmplatDc" maxlength="1000" class="krds-input"
-                                      th:placeholder="#{comUssOlpQtm.regist.qestnrTmplatCn}+' '+#{input.input}"></textarea>
-                            <p class="textarea-count">
-                                <span id="textCount" class="text-primary">0</span>
-                                <span class="text-num">/1000</span></p>
-                        </div>
-                    </div>
-                    <p class="form-hint-invalid" id="qustnrTmplatDcError" style="display:none"></p>
-                </div>
+                        <script defer th:inline="javascript">
+                            function escapeHtml(str) {
+                                if (str === null || str === undefined) return '';
+                                return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                            }
 
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="qustnrTmplatPathNm" th:text="#{comUssOlpQtm.regist.qestnrTmplatCours}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <input type="text" id="qustnrTmplatPathNm" name="qustnrTmplatPathNm" class="krds-input" maxlength="100"
-                               th:field="*{qustnrTmplatPathNm}"
-                               th:placeholder="#{comUssOlpQtm.regist.qestnrTmplatCours}+' '+#{input.input}"/>
-                    </div>
-                    <p class="form-hint-invalid" id="qustnrTmplatPathNmError" style="display:none"></p>
-                </div>
+                            document.addEventListener('DOMContentLoaded', function () {
+                                qustnrTmplatDetail();
 
-            </div>
-            <div class="page-btn-wrap">
-                <button type="button" class="krds-btn medium tertiary" th:text="#{button.list}" th:onclick="qustnrTmplatList()"></button>
-                <button type="button" class="krds-btn medium" th:text="#{button.update}" th:onclick="qustnrTmplatUpdate()"></button>
+                                const qustnrTmplatDc = document.getElementById('qustnrTmplatDc');
+                                const textCount = document.getElementById('textCount');
+
+                                qustnrTmplatDc.addEventListener('input', function () {
+                                    textCount.textContent = qustnrTmplatDc.value.length;
+                                });
+
+                                const fileUploadArea = document.getElementById('fileUploadArea');
+                                const fileUpload = document.getElementById('fileUpload');
+                                const errorElement = document.getElementById('qustnrTmplatImageMessage');
+                                const uploadResult = document.querySelector('.file-upload-result');
+                                const fileUploadList = document.getElementById('fileUploadList');
+                                const stateElement = document.getElementById('qustnrTmplatImageState');
+
+                                fileUploadArea.addEventListener('dragover', (event) => {
+                                    event.preventDefault();
+                                    fileUploadArea.classList.add('dragover');
+                                });
+
+                                fileUploadArea.addEventListener('dragleave', () => {
+                                    fileUploadArea.classList.remove('dragover');
+                                });
+
+                                fileUploadArea.addEventListener('drop', (event) => {
+                                    event.preventDefault();
+                                    fileUploadArea.classList.remove('dragover');
+                                    handleFile(event.dataTransfer.files);
+                                });
+
+                                fileUpload.addEventListener('change', function () {
+                                    handleFile(this.files);
+                                });
+
+                                function handleFile(files) {
+                                    errorElement.textContent = '';
+                                    errorElement.style.display = 'none';
+                                    fileUploadList.innerHTML = '';
+                                    stateElement.value = '';
+
+                                    if (files.length > 0) {
+                                        const file = files[0];
+                                        const validTypes = ['image/jpeg', 'image/png', 'image/gif'];
+                                        const maxSize = 50 * 1024; // 50KB
+
+                                        if (!validTypes.includes(file.type)) {
+                                            errorElement.textContent = '[(#{errors.file.extension})]';
+                                            errorElement.style.display = 'block';
+                                            return;
+                                        }
+
+                                        if (file.size > maxSize) {
+                                            errorElement.textContent = 'File size exceeds the limit of 50KB.';
+                                            errorElement.style.display = 'block';
+                                            return;
+                                        }
+
+                                        uploadResult.style.display = 'block';
+                                        const fileInfo = `${escapeHtml(file.name)} (${(file.size / 1024).toFixed(2)} KB)`;
+                                        fileUploadList.innerHTML = `<li><div class="file-info">` +
+                                            `<div class="file-name">${fileInfo}</div>` +
+                                            `<div class="btn-wrap"><button type="button" class="krds-btn medium text" onclick="removeFile(this)">삭제 <i class="svg-icon ico-delete-fill"></i></button></div>` +
+                                            `</div></li>`;
+                                    } else {
+                                        errorElement.textContent = '[(#{comUssOlpQtm.regist.egovfile})][(#{comUssOlpQtm.alert.select})]';
+                                        errorElement.style.display = 'block';
+                                        return false;
+                                    }
+                                }
+                            });
+
+                            function removeFile(button) {
+                                document.getElementById('fileUpload').value = '';
+                                button.closest('li').remove();
+                            }
+
+                            function qustnrTmplatList() {
+                                window.location.href = '/uss/olp/qtm/qustnrTmplatListView';
+                            }
+
+                            function qustnrTmplatDetail() {
+                                const updateForm = document.getElementById('updateForm');
+                                const formData = new FormData(updateForm);
+
+                                fetch('/uss/olp/qtm/qustnrTmplatDetail', {
+                                    method: 'POST',
+                                    body: formData
+                                })
+                                    .then(response => response.json())
+                                    .then(response => {
+                                        if (response.status !== 'success') { // 오류·권한 없음 응답은 화면에 채우지 않는다
+                                            alert('[(#{fail.request.msg})]');
+                                            qustnrTmplatList();
+                                        } else {
+                                            document.getElementById('qustnrTmplatTy').value = response.result.qustnrTmplatTy;
+                                            document.getElementById('qustnrTmplatImageState').value = 'update';
+                                            const qustnrTmplatDc = document.getElementById('qustnrTmplatDc');
+                                            qustnrTmplatDc.value = response.result.qustnrTmplatDc;
+                                            document.getElementById('textCount').textContent = qustnrTmplatDc.value.length;
+                                            document.getElementById('qustnrTmplatPathNm').value = response.result.qustnrTmplatPathNm;
+                                        }
+                                    });
+                            }
+
+                            function qustnrTmplatUpdate() {
+                                if (confirm('[(#{common.update.msg})]')) {
+                                    if (document.getElementById('qustnrTmplatImageState').value !== 'update') {
+                                        if (document.getElementById('fileUpload').files.length < 1) {
+                                            document.getElementById('qustnrTmplatImageMessage').textContent = '[(#{comUssOlpQtm.regist.egovfile})][(#{comUssOlpQtm.alert.select})]';
+                                            return false;
+                                        }
+                                    }
+
+                                    const errors = ['qustnrTmplatTyError', 'qustnrTmplatDcError', 'qustnrTmplatPathNmError'];
+                                    errors.forEach(error => {
+                                        document.getElementById(error).textContent = '';
+                                    });
+
+                                    const updateForm = document.getElementById('updateForm');
+                                    const formData = new FormData(updateForm);
+
+                                    fetch('/uss/olp/qtm/qustnrTmplatUpdate', {
+                                        method: 'POST',
+                                        body: formData
+                                    })
+                                        .then(response => response.json())
+                                        .then(response => {
+                                            if (response.status === 'valid') {
+                                                Object.entries(response.errors).forEach(([key, value]) => {
+                                                    const errorElement = document.getElementById(`${key}Error`);
+                                                    if (errorElement) {
+                                                        errorElement.textContent = value;
+                                                        errorElement.style.display = 'block';
+                                                    }
+                                                });
+                                            } else if (response.status !== 'success') { // 처리 실패(오류 응답 포함)는 성공으로 안내하지 않는다
+                                                alert('[(#{fail.common.update})]');
+                                                qustnrTmplatList();
+                                            } else {
+                                                alert('[(#{success.common.update})]');
+                                                qustnrTmplatList();
+                                            }
+                                        });
+                                }
+                            }
+                        </script>
+
+                    </div>
+                </div>
             </div>
         </div>
-    </form>
+    </main>
 </div>
-<script th:inline="javascript" defer>
-    function escapeHtml(str) {
-        if (str === null || str === undefined) return '';
-        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-
-    document.addEventListener('DOMContentLoaded', function() {
-        qustnrTmplatDetail();
-
-        const qustnrTmplatDc = document.getElementById('qustnrTmplatDc');
-        const textCount = document.getElementById('textCount');
-
-        qustnrTmplatDc.addEventListener('input', function() {
-            textCount.textContent = qustnrTmplatDc.value.length;
-        });
-
-        const fileUploadArea = document.getElementById('fileUploadArea');
-        const fileUpload = document.getElementById('fileUpload');
-        const errorElement = document.getElementById('qustnrTmplatImageMessage');
-        const uploadResult = document.querySelector('.file-upload-result');
-        const fileUploadList = document.getElementById('fileUploadList');
-        const stateElement = document.getElementById('qustnrTmplatImageState');
-
-        fileUploadArea.addEventListener('dragover', (event) => {
-            event.preventDefault();
-            fileUploadArea.classList.add('dragover');
-        });
-
-        fileUploadArea.addEventListener('dragleave', () => {
-            fileUploadArea.classList.remove('dragover');
-        });
-
-        fileUploadArea.addEventListener('drop', (event) => {
-            event.preventDefault();
-            fileUploadArea.classList.remove('dragover');
-            handleFile(event.dataTransfer.files);
-        });
-
-        fileUpload.addEventListener('change', function() {
-            handleFile(this.files);
-        });
-
-        function handleFile(files) {
-            errorElement.textContent = '';
-            errorElement.style.display = 'none';
-            fileUploadList.innerHTML = '';
-            stateElement.value = '';
-
-            if (files.length > 0) {
-                const file = files[0];
-                const validTypes = ['image/jpeg', 'image/png', 'image/gif'];
-                const maxSize = 50 * 1024; // 50KB
-
-                if (!validTypes.includes(file.type)) {
-                    errorElement.textContent = '[(#{errors.file.extension})]';
-                    errorElement.style.display = 'block';
-                    return;
-                }
-
-                if (file.size > maxSize) {
-                    errorElement.textContent = 'File size exceeds the limit of 50KB.';
-                    errorElement.style.display = 'block';
-                    return;
-                }
-
-                uploadResult.style.display = 'block';
-                const fileInfo = `${escapeHtml(file.name)} (${(file.size / 1024).toFixed(2)} KB)`;
-                fileUploadList.innerHTML = `<li><div class="file-info">` +
-                    `<div class="file-name">${fileInfo}</div>` +
-                    `<div class="btn-wrap"><button type="button" class="krds-btn medium text" onclick="removeFile(this)">삭제 <i class="svg-icon ico-delete-fill"></i></button></div>` +
-                    `</div></li>`;
-            } else {
-                errorElement.textContent = '[(#{comUssOlpQtm.regist.egovfile})][(#{comUssOlpQtm.alert.select})]';
-                return false;
-            }
-        }
-    });
-
-    function removeFile(button) {
-        document.getElementById('fileUpload').value = '';
-        button.closest('li').remove();
-    }
-
-    function qustnrTmplatList() {
-        window.location.href = '/uss/olp/qtm/qustnrTmplatListView';
-    }
-
-    function qustnrTmplatDetail() {
-        const updateForm = document.getElementById('updateForm');
-        const formData = new FormData(updateForm);
-
-        fetch('/uss/olp/qtm/qustnrTmplatDetail', {
-            method: 'POST',
-            body: formData
-        })
-        .then(response => response.json())
-        .then(response => {
-            if (response.status === 'error') {
-                alert('[(#{fail.request.msg})]');
-                qustnrTmplatList();
-            } else {
-                document.getElementById('qustnrTmplatTy').value = response.result.qustnrTmplatTy;
-                document.getElementById('qustnrTmplatImageState').value = 'update';
-                const qustnrTmplatDc = document.getElementById('qustnrTmplatDc');
-                qustnrTmplatDc.value = response.result.qustnrTmplatDc;
-                document.getElementById('textCount').textContent = qustnrTmplatDc.value.length;
-                document.getElementById('qustnrTmplatPathNm').value = response.result.qustnrTmplatPathNm;
-            }
-        });
-    }
-
-    function qustnrTmplatUpdate() {
-        if (confirm('[(#{common.update.msg})]')) {
-            if (document.getElementById('qustnrTmplatImageState').value !== 'update') {
-                if (document.getElementById('fileUpload').files.length < 1) {
-                    document.getElementById('qustnrTmplatImageMessage').textContent = '[(#{comUssOlpQtm.regist.egovfile})][(#{comUssOlpQtm.alert.select})]';
-                    return false;
-                }
-            }
-
-            const errors = ['qustnrTmplatTyError', 'qustnrTmplatDcError', 'qustnrTmplatPathNmError'];
-            errors.forEach(error => {
-                document.getElementById(error).textContent = '';
-            });
-
-            const updateForm = document.getElementById('updateForm');
-            const formData = new FormData(updateForm);
-
-            fetch('/uss/olp/qtm/qustnrTmplatUpdate', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(response => {
-                if (response.status === 'valid') {
-                    Object.entries(response.errors).forEach(([key, value]) => {
-                        document.getElementById(`${key}Error`).textContent = value;
-                    });
-                } else if (response.status === 'error') {
-                    alert('[(#{fail.common.update})]');
-                    qustnrTmplatList();
-                } else {
-                    alert('[(#{success.common.update})]');
-                    qustnrTmplatList();
-                }
-            });
-        }
-    }
-</script>
-
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
 </body>
 </html>

@@ -1,5 +1,11 @@
 package egovframework.com.uss.olp.qqm.web;
 
+import egovframework.com.uss.olp.EgovQestnrPeriodChecker;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+
+import egovframework.com.security.ownership.OwnerCheck;
+
 import egovframework.com.pagination.EgovKrdsPaginationRenderer;
 import egovframework.com.uss.olp.qqm.service.*;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +47,8 @@ public class EgovQustnrQesitmAPIController {
     private final EgovQustnrRspnsResultService qustnrRspnsResultService;
     private final EgovEnvCryptoServiceImpl egovEnvCryptoService;
     private final EgovKrdsPaginationRenderer egovKrdsPaginationRenderer;
+    private final EgovQestnrPeriodChecker periodChecker;
+    private final MessageSource messageSource;
 
     @PostMapping("/qustnrQesitmList")
     public ResponseEntity<?> qustnrQesitmList(@ModelAttribute QustnrQesitmVO qustnrQesitmVO) {
@@ -84,6 +92,20 @@ public class EgovQustnrQesitmAPIController {
         }
     }
 
+    /**
+     * 등록 화면에서 설문 선택 시 시작된 설문인지 확인. 시작된 설문이면 안내메시지를 돌려준다.
+     */
+    @PostMapping("/qestnrStartedCheck")
+    public ResponseEntity<?> qestnrStartedCheck(@ModelAttribute QustnrQesitmVO qustnrQesitmVO) {
+        boolean started = periodChecker.isStarted(qustnrQesitmVO.getQustnrTmplatId(), qustnrQesitmVO.getQestnrId());
+        Map<String, Object> response = new HashMap<>();
+        response.put("started", started);
+        if (started) {
+            response.put("message", messageSource.getMessage("fail.qustnrStarted.msg", null, LocaleContextHolder.getLocale()));
+        }
+        return ResponseEntity.ok(response);
+    }
+
     @PostMapping(value="/qustnrQesitmInsert")
     public ResponseEntity<?> qustnrQesitmInsert(@Valid @ModelAttribute QustnrQesitmVO qustnrQesitmVO, BindingResult bindingResult, HttpServletRequest request) {
         if (bindingResult.hasErrors()) {
@@ -94,6 +116,13 @@ public class EgovQustnrQesitmAPIController {
             Map<String, Object> response = new HashMap<>();
             response.put("status", "valid");
             response.put("errors", errors);
+            return ResponseEntity.ok(response);
+        }
+
+        if (periodChecker.isStarted(qustnrQesitmVO.getQustnrTmplatId(), qustnrQesitmVO.getQestnrId())) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("status", "started");
+            response.put("message", messageSource.getMessage("fail.qustnrStarted.msg", null, LocaleContextHolder.getLocale()));
             return ResponseEntity.ok(response);
         }
 
@@ -111,6 +140,7 @@ public class EgovQustnrQesitmAPIController {
     }
 
     @PostMapping(value="/qustnrQesitmUpdate")
+    @OwnerCheck("qustnrQesitm")
     public ResponseEntity<?> qustnrQesitmUpdate(@Valid @ModelAttribute QustnrQesitmVO qustnrQesitmVO, BindingResult bindingResult, HttpServletRequest request) {
         if (bindingResult.hasErrors()) {
             Map<String, String> errors = new HashMap<>();
@@ -137,6 +167,7 @@ public class EgovQustnrQesitmAPIController {
     }
 
     @PostMapping(value="/qustnrQesitmDelete")
+    @OwnerCheck("qustnrQesitm")
     public ResponseEntity<?> qustnrQesitmDelete(@ModelAttribute QustnrQesitmVO qustnrQesitmVO, HttpServletRequest request) {
         Map<String, String> userInfo = extracted(request);
         boolean result = service.delete(qustnrQesitmVO, userInfo);

@@ -24,10 +24,17 @@ import reactor.core.publisher.Mono;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 @Component
 @Slf4j
 public class AuthGatewayFilterFactory extends AbstractGatewayFilterFactory<AuthGatewayFilterFactory.Config> {
+
+    // 정적 리소스 디렉터리 하위 파일만 인증 제외 (하위 서비스 AuthorizeFilter 와 동일 규칙)
+    private static final Pattern STATIC_RESOURCE = Pattern.compile(
+            "^/(?:[\\w-]+/)*(?:css|js|img|images|fonts|error|ckeditor5_simple)/[\\w./-]+"
+                    + "\\.(?:css|js|map|json|png|jpe?g|gif|svg|webp|woff2?|ttf|otf|eot|ico|html)$");
+
     private final WebClient.Builder webClientBuilder;
     private final GatewayJwtProvider gatewayJwtProvider;
 
@@ -42,21 +49,24 @@ public class AuthGatewayFilterFactory extends AbstractGatewayFilterFactory<AuthG
         return (exchange, chain) -> {
             String path = exchange.getRequest().getURI().getPath();
 
-            if (path.matches(".*\\.(css|fonts|img|js)$")) {
+            if (isStaticResource(path)) {
                 return chain.filter(exchange);
             }
 
             String accessToken = gatewayJwtProvider.getCookie(exchange.getRequest(), "accessToken");
-            int accessValidationStatus = gatewayJwtProvider.accessValidateToken(accessToken);
+            String refreshCookie = gatewayJwtProvider.getCookie(exchange.getRequest(), "refreshToken");
+            // accessToken 쿠키 만료(삭제) 후에도 refreshToken 이 있으면 재발급 시도
+            int accessValidationStatus = ObjectUtils.isEmpty(accessToken) && !ObjectUtils.isEmpty(refreshCookie)
+                    ? 401 : gatewayJwtProvider.accessValidateToken(accessToken);
             if (accessValidationStatus == 400) {
-                log.debug("##### AuthGatewayFilterFactory accessToken invalid (400).");
+                log.debug("AuthGatewayFilterFactory accessToken invalid");
                 return onError(exchange);
             }
 
             if (accessValidationStatus == 401) {
                 log.debug("##### AuthGatewayFilterFactory accessToken expired (401), checking refreshToken...");
 
-                String refreshToken = gatewayJwtProvider.getCookie(exchange.getRequest(), "refreshToken");
+                String refreshToken = refreshCookie;
                 if (ObjectUtils.isEmpty(refreshToken)) {
                     log.debug("##### AuthGatewayFilterFactory refreshToken is null.");
                     return onError(exchange);
@@ -127,7 +137,7 @@ public class AuthGatewayFilterFactory extends AbstractGatewayFilterFactory<AuthG
                     long accessCookieMaxAge = Duration.ofMillis(Long.parseLong(gatewayJwtProvider.getAccessExpiration())).getSeconds();
                     ResponseCookie accessTokenCookie = ResponseCookie.from("accessToken", newAccessToken)
                             .httpOnly(true)
-                            .secure(false)
+                            .secure(gatewayJwtProvider.isCookieSecure())
                             .path("/")
                             .maxAge(accessCookieMaxAge + 10)
                             .sameSite("Strict")
@@ -188,12 +198,17 @@ public class AuthGatewayFilterFactory extends AbstractGatewayFilterFactory<AuthG
         ServerHttpResponse response = exchange.getResponse();
         ResponseCookie deletedRefreshToken = ResponseCookie.from(cookieName, "")
                 .httpOnly(true)
-                .secure(false)
+                .secure(gatewayJwtProvider.isCookieSecure())
                 .path("/")
-                .maxAge(0) // Expire immediately
+                .maxAge(0)
                 .sameSite("Strict")
                 .build();
         response.addCookie(deletedRefreshToken);
+    }
+
+    // 경로 파라미터(;)·상위 경로(..)가 포함된 요청은 정적 리소스로 보지 않음
+    private boolean isStaticResource(String path) {
+        return !path.contains(";") && !path.contains("..") && STATIC_RESOURCE.matcher(path).matches();
     }
 
     private String getParamFromPath(String path) {
@@ -213,11 +228,16 @@ public class AuthGatewayFilterFactory extends AbstractGatewayFilterFactory<AuthG
         return "0";
     }
 
+    // 권한 URL 패턴: 정규식(\A...\Z, MSATNROLEINFO.ROLE_PTTRN 기본 형식) 또는 Ant 패턴
     private boolean isPathAuthorized(String path, String authorizedPatternCsv) {
         AntPathMatcher matcher = new AntPathMatcher();
         String[] patterns = authorizedPatternCsv.split(",");
         for (String pattern : patterns) {
-            if (matcher.match(pattern.trim(), path)) {
+            String trimmed = pattern.trim();
+            boolean matched = trimmed.startsWith("\\A")
+                    ? Pattern.compile(trimmed).matcher(path).matches()
+                    : matcher.match(trimmed, path);
+            if (matched) {
                 return true;
             }
         }

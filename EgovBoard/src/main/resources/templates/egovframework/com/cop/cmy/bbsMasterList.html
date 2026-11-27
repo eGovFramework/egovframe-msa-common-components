@@ -1,162 +1,209 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comCopBbs.boardMasterVO.title}+' '+#{title.list}"></title>
     <div th:replace="~{cop/cmy/fragment/linkFragment}"></div>
 </head>
 
 <body>
-<div id="container">
-    <nav class="krds-breadcrumb-wrap" aria-label="브레드크럼" id="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="home"><a href="/" class="txt">홈</a></li>
-            <li>협업</li>
-        </ol>
-    </nav>
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
+</div>
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
 
-    <h2 class="heading-large"><span th:text="${bbsMasterVO.cmmntyNm}+' '+#{comCopCmy.commuMasterVO.title}+''+#{comCopCmy.commuMasterVO.list.board}"></span></h2>
+                        <div id="container">
+                            <nav aria-label="브레드크럼" class="krds-breadcrumb-wrap" id="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="home"><a class="txt" href="/" th:text="#{comCmm.home.title}"></a></li>
+                                    <li th:text="#{comCmm.cop.title}"></li>
+                                </ol>
+                            </nav>
 
-    <form id="listForm" name="listForm">
-    <input type="hidden" th:id="bbsId" th:name="bbsId"/>
-    <input type="hidden" th:id="cmmntyId" th:name="cmmntyId" th:value="${bbsMasterVO.cmmntyId}"/>
-    <input type="hidden" th:id="cmmntyNm" th:name="cmmntyNm" th:value="${bbsMasterVO.cmmntyNm}"/>
-    <input type="hidden" th:id="pageIndex" th:name="pageIndex" th:value="1"/>
-        <div class="form-group">
-            <div class="search-wrap">
-                <div class="search-body">
-                    <div class="form-conts searchOption">
-                        <select id="searchCondition" name="searchCondition" class="krds-form-select" th:title="#{title.searchCondition}">
-                            <option th:text="#{comCopBbs.boardMasterVO.list.bbsNm}" value="1" ></option>
-                            <option th:text="#{comCopBbs.boardMasterVO.list.bbsIntrcn}" value="2" ></option>
-                        </select>
+                            <h1 class="h-tit"><span
+                                    th:text="${bbsMasterVO.cmmntyNm}+' '+#{comCopCmy.commuMasterVO.title}+''+#{comCopCmy.commuMasterVO.list.board}"></span>
+                            </h1>
+
+                            <form id="listForm" name="listForm">
+                                <input th:id="bbsId" th:name="bbsId" type="hidden"/>
+                                <input th:id="cmmntyId" th:name="cmmntyId" th:value="${bbsMasterVO.cmmntyId}"
+                                       type="hidden"/>
+                                <input th:id="cmmntyNm" th:name="cmmntyNm" th:value="${bbsMasterVO.cmmntyNm}"
+                                       type="hidden"/>
+                                <input th:id="pageIndex" th:name="pageIndex" th:value="1" type="hidden"/>
+                                <div class="form-group">
+                                    <div class="search-wrap">
+                                        <div class="search-body">
+                                            <div class="form-conts searchOption">
+                                                <select class="krds-form-select medium" id="searchCondition"
+                                                        name="searchCondition" th:title="#{title.searchCondition}">
+                                                    <option th:text="#{comCopBbs.boardMasterVO.list.bbsNm}"
+                                                            value="1"></option>
+                                                    <option th:text="#{comCopBbs.boardMasterVO.list.bbsIntrcn}"
+                                                            value="2"></option>
+                                                </select>
+                                            </div>
+                                            <div class="form-conts btn-ico-wrap searchKeyword">
+                                                <input class="krds-input medium" id="searchKeyword" name="searchKeyword"
+                                                       th:placeholder="#{title.search} + #{search.placeholder}"
+                                                       type="text">
+                                                <button class="krds-btn medium icon" th:onclick="bbsMasterSearch()"
+                                                        type="button">
+                                                    <span class="sr-only" th:text="#{button.search}"></span>
+                                                    <i class="svg-icon ico-sch"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="btn-wrap">
+                                            <button class="krds-btn medium" th:onclick="bbsMasterCreate()"
+                                                    th:text="#{button.create}"
+                                                    type="button"></button>
+                                            <button class="krds-btn medium tertiary" th:onclick="communityList()"
+                                                    th:text="#{comCopCmy.commuMasterVO.title}+''+#{button.list}"
+                                                    type="button"></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+
+                            <div class="krds-structured-list-table egov-list-table">
+                                <div class="krds-table-wrap">
+                                    <table class="tbl col data">
+                                        <caption th:text="#{comCopBbs.boardMasterVO.list.caption}"></caption>
+                                        <colgroup>
+                                            <col style="width: 10%;">
+                                            <col style="width: 51%;">
+                                            <col style="width: 13%;">
+                                            <col style="width: 13%;">
+                                            <col style="width: 13%;">
+                                        </colgroup>
+                                        <thead>
+                                        <tr>
+                                            <th class="text-center" scope="col"><span th:text="#{table.num}"></span>
+                                            </th>
+                                            <th class="text-center" scope="col"><span
+                                                    th:text="#{comCopBbs.boardMasterVO.list.bbsNm}"></span></th>
+                                            <th class="text-center" scope="col"><span th:text="#{table.reger}"></span>
+                                            </th>
+                                            <th class="text-center" scope="col"><span th:text="#{table.regdate}"></span>
+                                            </th>
+                                            <th class="text-center" scope="col"><span
+                                                    th:text="#{comCopBbs.boardMasterVO.list.useAt}"></span></th>
+                                        </tr>
+                                        </thead>
+                                        <tbody id="bbsMaster-list-container"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <ul class="krds-structured-list type-full egov-list"></ul>
+
+                            <div class="krds-pagination w-page" id="pagination-container"></div>
+                        </div>
+                        <script defer th:inline="javascript">
+                            function escapeHtml(s) {
+                                if (s == null || s === undefined) return '';
+                                return String(s)
+                                    .replace(/&/g, '&amp;')
+                                    .replace(/</g, '&lt;')
+                                    .replace(/>/g, '&gt;')
+                                    .replace(/"/g, '&quot;')
+                                    .replace(/'/g, '&#039;');
+                            }
+
+                            function escapeJs(s) {
+                                if (s == null || s === undefined) return '';
+                                return String(s)
+                                    .replace(/\\/g, '\\\\')
+                                    .replace(/'/g, "\\'")
+                                    .replace(/\n/g, '\\n')
+                                    .replace(/\r/g, '\\r');
+                            }
+
+                            bbsMasterList();
+
+                            function bbsMasterSearch() {
+                                if (notNullCheck($('#searchKeyword').val())) {
+                                    bbsMasterList();
+                                } else {
+                                    alert('[(#{title.search})][(#{search.placeholder})]');
+                                }
+                            }
+
+                            function bbsMasterList() {
+                                $.ajax({
+                                    url: '/cop/cmy/bbsMasterList',
+                                    method: 'POST',
+                                    data: $('#listForm').serialize()
+                                }).done(function (response) {
+                                    let bbsMasterList = response.bbsMasterList;
+                                    let pagination = response.pagination;
+                                    let paginationInfo = response.paginationInfo;
+
+                                    let html = '';
+                                    if (bbsMasterList.length > 0) {
+                                        bbsMasterList.forEach(function (bbsMaster, index) {
+                                            let number = paginationInfo.totalRecordCount - paginationInfo.firstRecordIndex - index;
+                                            html += '<tr>';
+                                            html += '<td class="text-center">' + number + '</td>';
+                                            html += '<td class="text-center">' +
+                                                '<a class="krds-btn text medium" onclick="bbsMasterDetail(\'' + escapeJs(bbsMaster.bbsId) + '\')">' +
+                                                escapeHtml(bbsMaster.bbsNm) + '</a></td>';
+                                            html += '<td class="text-center">' + escapeHtml(bbsMaster.userNm) + '</td>';
+                                            html += '<td class="text-center">' + escapeHtml(bbsMaster.frstRegistPnttm) + '</td>';
+                                            html += '<td class="text-center">' + escapeHtml(bbsMaster.useAt) + '</td>';
+                                            html += '</tr>';
+                                        });
+                                    } else {
+                                        let noDataMsg = '[(#{common.nodata.msg})]';
+                                        html += '<tr><td class="text-center" colspan="5">' + noDataMsg + '</td></tr>';
+                                    }
+
+                                    $('#bbsMaster-list-container').html(html);
+                                    $('#pagination-container').html(pagination);
+                                }).fail(function (jqXHR, textStatus, errorThrown) {
+                                    console.error("Error details:", textStatus, errorThrown);
+                                    alert('[(#{fail.common.msg})]');
+                                });
+                            }
+
+                            function linkPage(pageIndex) {
+                                $('#pageIndex').val(pageIndex);
+                                bbsMasterList();
+                            }
+
+                            function bbsMasterDetail(bbsId) {
+                                $('#bbsId').val(bbsId);
+                                $('#listForm').attr('method', 'post').attr('action', '/cop/cmy/bbsMasterDetailView').submit();
+                            }
+
+                            function bbsMasterCreate() {
+                                $('#listForm').attr('method', 'post').attr('action', '/cop/cmy/bbsMasterInsertView').submit();
+                            }
+
+                            function communityList() {
+                                $('#listForm').attr('method', 'post').attr('action', '/cop/cmy/communityListView').submit();
+                            }
+                        </script>
+
+
                     </div>
-                    <div class="form-conts btn-ico-wrap searchKeyword">
-                        <input type="text" id="searchKeyword" name="searchKeyword" class="krds-input" placeholder="검색어를 입력하세요.">
-                        <button type="button" class="krds-btn medium icon"  th:onclick="bbsMasterSearch()">
-                            <span class="sr-only" th:value="#{button.search}"></span>
-                            <i class="svg-icon ico-sch"></i>
-                        </button>
-                    </div>
-                </div>
-                <div class="page-btn-wrap">
-                    <button type="button" class="krds-btn medium" th:text="#{button.create}" th:onclick="bbsMasterCreate()"></button>
-                    <button type="button" class="krds-btn medium tertiary" th:text="#{comCopCmy.commuMasterVO.title}+''+#{button.list}" th:onclick="communityList()"></button>
                 </div>
             </div>
         </div>
-    </form>
-
-    <div class="krds-table-wrap">
-        <table class="tbl col data">
-            <caption>통합게시판, 방명록 등의 게시판을 생성하고 등록된 게시판들에 대하여 관련된 속성정보를 관리할 수 있는 기능을 제공하는 컴포넌트</caption>
-            <colgroup>
-                <col style="width: 10%;">
-                <col>
-                <col style="width: 13%;">
-                <col style="width: 13%;">
-                <col style="width: 13%;">
-            </colgroup>
-            <thead>
-                <tr>
-                    <th scope="col" class="text-center"><span th:text="#{table.num}"></span></th>
-                    <th scope="col" class="text-center"><span th:text="#{comCopBbs.boardMasterVO.list.bbsNm}"></span></th>
-                    <th scope="col" class="text-center"><span th:text="#{table.reger}"></span></th>
-                    <th scope="col" class="text-center"><span th:text="#{table.regdate}"></span></th>
-                    <th scope="col" class="text-center"><span th:text="#{comCopBbs.boardMasterVO.list.useAt}"></span></th>
-                </tr>
-            </thead>
-            <tbody id="bbsMaster-list-container"></tbody>
-        </table>
-    </div>
-
-    <div id="pagination-container" class="krds-pagination w-page"></div>
+    </main>
 </div>
-<script th:inline="javascript" defer>
-    function escapeHtml(s) {
-        if (s == null || s === undefined) return '';
-        return String(s)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
-    }
-    function escapeJs(s) {
-        if (s == null || s === undefined) return '';
-        return String(s)
-            .replace(/\\/g, '\\\\')
-            .replace(/'/g, "\\'")
-            .replace(/\n/g, '\\n')
-            .replace(/\r/g, '\\r');
-    }
-
-    bbsMasterList();
-
-    function bbsMasterSearch() {
-        if (notNullCheck($('#searchKeyword').val())) {
-            bbsMasterList();
-        } else {
-            alert('검색어를 입력하세요.');
-        }
-    }
-
-    function bbsMasterList() {
-        $.ajax({
-            url: '/cop/cmy/bbsMasterList',
-            method: 'POST',
-            data: $('#listForm').serialize()
-        }).done(function(response) {
-            let bbsMasterList = response.bbsMasterList;
-            let pagination = response.pagination;
-            let paginationInfo = response.paginationInfo;
-
-            let html = '';
-            if (bbsMasterList.length > 0) {
-                bbsMasterList.forEach(function (bbsMaster, index) {
-                    let number = paginationInfo.totalRecordCount - paginationInfo.firstRecordIndex - index;
-                    html += '<tr>';
-                    html += '<td class="text-center">' + number + '</td>';
-                    html += '<td class="text-center">' +
-                        '<a class="krds-btn text medium" onclick="bbsMasterDetail(\'' + escapeJs(bbsMaster.bbsId) + '\')">' +
-                        escapeHtml(bbsMaster.bbsNm) + '</a></td>';
-                    html += '<td class="text-center">' + escapeHtml(bbsMaster.userNm) + '</td>';
-                    html += '<td class="text-center">' + escapeHtml(bbsMaster.frstRegistPnttm) + '</td>';
-                    html += '<td class="text-center">' + escapeHtml(bbsMaster.useAt) + '</td>';
-                    html += '</tr>';
-                });
-            } else {
-                let noDataMsg = '[(#{common.nodata.msg})]';
-                html += '<tr><td class="text-center" colspan="5">'+noDataMsg+'</td></tr>';
-            }
-
-            $('#bbsMaster-list-container').html(html);
-            $('#pagination-container').html(pagination);
-        }).fail(function(jqXHR, textStatus, errorThrown) {
-            console.error("Error details:", textStatus, errorThrown);
-            alert('[(#{fail.common.msg})]');
-        });
-    }
-
-    function linkPage(pageIndex) {
-        $('#pageIndex').val(pageIndex);
-        bbsMasterList();
-    }
-
-    function bbsMasterDetail(bbsId) {
-        $('#bbsId').val(bbsId);
-        $('#listForm').attr('method', 'post').attr('action', '/cop/cmy/bbsMasterDetailView').submit();
-    }
-
-    function bbsMasterCreate() {
-        $('#listForm').attr('method', 'post').attr('action', '/cop/cmy/bbsMasterInsertView').submit();
-    }
-
-    function communityList() {
-        $('#listForm').attr('method', 'post').attr('action', '/cop/cmy/communityListView').submit();
-    }
-</script>
-
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
 </body>
 </html>

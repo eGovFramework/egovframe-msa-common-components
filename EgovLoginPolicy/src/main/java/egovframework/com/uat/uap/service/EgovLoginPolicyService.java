@@ -10,9 +10,7 @@ public interface EgovLoginPolicyService {
 
     LoginPolicyVO detail(LoginPolicyVO loginPolicyVO, Map<String, String> userInfo);
 
-    LoginPolicyVO insert(LoginPolicyVO loginPolicyVO, Map<String, String> userInfo);
-
-    LoginPolicyVO update(LoginPolicyVO loginPolicyVO, Map<String, String> userInfo);
+    LoginPolicyVO save(LoginPolicyVO loginPolicyVO, Map<String, String> userInfo);
 
     void delete(LoginPolicyVO loginPolicyVO, Map<String, String> userInfo);
 

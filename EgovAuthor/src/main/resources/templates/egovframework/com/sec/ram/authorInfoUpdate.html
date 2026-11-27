@@ -1,177 +1,192 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comCopSecRam.title}+' '+#{title.update}"></title>
     <div th:replace="~{sec/ram/fragment/linkFragment}"></div>
 </head>
 
 <body>
-<div id="container">
-    <nav class="krds-breadcrumb-wrap" aria-label="브레드크럼" id="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="home"><a href="/" class="txt" th:text="#{comCmm.home.title}"></a></li>
-            <li th:text="#{comCmm.sec.title}"></li>
-        </ol>
-    </nav>
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
+</div>
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
 
-    <h2 class="heading-large"><span th:text="#{comCopSecRam.title}+' '+#{title.update}"></span></h2>
+                        <div id="container">
+                            <nav aria-label="브레드크럼" class="krds-breadcrumb-wrap" id="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="home"><a class="txt" href="/" th:text="#{comCmm.home.title}"></a></li>
+                                    <li th:text="#{comCmm.sec.title}"></li>
+                                </ol>
+                            </nav>
 
-    <form id="updateForm" name="updateForm" th:object="${authorInfoVO}">
-    <input type="hidden" th:id="originalAuthorCode" th:name="originalAuthorCode" th:value="${authorInfoVO.authorCode}"/>
-    <input type="hidden" th:id="searchCondition" th:name="searchCondition" th:value="${authorInfoVO.searchCondition}"/>
-    <input type="hidden" th:id="searchKeyword" th:name="searchKeyword" th:value="${authorInfoVO.searchKeyword}"/>
+                            <h1 class="h-tit"><span
+                                    th:text="#{comCopSecRam.title}+' '+#{title.update}"></span>
+                            </h1>
 
-        <div class="conts-wrap">
-            <div class="fieldset input-form">
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="authorCode" th:text="#{comCopSecRam.regist.authorCode}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <input type="text" id="authorCode" name="authorCode" class="krds-input" maxlength="30"
-                               th:field="*{authorCode}"
-                               th:placeholder="#{comCopSecRam.regist.authorCode}+' '+#{input.input}">
-                    </div>
-                    <p class="form-hint-invalid" id="authorCodeError" style="display:none"></p>
-                </div>
+                            <form id="updateForm" name="updateForm" th:object="${authorInfoVO}">
+                                <input th:id="originalAuthorCode" th:name="originalAuthorCode"
+                                       th:value="${authorInfoVO.authorCode}"
+                                       type="hidden"/>
+                                <input th:id="searchCondition" th:name="searchCondition"
+                                       th:value="${authorInfoVO.searchCondition}"
+                                       type="hidden"/>
+                                <input th:id="searchKeyword" th:name="searchKeyword"
+                                       th:value="${authorInfoVO.searchKeyword}"
+                                       type="hidden"/>
 
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="authorNm" th:text="#{comCopSecRam.regist.authorNm}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <input type="text" id="authorNm" name="authorNm" class="krds-input" maxlength="60"
-                               th:field="*{authorNm}"
-                               th:placeholder="#{comCopSecRam.regist.authorNm}+' '+#{input.input}">
-                    </div>
-                    <p class="form-hint-invalid" id="authorNmError" style="display:none"></p>
-                </div>
+                                <div class="conts-wrap">
+                                    <div class="fieldset input-form">
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="authorCode"
+                                                       th:text="#{comCopSecRam.regist.authorCode}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <input class="krds-input" id="authorCode" maxlength="30"
+                                                       name="authorCode"
+                                                       th:field="*{authorCode}"
+                                                       th:placeholder="#{comCopSecRam.regist.authorCode}+' '+#{input.input}"
+                                                       type="text">
+                                            </div>
+                                            <p class="form-hint-invalid" id="authorCodeError" style="display:none"></p>
+                                        </div>
 
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="authorDc" th:text="#{comCopSecRam.regist.authorDc}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <div class="textarea-wrap">
-                            <textarea id="authorDc" name="authorDc" maxlength="200" class="krds-input"
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="authorNm" th:text="#{comCopSecRam.regist.authorNm}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <input class="krds-input" id="authorNm" maxlength="60" name="authorNm"
+                                                       th:field="*{authorNm}"
+                                                       th:placeholder="#{comCopSecRam.regist.authorNm}+' '+#{input.input}"
+                                                       type="text">
+                                            </div>
+                                            <p class="form-hint-invalid" id="authorNmError" style="display:none"></p>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="authorDc" th:text="#{comCopSecRam.regist.authorDc}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <div class="textarea-wrap">
+                            <textarea class="krds-input" id="authorDc" maxlength="200" name="authorDc"
                                       th:field="*{authorDc}"
                                       th:placeholder="#{comCopSecRam.regist.authorDc}+' '+#{input.input}"></textarea>
-                            <p class="textarea-count">
-                                <span id="textCount" class="text-primary">0</span>
-                                <span class="text-num">/200</span></p>
+                                                    <p class="textarea-count">
+                                                        <span class="text-primary" id="textCount">0</span>
+                                                        <span class="text-num">/200</span></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="page-btn-wrap">
+                                        <button class="krds-btn medium tertiary" th:onclick="authorInfoList()"
+                                                th:text="#{button.list}"
+                                                type="button"></button>
+                                        <button class="krds-btn medium" th:onclick="authorInfoUpdate()"
+                                                th:text="#{button.update}"
+                                                type="button"></button>
+                                    </div>
+                                </div>
+                            </form>
                         </div>
+                        <script defer th:inline="javascript">
+                            document.addEventListener('DOMContentLoaded', function () {
+                                authorInfoDetail();
+
+                                const authorDc = document.getElementById('authorDc');
+                                const textCount = document.getElementById('textCount');
+                                authorDc.addEventListener('input', function () {
+                                    textCount.textContent = authorDc.value.length;
+                                });
+                            });
+
+                            function authorInfoList() {
+                                window.location.href = '/sec/ram/authorInfoListView';
+                            }
+
+                            function authorInfoDetail() {
+                                const updateForm = document.getElementById('updateForm');
+                                const formData = new FormData(updateForm);
+
+                                fetch('/sec/ram/authorInfoDetail', {
+                                    method: 'POST',
+                                    body: formData
+                                })
+                                    .then(response => response.json())
+                                    .then(response => {
+                                        if (response.status !== 'success') { // 오류·권한 없음 응답은 화면에 채우지 않는다
+                                            alert('[(#{fail.request.msg})]');
+                                            authorInfoList();
+                                        } else {
+                                            document.getElementById('authorCode').value = response.result.authorCode;
+                                            document.getElementById('authorNm').value = response.result.authorNm;
+                                            const authorDc = document.getElementById('authorDc');
+                                            if (response.result.authorDc === '') {
+                                                authorDc.value = response.result.authorNm;
+                                            } else {
+                                                authorDc.value = response.result.authorDc;
+                                            }
+                                            document.getElementById('textCount').textContent = authorDc.value.length;
+                                        }
+                                    });
+                            }
+
+                            function authorInfoUpdate() {
+                                const updateForm = document.getElementById('updateForm');
+                                const formData = new FormData(updateForm);
+
+                                if (confirm('[(#{common.update.msg})]')) {
+                                    const errors = ['authorCodeError', 'authorNmError'];
+                                    errors.forEach(error => {
+                                        document.getElementById(error).textContent = '';
+                                        document.getElementById(error).style.display = "none";
+                                    });
+
+                                    fetch('/sec/ram/authorInfoUpdate', {
+                                        method: 'POST',
+                                        body: formData
+                                    })
+                                        .then(response => response.json())
+                                        .then(response => {
+                                            if (response.status === 'valid') {
+                                                Object.entries(response.errors).forEach(([key, value]) => {
+                                                    document.getElementById(`${key}Error`).textContent = value;
+                                                    document.getElementById(`${key}Error`).style.display = "block";
+                                                });
+                                            } else if (response.status !== 'success') { // 처리 실패(오류 응답 포함)는 성공으로 안내하지 않는다
+                                                alert('[(#{fail.common.update})]');
+                                                authorInfoList();
+                                            } else {
+                                                alert('[(#{success.common.update})]');
+                                                authorInfoList();
+                                            }
+                                        });
+                                }
+                            }
+                        </script>
+
+
                     </div>
-                </div>
-            </div>
-            <div class="page-btn-wrap">
-                <button type="button" class="krds-btn medium tertiary" th:text="#{button.list}" th:onclick="authorInfoList()"></button>
-                <div class="btn-wrap">
-                    <button type="button" class="krds-btn medium secondary" th:text="#{button.delete}" th:onclick="authorInfoDelete()"></button>
-                    <button type="button" class="krds-btn medium" th:text="#{button.update}" th:onclick="authorInfoUpdate()"></button>
                 </div>
             </div>
         </div>
-    </form>
+    </main>
 </div>
-<script th:inline="javascript" defer>
-    document.addEventListener('DOMContentLoaded', function() {
-        authorInfoDetail();
-
-        const authorDc = document.getElementById('authorDc');
-        const textCount = document.getElementById('textCount');
-        authorDc.addEventListener('input', function() {
-            textCount.textContent = authorDc.value.length;
-        });
-    });
-
-    function authorInfoList() {
-        window.location.href = '/sec/ram/authorInfoListView';
-    }
-
-    function authorInfoDetail() {
-        const updateForm = document.getElementById('updateForm');
-        const formData = new FormData(updateForm);
-
-        fetch('/sec/ram/authorInfoDetail', {
-            method: 'POST',
-            body: formData
-        })
-        .then(response => response.json())
-        .then(response => {
-            if (response.status === 'error') {
-                alert('[(#{fail.request.msg})]');
-                authorInfoList();
-            } else {
-                document.getElementById('authorCode').value = response.result.authorCode;
-                document.getElementById('authorNm').value = response.result.authorNm;
-                const authorDc = document.getElementById('authorDc');
-                if (response.result.authorDc === '') {
-                    authorDc.value = response.result.authorNm;
-                } else {
-                    authorDc.value = response.result.authorDc;
-                }
-                document.getElementById('textCount').textContent = authorDc.value.length;
-            }
-        });
-    }
-
-    function authorInfoUpdate() {
-        const updateForm = document.getElementById('updateForm');
-        const formData = new FormData(updateForm);
-
-        if (confirm('[(#{common.update.msg})]')) {
-            const errors = ['authorCodeError', 'authorNmError'];
-            errors.forEach(error => {
-                document.getElementById(error).textContent = '';
-                document.getElementById(error).style.display="none";
-            });
-
-            fetch('/sec/ram/authorInfoUpdate', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(response => {
-                if (response.status === 'valid') {
-                    Object.entries(response.errors).forEach(([key, value]) => {
-                        document.getElementById(`${key}Error`).textContent = value;
-                        document.getElementById(`${key}Error`).style.display="block";
-                    });
-                } else if (response.status === 'error') {
-                    alert('[(#{fail.common.update})]');
-                    authorInfoList();
-                } else {
-                    alert('[(#{success.common.update})]');
-                    authorInfoList();
-                }
-            });
-        }
-    }
-
-    function authorInfoDelete() {
-        const updateForm = document.getElementById('updateForm');
-        const formData = new FormData(updateForm);
-
-        if (confirm('[(#{common.delete.msg})]')) {
-            fetch('/sec/ram/authorInfoDelete', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(response => {
-                if (response.status === 'error') {
-                    alert('[(#{fail.common.delete})]');
-                    authorInfoList();
-                } else {
-                    alert('[(#{success.common.delete})]');
-                    authorInfoList();
-                }
-            });
-        }
-    }
-</script>
-
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
 </body>
 </html>

@@ -1,5 +1,8 @@
 package egovframework.com.cop.bls.entity;
 
+import jakarta.persistence.Convert;
+import egovframework.com.config.TrimmedCharConverter;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -49,6 +52,7 @@ public class Blog {
     @Column(name="BBS_ID")
     private String bbsId;
 
+    @Convert(converter = TrimmedCharConverter.class)
     @Column(name="BLOG_AT")
     private String blogAt;
 

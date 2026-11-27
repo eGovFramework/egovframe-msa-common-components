@@ -8,15 +8,14 @@ import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import egovframework.com.uss.olp.qmc.entity.QQustnrIem;
 import egovframework.com.uss.olp.qmc.entity.QQustnrRspnsResult;
-import egovframework.com.uss.olp.qmc.entity.QestnrInfo;
-import egovframework.com.uss.olp.qmc.entity.QestnrInfoId;
 import egovframework.com.uss.olp.qmc.entity.QustnrRspnsResult;
-import egovframework.com.uss.olp.qmc.repository.EgovQestnrInfoRepository;
 import egovframework.com.uss.olp.qmc.repository.EgovQustnrRspnsResultRepository;
 import egovframework.com.uss.olp.qmc.service.EgovQustnrRspnsResultService;
 import egovframework.com.uss.olp.qmc.service.QestnrInfoVO;
 import egovframework.com.uss.olp.qmc.service.QustnrRspnsResultESStatsDTO;
 import egovframework.com.uss.olp.qmc.service.QustnrRspnsResultMCStatsDTO;
+import egovframework.com.uss.olp.qmc.entity.QQestnrInfo;
+import com.querydsl.core.BooleanBuilder;
 import lombok.RequiredArgsConstructor;
 import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
 import org.springframework.stereotype.Service;
@@ -32,7 +31,6 @@ import java.util.stream.Collectors;
 public class EgovQustnrRspnsResultServiceImpl extends EgovAbstractServiceImpl implements EgovQustnrRspnsResultService {
 
     private final EgovQustnrRspnsResultRepository repository;
-    private final EgovQestnrInfoRepository qestnrInfoRepository;
     private final JPAQueryFactory queryFactory;
 
     @Override
@@ -101,21 +99,24 @@ public class EgovQustnrRspnsResultServiceImpl extends EgovAbstractServiceImpl im
         )).collect(Collectors.toList());
     }
 
+    // ì„¤ë¬¸ í†µê³„ëŠ” í•´ë‹¹ ì„¤ë¬¸ì§€ ë“±ë¡ìë§Œ ì¡°íšŒí•  ìˆ˜ ìˆë‹¤.
     private void assertQestnrOwner(String qustnrTmplatId, String qestnrId, Map<String, String> userInfo) {
         String uniqId = userInfo != null ? userInfo.get("uniqId") : null;
         if (ObjectUtils.isEmpty(uniqId)) {
-            throw new IllegalStateException("ÀÎÁõ Á¤º¸°¡ ¾ø½À´Ï´Ù.");
+            throw new IllegalStateException("ì¸ì¦ ì •ë³´ê°€ ì—†ìŠµë‹ˆë‹¤.");
         }
-        QestnrInfoId qestnrInfoId = new QestnrInfoId();
-        qestnrInfoId.setQustnrTmplatId(qustnrTmplatId);
-        qestnrInfoId.setQestnrId(qestnrId);
-        QestnrInfo qestnrInfo = qestnrInfoRepository.findById(qestnrInfoId).orElse(null);
-        if (qestnrInfo == null) {
-            throw new IllegalStateException("±ÇÇÑÀÌ ¾ø½À´Ï´Ù.");
+        if (ObjectUtils.isEmpty(qestnrId)) {
+            throw new IllegalStateException("ê¶Œí•œì´ ì—†ìŠµë‹ˆë‹¤.");
         }
-        // 2026.07.13 KISA º¸¾ÈÃë¾àÁ¡ Á¶Ä¡
-        if (!Objects.equals(uniqId, qestnrInfo.getFrstRegisterId())) {
-            throw new IllegalStateException("±ÇÇÑÀÌ ¾ø½À´Ï´Ù.");
+        // ëª©ë¡ í™”ë©´ì€ ì„¤ë¬¸ì§€ID ë§Œ ì „ë‹¬í•˜ëŠ” ê²½ìš°ê°€ ìˆì–´ ì„¤ë¬¸í…œí”Œë¦¿ID ëŠ” ìˆì„ ë•Œë§Œ ì¡°ê±´ì— í¬í•¨í•œë‹¤.
+        QQestnrInfo qestnrInfo = QQestnrInfo.qestnrInfo;
+        BooleanBuilder where = new BooleanBuilder(qestnrInfo.qestnrInfoId.qestnrId.eq(qestnrId));
+        if (!ObjectUtils.isEmpty(qustnrTmplatId)) {
+            where.and(qestnrInfo.qestnrInfoId.qustnrTmplatId.eq(qustnrTmplatId));
+        }
+        String frstRegisterId = queryFactory.select(qestnrInfo.frstRegisterId).from(qestnrInfo).where(where).fetchFirst();
+        if (!Objects.equals(uniqId, frstRegisterId)) {
+            throw new IllegalStateException("ê¶Œí•œì´ ì—†ìŠµë‹ˆë‹¤.");
         }
     }
 

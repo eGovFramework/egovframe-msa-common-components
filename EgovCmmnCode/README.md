@@ -9,6 +9,7 @@
 | **포트** | `0`(랜덤). **Gateway** `http://localhost:9000/sym/ccm/...` |
 | **Config Server** | 사용 |
 | **Eureka** | 등록 |
+| **DB** | JPA (Config Server 의 datasource 설정, 기본 내장 HSQLDB, MySQL 선택) |
 
 ## 프로젝트 소개
 
@@ -28,6 +29,7 @@
     │   │       │  ├ cca
     │   │       │  ├ ccc
     │   │       │  └ cde
+    │   │       ├ security
     │   │       └ EgovCmmnCodeApplication
     │   │
     │   └ resources
@@ -41,9 +43,9 @@
     └ pom.xml
 ```
 
-- 공통코드(`/com/sym/ccm/cca`)
-- 공통분류코드 (`/com/sym/ccm/ccc`)
-- 공통상세코드(`/com/sym/ccm/cde`)
+- 공통코드(`/sym/ccm/cca`)
+- 공통분류코드 (`/sym/ccm/ccc`)
+- 공통상세코드(`/sym/ccm/cde`)
 
 
 ## 화면 구성

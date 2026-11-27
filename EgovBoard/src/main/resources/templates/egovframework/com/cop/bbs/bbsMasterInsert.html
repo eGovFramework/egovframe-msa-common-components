@@ -1,260 +1,314 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comCopBbs.boardMasterVO.title}+' '+#{title.create}"></title>
     <div th:replace="~{cop/bbs/fragment/linkFragment}"></div>
 </head>
 
 <body>
-<div id="container">
-    <nav class="krds-breadcrumb-wrap" aria-label="브레드크럼" id="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="home"><a href="/" class="txt">홈</a></li>
-            <li th:text="#{comCmm.cop.title}">협업</li>
-        </ol>
-    </nav>
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
+</div>
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
 
-    <h2 class="heading-l" style="margin-bottom: 2rem;"><span th:text="#{comCopBbs.boardMasterVO.title}+' '+#{title.create}"></span></h2>
+                        <div id="container">
+                            <nav aria-label="브레드크럼" class="krds-breadcrumb-wrap" id="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="home"><a class="txt" href="/" th:text="#{comCmm.home.title}"></a></li>
+                                    <li th:text="#{comCmm.cop.title}"></li>
+                                </ol>
+                            </nav>
 
-    <form id="insertForm" name="insertForm" th:object="${bbsMasterVO}">
-        <div class="conts-wrap">
-            <div class="fieldset input-form">
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="bbsNm" th:text="#{comCopBbs.boardMasterVO.regist.bbsNm}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <input type="text" id="bbsNm" name="bbsNm" class="krds-input" maxlength="120"
-                               th:field="*{bbsNm}"
-                               th:placeholder="#{comCopBbs.boardMasterVO.regist.bbsNm}+' '+#{input.input}">
-                    </div>
-                    <p class="form-hint-invalid" id="bbsNmError" style="display:none"></p>
-                </div>
+                            <h1 class="h-tit"><span
+                                    th:text="#{comCopBbs.boardMasterVO.title}+' '+#{title.create}"></span></h1>
 
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="bbsIntrcn" th:text="#{comCopBbs.boardMasterVO.regist.bbsIntrcn}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <div class="textarea-wrap">
-                            <textarea id="bbsIntrcn" name="bbsIntrcn" maxlength="2000" class="krds-input"
+                            <form id="insertForm" name="insertForm" th:object="${bbsMasterVO}">
+                                <div class="conts-wrap">
+                                    <div class="fieldset input-form">
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="bbsNm"
+                                                       th:text="#{comCopBbs.boardMasterVO.regist.bbsNm}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <input class="krds-input" id="bbsNm" maxlength="120" name="bbsNm"
+                                                       th:field="*{bbsNm}"
+                                                       th:placeholder="#{comCopBbs.boardMasterVO.regist.bbsNm}+' '+#{input.input}"
+                                                       type="text">
+                                            </div>
+                                            <p class="form-hint-invalid" id="bbsNmError" style="display:none"></p>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="bbsIntrcn"
+                                                       th:text="#{comCopBbs.boardMasterVO.regist.bbsIntrcn}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <div class="textarea-wrap">
+                            <textarea class="krds-input" id="bbsIntrcn" maxlength="2000" name="bbsIntrcn"
                                       th:field="*{bbsIntrcn}"
                                       th:placeholder="#{comCopBbs.boardMasterVO.regist.bbsIntrcn}+' '+#{input.input}"></textarea>
-                            <p class="textarea-count">
-                                <span id="textCount" class="text-primary">0</span>
-                                <span class="text-num">/2000</span></p>
+                                                    <p class="textarea-count">
+                                                        <span class="text-primary" id="textCount">0</span>
+                                                        <span class="text-num">/2000</span></p>
+                                                </div>
+                                            </div>
+                                            <p class="form-hint-invalid" id="bbsIntrcnError" style="display:none"></p>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="bbsTyCodes"
+                                                       th:text="#{comCopBbs.boardMasterVO.regist.bbsTyCode}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <select class="krds-form-select" id="bbsTyCodes" name="bbsTyCodes"
+                                                        th:title="#{comCopBbs.boardMasterVO.regist.bbsTyCode}"></select>
+                                                <input id="bbsTyCode" name="bbsTyCode" type="hidden"/>
+                                            </div>
+                                            <p class="form-hint-invalid" id="bbsTyCodeError" style="display:none"></p>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="replyPosblAts"
+                                                       th:text="#{comCopBbs.boardMasterVO.regist.replyPosblAt}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <select class="krds-form-select" id="replyPosblAts" name="replyPosblAts"
+                                                        th:title="#{comCopBbs.boardMasterVO.regist.replyPosblAt}">
+                                                    <option th:text="#{input.select}" value=""></option>
+                                                    <option th:text="#{input.yes}" value="Y"></option>
+                                                    <option th:text="#{input.no}" value="N"></option>
+                                                </select>
+                                                <input id="replyPosblAt" name="replyPosblAt" type="hidden"/>
+                                            </div>
+                                            <p class="form-hint-invalid" id="replyPosblAtError"
+                                               style="display:none"></p>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="fileAtchPosblAts"
+                                                       th:text="#{comCopBbs.boardMasterVO.regist.fileAtchPosblAt}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <select class="krds-form-select" id="fileAtchPosblAts"
+                                                        name="fileAtchPosblAts"
+                                                        th:title="#{comCopBbs.boardMasterVO.regist.fileAtchPosblAt}">
+                                                    <option th:text="#{input.select}" value=""></option>
+                                                    <option th:text="#{input.yes}" value="Y"></option>
+                                                    <option th:text="#{input.no}" value="N"></option>
+                                                </select>
+                                                <input id="fileAtchPosblAt" name="fileAtchPosblAt" type="hidden"/>
+                                            </div>
+                                            <p class="form-hint-invalid" id="fileAtchPosblAtError"
+                                               style="display:none"></p>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="atchPosblFileNumbers"
+                                                       th:text="#{comCopBbs.boardMasterVO.regist.atchPosblFileNumber}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <select class="krds-form-select" id="atchPosblFileNumbers"
+                                                        name="atchPosblFileNumbers"
+                                                        th:title="#{comCopBbs.boardMasterVO.regist.atchPosblFileNumber}">
+                                                    <option th:text="#{comCopBbs.boardMasterVO.detail.option1}"
+                                                            value="0"></option>
+                                                    <option th:text="1" value="1"></option>
+                                                    <option th:text="2" value="2"></option>
+                                                    <option th:text="3" value="3"></option>
+                                                </select>
+                                                <input id="atchPosblFileNumber" name="atchPosblFileNumber"
+                                                       type="hidden"/>
+                                            </div>
+                                            <p class="form-hint-invalid" id="atchPosblFileNumberError"
+                                               style="display:none"></p>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="bbsOptions"
+                                                       th:text="#{comCopBbs.boardMasterVO.detail.option}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <select class="krds-form-select" id="bbsOptions" name="bbsOptions"
+                                                        th:title="#{comCopBbs.boardMasterVO.detail.option}">
+                                                    <option th:text="#{comCopBbs.boardMasterVO.detail.option1}"
+                                                            value="1"></option>
+                                                    <option th:text="#{comCopBbs.boardMasterVO.detail.option2}"
+                                                            value="2"></option>
+                                                    <option th:text="#{comCopBbs.boardMasterVO.detail.option3}"
+                                                            value="3"></option>
+                                                </select>
+                                                <input id="bbsOption" name="bbsOption" type="hidden"/>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="useAt"
+                                                       th:text="#{comCopBbs.boardMasterVO.regist.useAt}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <select class="krds-form-select" id="useAt" name="useAt"
+                                                        th:title="#{comCopBbs.boardMasterVO.regist.useAt}">
+                                                    <option th:text="#{input.yes}" value="Y"></option>
+                                                    <option th:text="#{input.no}" value="N"></option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                    <div class="page-btn-wrap">
+                                        <button class="krds-btn medium tertiary" th:onclick="bbsMasterList()"
+                                                th:text="#{button.list}"
+                                                type="button"></button>
+                                        <button class="krds-btn medium" th:onclick="bbsMasterInsert()"
+                                                th:text="#{button.create}"
+                                                type="button"></button>
+                                    </div>
+                                </div>
+                            </form>
                         </div>
-                    </div>
-                    <p class="form-hint-invalid" id="bbsIntrcnError" style="display:none"></p>
-                </div>
+                        <script defer th:inline="javascript">
+                            // 2026.07.13 KISA 보안취약점 조치: 서버에서 내려온 신뢰할 수 없는 값을 HTML에 삽입하기 전 이스케이프 처리
+                            function escapeHtml(str) {
+                                if (str === null || str === undefined) return '';
+                                return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                            }
 
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="bbsTyCodes" th:text="#{comCopBbs.boardMasterVO.regist.bbsTyCode}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <select class="krds-form-select" id="bbsTyCodes" name="bbsTyCodes" th:title="#{comCopBbs.boardMasterVO.regist.bbsTyCode}"></select>
-                        <input type="hidden" id="bbsTyCode" name="bbsTyCode"/>
-                    </div>
-                    <p class="form-hint-invalid" id="bbsTyCodeError" style="display:none"></p>
-                </div>
+                            $(document).ready(function () {
+                                cmmnDetailCodeList();
 
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="replyPosblAts" th:text="#{comCopBbs.boardMasterVO.regist.replyPosblAt}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <select class="krds-form-select" id="replyPosblAts" name="replyPosblAts" th:title="#{comCopBbs.boardMasterVO.regist.replyPosblAt}">
-                            <option th:text="#{input.select}" value=""></option>
-                            <option th:text="#{input.yes}" value="Y"></option>
-                            <option th:text="#{input.no}" value="N"></option>
-                        </select>
-                        <input type="hidden" id="replyPosblAt" name="replyPosblAt"/>
-                    </div>
-                    <p class="form-hint-invalid" id="replyPosblAtError" style="display:none"></p>
-                </div>
+                                $('#bbsIntrcn').on('input', function () {
+                                    $('#textCount').text($(this).val().length);
+                                });
 
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="fileAtchPosblAts" th:text="#{comCopBbs.boardMasterVO.regist.fileAtchPosblAt}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <select class="krds-form-select" id="fileAtchPosblAts" name="fileAtchPosblAts" th:title="#{comCopBbs.boardMasterVO.regist.fileAtchPosblAt}">
-                            <option th:text="#{input.select}" value=""></option>
-                            <option th:text="#{input.yes}" value="Y"></option>
-                            <option th:text="#{input.no}" value="N"></option>
-                        </select>
-                        <input type="hidden" id="fileAtchPosblAt" name="fileAtchPosblAt"/>
-                    </div>
-                    <p class="form-hint-invalid" id="fileAtchPosblAtError" style="display:none"></p>
-                </div>
+                                $('#bbsTyCodes').change(function () {
+                                    if ($(this).val() === 'BBST03') {
+                                        $('#replyPosblAts, #fileAtchPosblAts, #atchPosblFileNumbers, #bbsOptions').each(function () {
+                                            $(this).prop('selectedIndex', 0).prop('disabled', true);
+                                        });
+                                        $('#replyPosblAt').val('N');
+                                        $('#fileAtchPosblAt').val('N');
+                                        $('#atchPosblFileNumber').val('0');
+                                        $('#bbsOption').val('1');
+                                    } else {
+                                        $('#replyPosblAts, #fileAtchPosblAts, #atchPosblFileNumbers, #bbsOptions').each(function () {
+                                            $(this).prop('selectedIndex', 0).prop('disabled', false);
+                                        });
+                                        $('#replyPosblAt').val('');
+                                        $('#fileAtchPosblAt').val('');
+                                        $('#atchPosblFileNumber').val('');
+                                        $('#bbsOption').val('1');
+                                    }
+                                    $('#bbsTyCode').val($('#bbsTyCodes option:selected').val());
+                                });
 
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="atchPosblFileNumbers" th:text="#{comCopBbs.boardMasterVO.regist.atchPosblFileNumber}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <select class="krds-form-select" id="atchPosblFileNumbers" name="atchPosblFileNumbers" th:title="#{comCopBbs.boardMasterVO.regist.atchPosblFileNumber}">
-                            <option th:text="#{comCopBbs.boardMasterVO.detail.option1}" value="0"></option>
-                            <option th:text="1" value="1"></option>
-                            <option th:text="2" value="2"></option>
-                            <option th:text="3" value="3"></option>
-                        </select>
-                        <input type="hidden" id="atchPosblFileNumber" name="atchPosblFileNumber"/>
-                    </div>
-                    <p class="form-hint-invalid" id="atchPosblFileNumberError" style="display:none"></p>
-                </div>
+                                $('#replyPosblAts').change(function () {
+                                    $('#replyPosblAt').val($('#replyPosblAts option:selected').val());
+                                });
 
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="bbsOptions" th:text="#{comCopBbs.boardMasterVO.detail.option}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <select class="krds-form-select" id="bbsOptions" name="bbsOptions" th:title="#{comCopBbs.boardMasterVO.detail.option}">
-                            <option th:text="#{comCopBbs.boardMasterVO.detail.option1}" value="1"></option>
-                            <option th:text="#{comCopBbs.boardMasterVO.detail.option2}" value="2"></option>
-                            <option th:text="#{comCopBbs.boardMasterVO.detail.option3}" value="3"></option>
-                        </select>
-                        <input type="hidden" id="bbsOption" name="bbsOption"/>
+                                $('#fileAtchPosblAts').change(function () {
+                                    if ($(this).val() === 'N') {
+                                        $('#atchPosblFileNumbers').prop('selectedIndex', 0).prop('disabled', true);
+                                        $('#fileAtchPosblAt').val('N');
+                                        $('#atchPosblFileNumber').val('0');
+                                    } else {
+                                        $('#atchPosblFileNumbers').prop('selectedIndex', 0).prop('disabled', false);
+                                        $('#fileAtchPosblAt').val($('#fileAtchPosblAts option:selected').val());
+                                        $('#atchPosblFileNumber').val('');
+                                    }
+                                });
+
+                                $('#atchPosblFileNumbers').change(function () {
+                                    $('#atchPosblFileNumber').val($('#atchPosblFileNumbers option:selected').val());
+                                });
+
+                                $('#bbsOptions').change(function () {
+                                    $('#bbsOption').val($('#bbsOptions option:selected').val());
+                                });
+                            });
+
+                            function bbsMasterList() {
+                                $(location).attr('href', '/cop/bbs/bbsMasterListView');
+                            }
+
+                            function bbsMasterInsert() {
+                                if (confirm('[(#{common.save.msg})]')) {
+                                    $('#bbsNmError, #bbsIntrcnError, #bbsTyCodeError, #replyPosblAtError, #fileAtchPosblAtError, #atchPosblFileNumberError').text('');
+                                    $('#bbsNmError, #bbsIntrcnError, #bbsTyCodeError, #replyPosblAtError, #fileAtchPosblAtError, #atchPosblFileNumberError').css('display', 'none');
+
+                                    $.ajax({
+                                        url: '/cop/bbs/bbsMasterInsert',
+                                        method: 'POST',
+                                        data: $('#insertForm').serialize()
+                                    }).done(function (response) {
+                                        if (response.status === 'valid') {
+                                            $.each(response.errors, function (key, value) {
+                                                $('#' + key + 'Error').text(value);
+                                                $('#' + key + 'Error').css('display', 'block');
+                                            });
+                                        } else if (response.status !== 'success') { // 처리 실패(오류 응답 포함)는 성공으로 안내하지 않는다
+                                            alert('[(#{fail.common.insert})]');
+                                            bbsMasterList();
+                                        } else {
+                                            alert('[(#{success.common.insert})]');
+                                            bbsMasterList();
+                                        }
+                                    }).fail(function (jqXHR, textStatus, errorThrown) {
+                                        console.error("Error details:", textStatus, errorThrown);
+                                        alert('[(#{fail.common.msg})]');
+                                    });
+                                }
+                            }
+
+                            function cmmnDetailCodeList() {
+                                fetch('/cop/bbs/cmmnDetailCodeList', {
+                                    method: 'POST'
+                                })
+                                    .then(response => response.json())
+                                    .then(response => {
+                                        const cmmnDetailCodeList = response.cmmnDetailCodeList;
+                                        const defaultText = '[(#{input.select})]';
+
+                                        let html = '';
+                                        html += '<option value="">' + defaultText + '</option>';
+                                        cmmnDetailCodeList.forEach(function (cmmnDetailCode, index) {
+                                            if (cmmnDetailCode.code !== 'BBST02') {
+                                                html += '<option value="' + escapeHtml(cmmnDetailCode.code) + '">' + escapeHtml(cmmnDetailCode.codeNm) + '</option>';
+                                            }
+                                        });
+
+                                        document.getElementById('bbsTyCodes').innerHTML = html;
+                                    });
+                            }
+                        </script>
+
+
                     </div>
                 </div>
-
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="useAt" th:text="#{comCopBbs.boardMasterVO.regist.useAt}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <select class="krds-form-select" id="useAt" name="useAt" th:title="#{comCopBbs.boardMasterVO.regist.useAt}">
-                            <option th:text="#{input.yes}" value="Y"></option>
-                            <option th:text="#{input.no}" value="N"></option>
-                        </select>
-                    </div>
-                </div>
-
-            </div>
-            <div class="page-btn-wrap">
-                <button type="button" class="krds-btn medium tertiary" th:text="#{button.list}" th:onclick="bbsMasterList()"></button>
-                <button type="button" class="krds-btn medium" th:text="#{button.create}" th:onclick="bbsMasterInsert()"></button>
             </div>
         </div>
-    </form>
+    </main>
 </div>
-<script th:inline="javascript" defer>
-    // 2026.07.13 KISA 보안취약점 조치: 서버에서 내려온 신뢰할 수 없는 값을 HTML에 삽입하기 전 이스케이프 처리
-    function escapeHtml(str) {
-        if (str === null || str === undefined) return '';
-        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-
-    $(document).ready(function() {
-        cmmnDetailCodeList();
-
-        $('#bbsIntrcn').on('input', function() {
-            $('#textCount').text($(this).val().length);
-        });
-
-        $('#bbsTyCodes').change(function() {
-            if ($(this).val() === 'BBST03') {
-                $('#replyPosblAts, #fileAtchPosblAts, #atchPosblFileNumbers, #bbsOptions').each(function() {
-                    $(this).prop('selectedIndex', 0).prop('disabled', true);
-                });
-                $('#replyPosblAt').val('N');
-                $('#fileAtchPosblAt').val('N');
-                $('#atchPosblFileNumber').val('0');
-                $('#bbsOption').val('1');
-            } else {
-                $('#replyPosblAts, #fileAtchPosblAts, #atchPosblFileNumbers, #bbsOptions').each(function() {
-                    $(this).prop('selectedIndex', 0).prop('disabled', false);
-                });
-                $('#replyPosblAt').val('');
-                $('#fileAtchPosblAt').val('');
-                $('#atchPosblFileNumber').val('');
-                $('#bbsOption').val('1');
-            }
-            $('#bbsTyCode').val($('#bbsTyCodes option:selected').val());
-        });
-
-        $('#replyPosblAts').change(function() {
-            $('#replyPosblAt').val($('#replyPosblAts option:selected').val());
-        });
-
-        $('#fileAtchPosblAts').change(function() {
-            if ($(this).val() === 'N') {
-                $('#atchPosblFileNumbers').prop('selectedIndex', 0).prop('disabled', true);
-                $('#fileAtchPosblAt').val('N');
-                $('#atchPosblFileNumber').val('0');
-            } else {
-                $('#atchPosblFileNumbers').prop('selectedIndex', 0).prop('disabled', false);
-                $('#fileAtchPosblAt').val($('#fileAtchPosblAts option:selected').val());
-                $('#atchPosblFileNumber').val('');
-            }
-        });
-
-        $('#atchPosblFileNumbers').change(function() {
-            $('#atchPosblFileNumber').val($('#atchPosblFileNumbers option:selected').val());
-        });
-
-        $('#bbsOptions').change(function() {
-            $('#bbsOption').val($('#bbsOptions option:selected').val());
-        });
-    });
-
-    function bbsMasterList() {
-        $(location).attr('href', '/cop/bbs/bbsMasterListView');
-    }
-
-    function bbsMasterInsert() {
-        if (confirm('[(#{common.save.msg})]')) {
-            $('#bbsNmError, #bbsIntrcnError, #bbsTyCodeError, #replyPosblAtError, #fileAtchPosblAtError, #atchPosblFileNumberError').text('');
-            $('#bbsNmError, #bbsIntrcnError, #bbsTyCodeError, #replyPosblAtError, #fileAtchPosblAtError, #atchPosblFileNumberError').css('display','none');
-
-            $.ajax({
-                url: '/cop/bbs/bbsMasterInsert',
-                method: 'POST',
-                data: $('#insertForm').serialize()
-            }).done(function(response) {
-                if(response.status === 'valid') {
-                    $.each(response.errors, function(key, value) {
-                        $('#'+key+'Error').text(value);
-                        $('#'+key+'Error').css('display','block');
-                    });
-                } else if (response.status === 'error') {
-                    alert('[(#{fail.common.insert})]');
-                    bbsMasterList();
-                } else {
-                    alert('[(#{success.common.insert})]');
-                    bbsMasterList();
-                }
-            }).fail(function(jqXHR, textStatus, errorThrown) {
-                console.error("Error details:", textStatus, errorThrown);
-                alert('[(#{fail.common.msg})]');
-            });
-        }
-    }
-
-    function cmmnDetailCodeList() {
-        fetch('/cop/bbs/cmmnDetailCodeList', {
-            method: 'POST'
-        })
-        .then(response => response.json())
-        .then(response => {
-            const cmmnDetailCodeList = response.cmmnDetailCodeList;
-            const defaultText = '[(#{input.select})]';
-
-            let html = '';
-            html += '<option value="">'+defaultText+'</option>';
-            cmmnDetailCodeList.forEach(function (cmmnDetailCode, index) {
-                if (cmmnDetailCode.code !== 'BBST02') {
-                    html += '<option value="'+escapeHtml(cmmnDetailCode.code)+'">'+escapeHtml(cmmnDetailCode.codeNm)+'</option>';
-                }
-            });
-
-            document.getElementById('bbsTyCodes').innerHTML = html;
-        });
-    }
-</script>
-
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
 </body>
 </html>

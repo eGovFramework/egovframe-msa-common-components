@@ -26,6 +26,12 @@ public class EgovAuthorInfoController {
     @PostMapping(value="/authorInfoDetailView")
     public String authorInfoDetailView(AuthorInfoVO authorInfoVO, Model model) {
         model.addAttribute("authorInfoVO", authorInfoVO);
+        return "sec/ram/authorInfoDetail";
+    }
+
+    @PostMapping(value="/authorInfoUpdateView")
+    public String authorInfoUpdateView(AuthorInfoVO authorInfoVO, Model model) {
+        model.addAttribute("authorInfoVO", authorInfoVO);
         return "sec/ram/authorInfoUpdate";
     }
 

@@ -197,7 +197,7 @@ public class EgovAuthorGroupServiceImpl extends EgovAbstractServiceImpl implemen
         if (userInfo == null || ObjectUtils.isEmpty(userInfo.get("uniqId"))) {
             throw new IllegalStateException("인증 정보가 없습니다.");
         }
-        // 2026.07.13 KISA 보안취약점 조치 - 권한 그룹 매핑은 인증된 사용자만 삭제
+        // 권한 그룹 매핑은 인증된 사용자만 삭제
     }
 
 }

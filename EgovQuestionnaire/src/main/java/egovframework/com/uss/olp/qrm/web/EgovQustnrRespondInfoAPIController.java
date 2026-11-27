@@ -1,5 +1,7 @@
 package egovframework.com.uss.olp.qrm.web;
 
+import egovframework.com.security.ownership.OwnerCheck;
+
 import egovframework.com.pagination.EgovKrdsPaginationRenderer;
 import egovframework.com.uss.olp.qrm.service.*;
 import jakarta.servlet.http.HttpServletRequest;
@@ -15,7 +17,6 @@ import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import jakarta.validation.Valid;
@@ -87,7 +88,7 @@ public class EgovQustnrRespondInfoAPIController {
     public ResponseEntity<?> qustnrRespondInfoInsert(
             @Valid @ModelAttribute QustnrRespondInfoVO qustnrRespondInfoVO,
             BindingResult bindingResult,
-            @RequestHeader("X-UNIQ-ID") String uniqId
+            HttpServletRequest request
     ) {
         if (bindingResult.hasErrors()) {
             Map<String, String> errors = new HashMap<>();
@@ -100,6 +101,8 @@ public class EgovQustnrRespondInfoAPIController {
             return ResponseEntity.ok(response);
         }
 
+        // X-UNIQ-ID 헤더는 암호화된 값이므로 복호화한 고유ID 를 등록자로 저장한다
+        String uniqId = extracted(request).get("uniqId");
         qustnrRespondInfoVO.setFrstRegisterId(uniqId);
         qustnrRespondInfoVO.setLastUpdusrId(uniqId);
         QustnrRespondInfoVO result = service.insert(qustnrRespondInfoVO);
@@ -115,10 +118,10 @@ public class EgovQustnrRespondInfoAPIController {
     }
 
     @PostMapping(value="/qustnrRespondInfoUpdate")
+    @OwnerCheck("qustnrRespondInfo")
     public ResponseEntity<?> qustnrRespondInfoUpdate(
             @Valid @ModelAttribute QustnrRespondInfoVO qustnrRespondInfoVO,
             BindingResult bindingResult,
-            @RequestHeader("X-UNIQ-ID") String uniqId,
             HttpServletRequest request
     ) {
         if (bindingResult.hasErrors()) {
@@ -132,8 +135,8 @@ public class EgovQustnrRespondInfoAPIController {
             return ResponseEntity.ok(response);
         }
 
-        qustnrRespondInfoVO.setLastUpdusrId(uniqId);
         Map<String, String> userInfo = extracted(request);
+        qustnrRespondInfoVO.setLastUpdusrId(userInfo.get("uniqId"));
         QustnrRespondInfoVO result = service.update(qustnrRespondInfoVO,userInfo);
 
         Map<String, Object> response = new HashMap<>();
@@ -147,6 +150,7 @@ public class EgovQustnrRespondInfoAPIController {
     }
 
     @PostMapping(value="/qustnrRespondInfoDelete")
+    @OwnerCheck("qustnrRespondInfo")
     public ResponseEntity<?> qustnrRespondInfoDelete(@ModelAttribute QustnrRespondInfoVO qustnrRespondInfoVO, HttpServletRequest request) {
         Map<String, String> userInfo = extracted(request);
         boolean result = service.delete(qustnrRespondInfoVO, userInfo);

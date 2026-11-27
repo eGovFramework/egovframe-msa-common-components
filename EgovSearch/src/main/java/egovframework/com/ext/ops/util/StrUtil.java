@@ -28,22 +28,26 @@ public class StrUtil {
         return words;
     }
 
+    /**
+     * 색인·임베딩용 평문 변환. 게시글 내용은 에디터 HTML 이므로 줄바꿈 태그는 줄바꿈으로 바꾸고 나머지 태그는 제거한다.
+     */
     public static String cleanString(String input) {
         if (ObjectUtils.isEmpty(input)) {
             return null;
         }
 
-        String unescapedString = StringEscapeUtils.unescapeHtml4(input);
-
-        return unescapedString.replace("\r", " ")
-                .replace("\u00A0", " ")
+        String text = input.replace("\r", " ")
                 .replace("\n", " ")
                 .replace("\\", " ")
-                .replace("<br>", "\n")
-                .replace("<br/>", "\n")
-                .replace("<br />", "\n")
-                .replace("<p>", "")
-                .replace("</p>", "");
+                .replaceAll("(?i)<br\\s*/?>", "\n")
+                .replaceAll("(?i)</(p|div|li|h[1-6]|tr|figcaption)>", "\n")
+                .replaceAll("<[^>]*>", " ");
+
+        return StringEscapeUtils.unescapeHtml4(text)
+                .replace("\u00A0", " ")
+                .replaceAll("[ \\t]+", " ")
+                .replaceAll(" *\n *", "\n")
+                .trim();
     }
 
 }

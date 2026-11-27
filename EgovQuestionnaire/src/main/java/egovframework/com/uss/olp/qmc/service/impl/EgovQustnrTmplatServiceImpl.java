@@ -11,7 +11,6 @@ import org.springframework.util.ObjectUtils;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service("qmcEgovQustnrTmplatService")
@@ -27,19 +26,14 @@ public class EgovQustnrTmplatServiceImpl extends EgovAbstractServiceImpl impleme
 
     @Override
     public byte[] getImage(String qustnrTmplatId, Map<String, String> userInfo) {
+        // í…œí”Œë¦¿ ì´ë¯¸ì§€ëŠ” ëª©ë¡Â·ì„¤ë¬¸ì§€ í™”ë©´ì—ì„œ í•¨ê»˜ ì¡°íšŒë˜ë¯€ë¡œ ë“±ë¡ì í™•ì¸ ëŒ€ì‹  ë¡œê·¸ì¸ ì—¬ë¶€ë§Œ í™•ì¸í•œë‹¤.
+        String uniqId = userInfo != null ? userInfo.get("uniqId") : null;
+        if (ObjectUtils.isEmpty(uniqId)) {
+            throw new IllegalStateException("ì¸ì¦ ì •ë³´ê°€ ì—†ìŠµë‹ˆë‹¤.");
+        }
         return repository.findById(qustnrTmplatId)
-                .map(template -> {
-                    String uniqId = userInfo != null ? userInfo.get("uniqId") : null;
-                    if (ObjectUtils.isEmpty(uniqId)) {
-                        throw new IllegalStateException("ÀÎÁõ Á¤º¸°¡ ¾ø½À´Ï´Ù.");
-                    }
-                    // 2026.07.13 KISA º¸¾ÈÃë¾àÁ¡ Á¶Ä¡
-                    if (!Objects.equals(uniqId, template.getFrstRegisterId())) {
-                        throw new IllegalStateException("±ÇÇÑÀÌ ¾ø½À´Ï´Ù.");
-                    }
-                    return template.getQustnrTmplatImageInfo();
-                })
-                .orElseThrow(() -> new IllegalStateException("±ÇÇÑÀÌ ¾ø½À´Ï´Ù."));
+                .map(template -> template.getQustnrTmplatImageInfo())
+                .orElseThrow(() -> new IllegalStateException("í…œí”Œë¦¿ì„ ì°¾ì„ ìˆ˜ ì—†ìŠµë‹ˆë‹¤."));
     }
 
 }

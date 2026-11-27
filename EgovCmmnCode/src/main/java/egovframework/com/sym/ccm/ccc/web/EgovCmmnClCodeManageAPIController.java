@@ -78,6 +78,10 @@ public class EgovCmmnClCodeManageAPIController {
 
     @PostMapping(value = "/cmmnClCodeInsert")
     public ResponseEntity<?> cmmnClCodeInsert(@Valid @ModelAttribute CmmnClCodeVO cmmnClCodeVO, BindingResult bindingResult, HttpServletRequest request) {
+        // 이미 사용 중인 키로 등록하면 기존 데이터가 덮어써지므로 입력 오류로 처리
+        if (!bindingResult.hasFieldErrors("clCode") && service.exists(cmmnClCodeVO)) {
+            bindingResult.rejectValue("clCode", "duplicate", "이미 사용 중인 분류코드입니다.");
+        }
         if (bindingResult.hasErrors()) {
             Map<String, String> errors = new HashMap<>();
             for (FieldError error : bindingResult.getFieldErrors()) {

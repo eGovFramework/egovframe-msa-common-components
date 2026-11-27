@@ -4,8 +4,6 @@ import jakarta.annotation.PostConstruct;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.egovframe.boot.crypto.service.impl.EgovEnvCryptoServiceImpl;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,11 +38,6 @@ public class EgovBoardCKEditorController {
     private Long maxFileSize;
 
     private Set<String> allowedExtensionSet;
-    private final EgovEnvCryptoServiceImpl egovEnvCryptoService;
-
-    public EgovBoardCKEditorController(@Qualifier("egovEnvCryptoService") EgovEnvCryptoServiceImpl egovEnvCryptoService) {
-        this.egovEnvCryptoService = egovEnvCryptoService;
-    }
 
     @PostConstruct // 객체 생성 후 실행
     public void init() {
@@ -56,7 +49,7 @@ public class EgovBoardCKEditorController {
         // 확장자 목록을 설정 값에서 가져와 Set으로 변환
         allowedExtensionSet = Arrays.stream(allowedExtensions.split(","))
                 .map(String::trim)
-                .map(String::toLowerCase)
+                .map(e -> e.toLowerCase(Locale.ROOT))
                 .collect(Collectors.toSet());
     }
 
@@ -105,7 +98,7 @@ public class EgovBoardCKEditorController {
         return response;
     }
 
-    // 2026.07.13 KISA 보안취약점 조치: 확장자만이 아니라 실제 이미지 콘텐츠(매직바이트)를 디코딩하여 검증
+    // 확장자만이 아니라 실제 이미지 콘텐츠(매직바이트)를 디코딩하여 검증
     private boolean isActuallyImage(MultipartFile uploadFile) {
         try (java.io.InputStream is = uploadFile.getInputStream()) {
             BufferedImage image = ImageIO.read(is);
@@ -117,7 +110,7 @@ public class EgovBoardCKEditorController {
     }
 
     private String resolveImageContentType(String fileName) {
-        String extension = fileName.substring(fileName.lastIndexOf(".") + 1).toLowerCase();
+        String extension = fileName.substring(fileName.lastIndexOf(".") + 1).toLowerCase(Locale.ROOT);
         switch (extension) {
             case "jpg":
             case "jpeg":
@@ -151,7 +144,7 @@ public class EgovBoardCKEditorController {
 
         File file = filePath.toFile();
 
-        // 2026.07.13 KISA 보안취약점 조치: 허용된 이미지 확장자에 대한 정확한 Content-Type 지정 및
+        // 허용된 이미지 확장자에 대한 정확한 Content-Type 지정 및
         // MIME 스니핑으로 인한 저장된 XSS 방지를 위한 X-Content-Type-Options 헤더 설정
         response.setContentType(resolveImageContentType(filename));
         response.setHeader("X-Content-Type-Options", "nosniff");
@@ -171,21 +164,17 @@ public class EgovBoardCKEditorController {
         }
     }
 
-    //2026.02.28 KISA 보안취약점 조치
+    // 저장 파일명: UUID + 소문자 확장자 (원본 파일명 미사용)
     private String getFileName(MultipartFile uploadFile) {
         String originalFileName = uploadFile.getOriginalFilename();
-        String ext = null;
-        if (originalFileName != null) {
-            ext = originalFileName.substring(originalFileName.lastIndexOf("."));
-        }
-        String uniqueIdentifier = UUID.randomUUID().toString();
-        String fileName = egovEnvCryptoService.encrypt(originalFileName + uniqueIdentifier);
-        return fileName + ext;
+        int dot = originalFileName == null ? -1 : originalFileName.lastIndexOf('.');
+        String ext = dot < 0 ? "" : originalFileName.substring(dot).toLowerCase(Locale.ROOT);
+        return UUID.randomUUID() + ext;
     }
 
     private boolean isValidImageFile(String fileName) {
-        String extension = fileName.substring(fileName.lastIndexOf(".") + 1).toLowerCase();
-        return allowedExtensionSet.contains(extension);
+        int dot = fileName.lastIndexOf('.');
+        return dot >= 0 && allowedExtensionSet.contains(fileName.substring(dot + 1).toLowerCase(Locale.ROOT));
     }
 
     private boolean isSafeFilename(String filename) {

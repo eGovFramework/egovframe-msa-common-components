@@ -1,5 +1,7 @@
 package egovframework.com.cop.bls.web;
 
+import egovframework.com.security.ownership.OwnerCheck;
+
 import egovframework.com.cop.bls.service.*;
 import egovframework.com.pagination.EgovKrdsPaginationRenderer;
 import egovframework.com.security.GatewayUserContextResolver;
@@ -106,6 +108,7 @@ public class EgovBbsMasterAPIController {
     }
 
     @PostMapping(value="/bbsMasterUpdate")
+    @OwnerCheck("bbsMaster")
     public ResponseEntity<?> bbsMasterUpdate(@Valid @ModelAttribute BbsMasterVO bbsMasterVO, BindingResult bindingResult,  HttpServletRequest request) {
         if (bindingResult.hasErrors()) {
             Map<String, String> errors = new HashMap<>();

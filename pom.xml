@@ -1,25 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/maven-v4_0_0.xsd">
-	<modelVersion>4.0.0</modelVersion>
-	<groupId>egovframework</groupId>
-	<artifactId>egovframe-msa-common-components</artifactId>
-	<version>5.0.4</version>
-	<packaging>pom</packaging>
-	<name>egovframe-msa-common-components</name>
-	<url>http://www.egovframe.go.kr</url>
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
 
-	<modules>
-		<module>ConfigServer</module>
-		<module>EgovAuthor</module>
-		<module>EgovBoard</module>
-		<module>EgovCmmnCode</module>
-		<module>EgovLogin</module>
-		<module>EgovLoginPolicy</module>
-		<module>EgovMain</module>
-		<module>EgovQuestionnaire</module>
-		<module>EgovSearch</module>
-		<module>EurekaServer</module>
-		<module>GatewayServer</module>
-	</modules>
+    <!-- 일괄 빌드용 Aggregator (각 모듈은 egovframe-boot-starter-parent 5.1.0 상속) -->
+    <groupId>egovframework</groupId>
+    <artifactId>egovframe-msa-common-components</artifactId>
+    <version>5.1.0</version>
+    <packaging>pom</packaging>
+    <name>egovframe-msa-common-components</name>
+    <url>https://www.egovframe.go.kr</url>
+
+    <modules>
+        <module>ConfigServer</module>
+        <module>EurekaServer</module>
+        <module>GatewayServer</module>
+        <module>EgovMain</module>
+        <module>EgovLogin</module>
+        <module>EgovLoginPolicy</module>
+        <module>EgovAuthor</module>
+        <module>EgovBoard</module>
+        <module>EgovCmmnCode</module>
+        <module>EgovQuestionnaire</module>
+        <module>EgovSearch</module>
+    </modules>
 
 </project>

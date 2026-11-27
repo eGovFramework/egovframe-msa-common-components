@@ -49,7 +49,7 @@ public class EgovFileServiceImpl extends EgovAbstractServiceImpl implements Egov
                 .collect(Collectors.toList());
     }
 
-    // 2026.07.13 KISA 보안취약점 조치: fileSn 산정(count) 시점과 저장 시점 사이의 TOCTOU 경쟁 조건으로
+    // fileSn 산정(count) 시점과 저장 시점 사이의 TOCTOU 경쟁 조건으로
     // 인해 동시 요청이 동일한 fileSn을 계산해 서로 덮어쓸 수 있는 문제를 방지하기 위해
     // 메서드 전체를 동기화하고, 실제 저장 직전에 해당 PK(atchFileId+fileSn)가 이미 존재하는지 재확인하여
     // 존재하면 사용 가능한 다음 순번을 찾을 때까지 재시도한다.

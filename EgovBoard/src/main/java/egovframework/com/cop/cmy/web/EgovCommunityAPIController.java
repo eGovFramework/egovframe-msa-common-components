@@ -1,5 +1,7 @@
 package egovframework.com.cop.cmy.web;
 
+import egovframework.com.security.ownership.OwnerCheck;
+
 import egovframework.com.cop.cmy.service.CommunityDTO;
 import egovframework.com.cop.cmy.service.CommunityVO;
 import egovframework.com.cop.cmy.service.EgovCommunityService;
@@ -105,6 +107,7 @@ public class EgovCommunityAPIController {
     }
 
     @PostMapping(value="/communityUpdate")
+    @OwnerCheck("community")
     public ResponseEntity<?> communityUpdate(@Valid @ModelAttribute CommunityVO communityVO, BindingResult bindingResult, HttpServletRequest request) {
         if (bindingResult.hasErrors()) {
             Map<String, String> errors = new HashMap<>();

@@ -1,5 +1,8 @@
 package egovframework.com.ext.ops.entity;
 
+import jakarta.persistence.Convert;
+import egovframework.com.config.TrimmedCharConverter;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -64,6 +67,7 @@ public class BbsMaster {
     @Column(name="BLOG_ID")
     private String blogId;
 
+    @Convert(converter = TrimmedCharConverter.class)
     @Column(name="BLOG_AT")
     private String blogAt;
 

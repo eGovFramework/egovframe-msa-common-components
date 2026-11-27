@@ -20,11 +20,15 @@ public class EgovLoginWeb implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/uat/uia/css/**").addResourceLocations("classpath:/static/css/");
-        registry.addResourceHandler("/uat/uia/js/**").addResourceLocations("classpath:/static/js/");
-        registry.addResourceHandler("/uat/uia/images/**").addResourceLocations("classpath:/static/images/");
-        registry.addResourceHandler("/uat/uia/img/**").addResourceLocations("classpath:/static/img/");
-        registry.addResourceHandler("/uat/uia/fonts/**").addResourceLocations("classpath:/static/fonts/");
+        // 정적 리소스만 구체적으로 지정 (API 호출은 컨트롤러로 라우팅되도록)
+        registry.addResourceHandler("/uat/uia/css/**")
+                .addResourceLocations("classpath:/static/css/");
+        registry.addResourceHandler("/uat/uia/js/**")
+                .addResourceLocations("classpath:/static/js/");
+        registry.addResourceHandler("/uat/uia/img/**")
+                .addResourceLocations("classpath:/static/img/");
+        registry.addResourceHandler("/uat/uia/fonts/**")
+                .addResourceLocations("classpath:/static/fonts/");
     }
 
     @Override

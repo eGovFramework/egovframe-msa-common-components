@@ -1,141 +1,180 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comCopCmy.commuMasterVO.title}+' '+#{title.list}"></title>
     <div th:replace="~{cop/cmy/fragment/linkFragment}"></div>
 </head>
 
 <body>
-<div id="container">
-    <nav class="krds-breadcrumb-wrap" aria-label="브레드크럼" id="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="home"><a href="/" class="txt">홈</a></li>
-            <li>협업</li>
-        </ol>
-    </nav>
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
+</div>
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
 
-    <h2 class="heading-large"><span th:text="#{comCopCmy.commuMasterVO.title}+' '+#{title.list}"></span></h2>
+                        <div id="container">
+                            <nav aria-label="브레드크럼" class="krds-breadcrumb-wrap" id="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="home"><a class="txt" href="/" th:text="#{comCmm.home.title}"></a></li>
+                                    <li th:text="#{comCmm.cop.title}"></li>
+                                </ol>
+                            </nav>
 
-    <form id="listForm" name="listForm">
-    <input type="hidden" th:id="searchCondition" th:name="searchCondition" th:value="1"/>
-    <input type="hidden" th:id="cmmntyId" th:name="cmmntyId"/>
-    <input type="hidden" th:id="pageIndex" th:name="pageIndex" th:value="1"/>
+                            <h1 class="h-tit"><span
+                                    th:text="#{comCopCmy.commuMasterVO.title}+' '+#{title.list}"></span></h1>
 
-        <div class="form-group">
-            <div class="search-wrap">
-                <div class="search-body">
-                    <div class="form-conts searchOption">
-                        <h3 class="search-tit" th:text="#{comCopCmy.commuMasterVO.list.cmmntyNm}"></h3>
-                    </div>
-                    <div class="form-conts btn-ico-wrap searchKeyword">
-                        <input type="text" id="searchKeyword" name="searchKeyword" class="krds-input medium" placeholder="검색어를 입력하세요.">
-                        <button type="button" class="krds-btn medium icon"  th:onclick="communitySearch()">
-                            <span class="sr-only" th:value="#{button.search}"></span>
-                            <i class="svg-icon ico-sch"></i>
-                        </button>
+                            <form id="listForm" name="listForm">
+                                <input th:id="searchCondition" th:name="searchCondition" th:value="1" type="hidden"/>
+                                <input th:id="cmmntyId" th:name="cmmntyId" type="hidden"/>
+                                <input th:id="pageIndex" th:name="pageIndex" th:value="1" type="hidden"/>
+
+                                <div class="form-group">
+                                    <div class="search-wrap">
+                                        <div class="search-body">
+                                            <div class="form-conts searchOption">
+                                                <h3 class="search-tit"
+                                                    th:text="#{comCopCmy.commuMasterVO.list.cmmntyNm}"></h3>
+                                            </div>
+                                            <div class="form-conts btn-ico-wrap searchKeyword">
+                                                <input class="krds-input medium" id="searchKeyword" name="searchKeyword"
+                                                       th:placeholder="#{title.search} + #{search.placeholder}"
+                                                       type="text">
+                                                <button class="krds-btn medium icon" th:onclick="communitySearch()"
+                                                        type="button">
+                                                    <span class="sr-only" th:text="#{button.search}"></span>
+                                                    <i class="svg-icon ico-sch"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <button class="krds-btn medium" th:onclick="communityCreate()"
+                                                th:text="#{button.create}"
+                                                type="button"></button>
+                                    </div>
+                                </div>
+
+                            </form>
+
+                            <div class="krds-structured-list-table egov-list-table">
+                                <div class="krds-table-wrap">
+                                    <table class="tbl col data">
+                                        <caption th:text="#{comCopCmy.commuMasterVO.list.caption}"></caption>
+                                        <colgroup>
+                                            <col style="width: 10%;">
+                                            <col style="width: 51%;">
+                                            <col style="width: 13%;">
+                                            <col style="width: 13%;">
+                                            <col style="width: 13%;">
+                                        </colgroup>
+                                        <thead>
+                                        <tr>
+                                            <th class="text-center" scope="col"><span th:text="#{table.num}"></span>
+                                            </th>
+                                            <th class="text-center" scope="col"><span
+                                                    th:text="#{comCopCmy.commuMasterVO.list.cmmntyNm}"></span></th>
+                                            <th class="text-center" scope="col"><span th:text="#{table.reger}"></span>
+                                            </th>
+                                            <th class="text-center" scope="col"><span th:text="#{table.regdate}"></span>
+                                            </th>
+                                            <th class="text-center" scope="col"><span
+                                                    th:text="#{comCopCmy.commuMasterVO.detail.useAt}"></span></th>
+                                        </tr>
+                                        </thead>
+                                        <tbody id="community-list-container"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <ul class="krds-structured-list type-full egov-list"></ul>
+
+                            <div class="krds-pagination w-page" id="pagination-container"></div>
+                        </div>
+                        <script defer th:inline="javascript">
+                            communityList();
+
+                            function communitySearch() {
+                                if (notNullCheck($('#searchKeyword').val())) {
+                                    communityList();
+                                } else {
+                                    alert('[(#{comCopCmy.commuMasterVO.list.cmmntyNm})][(#{search.placeholder})]');
+                                }
+                            }
+
+                            // 2026.07.13 KISA 보안취약점 조치: 서버에서 내려온 신뢰할 수 없는 값을 HTML에 삽입하기 전 이스케이프 처리
+                            function escapeHtml(str) {
+                                if (str === null || str === undefined) return '';
+                                return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                            }
+
+                            function communityList() {
+                                $.ajax({
+                                    url: '/cop/cmy/communityList',
+                                    method: 'POST',
+                                    data: $('#listForm').serialize()
+                                }).done(function (response) {
+                                    let communityList = response.communityList;
+                                    let pagination = response.pagination;
+                                    let paginationInfo = response.paginationInfo;
+
+                                    let html = '';
+                                    if (communityList.length > 0) {
+                                        communityList.forEach(function (community, index) {
+                                            let number = paginationInfo.totalRecordCount - paginationInfo.firstRecordIndex - index;
+                                            html += '<tr>';
+                                            html += '<td class="text-center">' + number + '</td>';
+                                            html += '<td class="text-center">' +
+                                                '<a class="krds-btn text medium" onclick="communityDetail(\'' + escapeHtml(community.cmmntyId) + '\')">' +
+                                                escapeHtml(community.cmmntyNm) + '</a></td>';
+                                            html += '<td class="text-center">' + escapeHtml(community.userNm) + '</td>';
+                                            html += '<td class="text-center">' + escapeHtml(community.frstRegistPnttm) + '</td>';
+                                            html += '<td class="text-center">' + escapeHtml(community.useAt) + '</td>';
+                                            html += '</tr>';
+                                        });
+                                    } else {
+                                        let noDataMsg = '[(#{common.nodata.msg})]';
+                                        html += '<tr><td class="text-center" colspan="5">' + noDataMsg + '</td></tr>';
+                                    }
+
+                                    $('#community-list-container').html(html);
+                                    $('#pagination-container').html(pagination);
+                                }).fail(function (jqXHR, textStatus, errorThrown) {
+                                    console.error("Error details:", textStatus, errorThrown);
+                                    alert('[(#{fail.common.msg})]');
+                                });
+                            }
+
+                            function linkPage(pageIndex) {
+                                $('#pageIndex').val(pageIndex);
+                                communityList();
+                            }
+
+                            function communityDetail(cmmntyId) {
+                                $('#cmmntyId').val(cmmntyId);
+                                $('#listForm').attr('method', 'post').attr('action', '/cop/cmy/communityDetailView').submit();
+                            }
+
+                            function communityCreate() {
+                                $('#listForm').attr('method', 'post').attr('action', '/cop/cmy/communityInsertView').submit();
+                            }
+                        </script>
+
+
                     </div>
                 </div>
-                <button type="button" class="krds-btn medium" th:text="#{button.create}" th:onclick="communityCreate()"></button>
             </div>
         </div>
-
-    </form>
-
-    <div class="krds-table-wrap">
-        <table class="tbl col data">
-            <caption>커뮤니티를 생성하고 등록된 커뮤니티들에 대하여 관련된 속성정보를 관리할 수 있는 기능을 제공하는 컴포넌트</caption>
-            <colgroup>
-                <col style="width: 10%;">
-                <col>
-                <col style="width: 13%;">
-                <col style="width: 13%;">
-                <col style="width: 13%;">
-            </colgroup>
-            <thead>
-                <tr>
-                    <th scope="col" class="text-center"><span th:text="#{table.num}"></span></th>
-                    <th scope="col" class="text-center"><span th:text="#{comCopCmy.commuMasterVO.list.cmmntyNm}"></span></th>
-                    <th scope="col" class="text-center"><span th:text="#{table.reger}"></span></th>
-                    <th scope="col" class="text-center"><span th:text="#{table.regdate}"></span></th>
-                    <th scope="col" class="text-center"><span th:text="#{comCopCmy.commuMasterVO.detail.useAt}"></span></th>
-                </tr>
-            </thead>
-            <tbody id="community-list-container"></tbody>
-        </table>
-    </div>
-
-    <div id="pagination-container" class="krds-pagination w-page"></div>
+    </main>
 </div>
-<script th:inline="javascript" defer>
-    communityList();
-
-    function communitySearch() {
-        if (notNullCheck($('#searchKeyword').val())) {
-            communityList();
-        } else {
-            alert('커뮤니티명을 입력하세요.');
-        }
-    }
-
-    // 2026.07.13 KISA 보안취약점 조치: 서버에서 내려온 신뢰할 수 없는 값을 HTML에 삽입하기 전 이스케이프 처리
-    function escapeHtml(str) {
-        if (str === null || str === undefined) return '';
-        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-
-    function communityList() {
-        $.ajax({
-            url: '/cop/cmy/communityList',
-            method: 'POST',
-            data: $('#listForm').serialize()
-        }).done(function(response) {
-            let communityList = response.communityList;
-            let pagination = response.pagination;
-            let paginationInfo = response.paginationInfo;
-
-            let html = '';
-            if (communityList.length > 0) {
-                communityList.forEach(function (community, index) {
-                    let number = paginationInfo.totalRecordCount - paginationInfo.firstRecordIndex - index;
-                    html += '<tr>';
-                    html += '<td class="text-center">' + number + '</td>';
-                    html += '<td class="text-center">' +
-                        '<a class="krds-btn text medium" onclick="communityDetail(\'' + escapeHtml(community.cmmntyId) + '\')">' +
-                        escapeHtml(community.cmmntyNm) + '</a></td>';
-                    html += '<td class="text-center">' + escapeHtml(community.userNm) + '</td>';
-                    html += '<td class="text-center">' + escapeHtml(community.frstRegistPnttm) + '</td>';
-                    html += '<td class="text-center">' + escapeHtml(community.useAt) + '</td>';
-                    html += '</tr>';
-                });
-            } else {
-                let noDataMsg = '[(#{common.nodata.msg})]';
-                html += '<tr><td class="text-center" colspan="5">'+noDataMsg+'</td></tr>';
-            }
-
-            $('#community-list-container').html(html);
-            $('#pagination-container').html(pagination);
-        }).fail(function(jqXHR, textStatus, errorThrown) {
-            console.error("Error details:", textStatus, errorThrown);
-            alert('[(#{fail.common.msg})]');
-        });
-    }
-
-    function linkPage(pageIndex) {
-        $('#pageIndex').val(pageIndex);
-        communityList();
-    }
-
-    function communityDetail(cmmntyId) {
-        $('#cmmntyId').val(cmmntyId);
-        $('#listForm').attr('method', 'post').attr('action', '/cop/cmy/communityDetailView').submit();
-    }
-
-    function communityCreate() {
-        $('#listForm').attr('method', 'post').attr('action', '/cop/cmy/communityInsertView').submit();
-    }
-</script>
-
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
 </body>
 </html>

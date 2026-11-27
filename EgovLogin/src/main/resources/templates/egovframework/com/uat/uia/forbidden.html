@@ -1,32 +1,55 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comUatUia.title}"></title>
     <div th:replace="~{uat/uia/fragment/linkFragment}"></div>
 </head>
 
 <body>
-<div id="container">
-    <nav class="krds-breadcrumb-wrap" aria-label="브레드크럼" id="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="home"><a href="/" class="txt" th:text="#{comCmm.home.title}"></a></li>
-            <li th:if="${pathCode} eq '1'" th:text="#{comCmm.uat.title}"></li>
-            <li th:if="${pathCode} eq '2'" th:text="#{comCmm.sec.title}"></li>
-            <li th:if="${pathCode} eq '3'" th:text="#{comCmm.cop.title}"></li>
-            <li th:if="${pathCode} eq '4'" th:text="#{comCmm.uss.title}"></li>
-            <li th:if="${pathCode} eq '5'" th:text="#{comCmm.sym.title}"></li>
-            <li th:if="${pathCode} eq '6'" th:text="#{comCmm.ssi.title}"></li>
-        </ol>
-    </nav>
-
-    <h2 class="heading-large"><span th:text="#{errors.accessDenied.code}"></span></h2>
-
-    <div id="contentArea">
-        <span class="sec-tit" th:text="#{errors.accessDenied.title}"></span>
-    </div>
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
 </div>
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
 
+                        <div id="container">
+                            <nav aria-label="브레드크럼" class="krds-breadcrumb-wrap" id="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="home"><a class="txt" href="/" th:text="#{comCmm.home.title}"></a></li>
+                                    <li th:if="${pathCode} eq '1'" th:text="#{comCmm.uat.title}"></li>
+                                    <li th:if="${pathCode} eq '2'" th:text="#{comCmm.sec.title}"></li>
+                                    <li th:if="${pathCode} eq '3'" th:text="#{comCmm.cop.title}"></li>
+                                    <li th:if="${pathCode} eq '4'" th:text="#{comCmm.uss.title}"></li>
+                                    <li th:if="${pathCode} eq '5'" th:text="#{comCmm.sym.title}"></li>
+                                    <li th:if="${pathCode} eq '6'" th:text="#{comCmm.ssi.title}"></li>
+                                </ol>
+                            </nav>
+
+                            <h1 class="h-tit"><span th:text="#{errors.accessDenied.code}"></span></h1>
+
+                            <div id="contentArea">
+                                <span class="sec-tit" th:text="#{errors.accessDenied.title}"></span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
 </body>
 </html>

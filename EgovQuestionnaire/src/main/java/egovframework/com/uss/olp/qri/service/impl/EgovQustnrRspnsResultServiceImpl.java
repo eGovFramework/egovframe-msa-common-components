@@ -188,7 +188,6 @@ public class EgovQustnrRspnsResultServiceImpl extends EgovAbstractServiceImpl im
                 repository.save(qustnrRspnsResult);
             }
             return true;
-        //2026.02.28 KISA 보안취약점 조치
         } catch (FdlException e) {
             return false;
         }
@@ -278,20 +277,23 @@ public class EgovQustnrRspnsResultServiceImpl extends EgovAbstractServiceImpl im
         return content;
     }
 
+    // 설문 통계는 해당 설문지 등록자만 조회할 수 있다.
     private void assertQestnrOwner(String qustnrTmplatId, String qestnrId, Map<String, String> userInfo) {
         String uniqId = userInfo != null ? userInfo.get("uniqId") : null;
         if (ObjectUtils.isEmpty(uniqId)) {
             throw new IllegalStateException("인증 정보가 없습니다.");
         }
-        QestnrInfoId qestnrInfoId = new QestnrInfoId();
-        qestnrInfoId.setQustnrTmplatId(qustnrTmplatId);
-        qestnrInfoId.setQestnrId(qestnrId);
-        QestnrInfo qestnrInfo = qestnrInfoRepository.findById(qestnrInfoId).orElse(null);
-        if (qestnrInfo == null) {
+        if (ObjectUtils.isEmpty(qestnrId)) {
             throw new IllegalStateException("권한이 없습니다.");
         }
-        // 2026.07.13 KISA 보안취약점 조치
-        if (!Objects.equals(uniqId, qestnrInfo.getFrstRegisterId())) {
+        // 목록 화면은 설문지ID 만 전달하는 경우가 있어 설문템플릿ID 는 있을 때만 조건에 포함한다.
+        QQestnrInfo qestnrInfo = QQestnrInfo.qestnrInfo;
+        BooleanBuilder where = new BooleanBuilder(qestnrInfo.qestnrInfoId.qestnrId.eq(qestnrId));
+        if (!ObjectUtils.isEmpty(qustnrTmplatId)) {
+            where.and(qestnrInfo.qestnrInfoId.qustnrTmplatId.eq(qustnrTmplatId));
+        }
+        String frstRegisterId = queryFactory.select(qestnrInfo.frstRegisterId).from(qestnrInfo).where(where).fetchFirst();
+        if (!Objects.equals(uniqId, frstRegisterId)) {
             throw new IllegalStateException("권한이 없습니다.");
         }
     }

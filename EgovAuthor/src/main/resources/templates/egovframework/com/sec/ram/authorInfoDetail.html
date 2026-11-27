@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
+    <title th:text="#{comCopSecRam.title}+' '+#{title.detail}"></title>
+    <div th:replace="~{sec/ram/fragment/linkFragment}"></div>
+</head>
+
+<body>
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
+</div>
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
+
+                        <div id="container">
+                            <nav aria-label="브레드크럼" class="krds-breadcrumb-wrap" id="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="home"><a class="txt" href="/" th:text="#{comCmm.home.title}"></a></li>
+                                    <li th:text="#{comCmm.sec.title}"></li>
+                                </ol>
+                            </nav>
+
+                            <h1 class="h-tit"><span
+                                    th:text="#{comCopSecRam.title}+' '+#{title.detail}"></span>
+                            </h1>
+
+                            <form id="detailForm" name="detailForm" th:object="${authorInfoVO}">
+                                <input th:id="authorCode" th:name="authorCode" th:value="${authorInfoVO.authorCode}"
+                                       type="hidden"/>
+                                <input th:id="originalAuthorCode" th:name="originalAuthorCode"
+                                       th:value="${authorInfoVO.authorCode}"
+                                       type="hidden"/>
+                                <input th:id="searchCondition" th:name="searchCondition"
+                                       th:value="${authorInfoVO.searchCondition}"
+                                       type="hidden"/>
+                                <input th:id="searchKeyword" th:name="searchKeyword"
+                                       th:value="${authorInfoVO.searchKeyword}"
+                                       type="hidden"/>
+
+                                <div class="def-list-wrap">
+                                    <dl class="def-list">
+                                        <dt th:text="#{comCopSecRam.regist.authorCode}"></dt>
+                                        <dd id="authorCodeCd"></dd>
+                                        <dt th:text="#{comCopSecRam.regist.authorNm}"></dt>
+                                        <dd id="authorNm"></dd>
+                                        <dt th:text="#{comCopSecRam.regist.authorDc}"></dt>
+                                        <dd id="authorDc"></dd>
+                                    </dl>
+                                </div>
+
+                                <div class="page-btn-wrap">
+                                    <button class="krds-btn medium tertiary" th:onclick="authorInfoList()"
+                                            th:text="#{button.list}"
+                                            type="button"></button>
+                                    <div class="btn-wrap">
+                                        <button class="krds-btn medium secondary" th:onclick="authorInfoDelete()"
+                                                th:text="#{button.delete}" type="button"></button>
+                                        <button class="krds-btn medium" th:onclick="authorInfoUpdate()"
+                                                th:text="#{button.update}"
+                                                type="button"></button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <script defer th:inline="javascript">
+                            document.addEventListener('DOMContentLoaded', function () {
+                                authorInfoDetail();
+                            });
+
+                            function authorInfoList() {
+                                window.location.href = '/sec/ram/authorInfoListView';
+                            }
+
+                            function authorInfoDetail() {
+                                const detailForm = document.getElementById('detailForm');
+                                const formData = new FormData(detailForm);
+
+                                fetch('/sec/ram/authorInfoDetail', {
+                                    method: 'POST',
+                                    body: formData
+                                })
+                                    .then(response => response.json())
+                                    .then(response => {
+                                        if (response.status !== 'success') { // 오류·권한 없음 응답은 화면에 채우지 않는다
+                                            alert('[(#{fail.request.msg})]');
+                                            authorInfoList();
+                                        } else {
+                                            document.getElementById('authorCodeCd').textContent = response.result.authorCode;
+                                            document.getElementById('authorNm').textContent = response.result.authorNm;
+                                            document.getElementById('authorDc').textContent = response.result.authorDc;
+                                        }
+                                    });
+                            }
+
+                            function authorInfoDelete() {
+                                const detailForm = document.getElementById('detailForm');
+                                const formData = new FormData(detailForm);
+
+                                if (confirm('[(#{common.delete.msg})]')) {
+                                    fetch('/sec/ram/authorInfoDelete', {
+                                        method: 'POST',
+                                        body: formData
+                                    })
+                                        .then(response => response.json())
+                                        .then(response => {
+                                            if (response.status === 'error') {
+                                                alert('[(#{fail.common.delete})]');
+                                                authorInfoList();
+                                            } else {
+                                                alert('[(#{success.common.delete})]');
+                                                authorInfoList();
+                                            }
+                                        });
+                                }
+                            }
+
+                            function authorInfoUpdate() {
+                                const detailForm = document.getElementById('detailForm');
+                                detailForm.setAttribute('method', 'post');
+                                detailForm.setAttribute('action', '/sec/ram/authorInfoUpdateView');
+                                detailForm.submit();
+                            }
+                        </script>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
+</body>
+</html>

@@ -1,5 +1,11 @@
 package egovframework.com.cop.brd.web;
 
+import org.springframework.web.bind.annotation.RequestParam;
+
+import egovframework.com.cop.brd.service.impl.EgovBoardAddressResolver;
+
+import egovframework.com.security.ownership.OwnerCheck;
+
 import egovframework.com.cop.brd.service.BbsVO;
 import egovframework.com.cop.brd.service.EgovBoardService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,9 +28,29 @@ public class EgovBoardController {
 
     private final EgovBoardService egovBoardService;
     private final EgovEnvCryptoServiceImpl egovEnvCryptoService;
+    private final EgovBoardAddressResolver boardAddressResolver;
 
     @GetMapping(value = "/index")
     public String index(BbsVO bbsVO, Model model) {
+        return boardListView(bbsVO, model);
+    }
+
+    /**
+     * 게시판관리 상세 화면에 표시하는 게시판 주소(/cop/brd/board?bbsId=...)로 바로 들어온 경우 게시글 목록을 표시한다.
+     */
+    @GetMapping(value = "/board")
+    public String board(@RequestParam("bbsId") String bbsId, Model model) {
+        Map<String, Object> board = boardAddressResolver.findBoard(bbsId);
+        if (board.isEmpty()) {
+            return "redirect:/cop/bbs/bbsMasterListView";
+        }
+        BbsVO bbsVO = new BbsVO();
+        bbsVO.setBbsId(EgovBoardAddressResolver.text(board, "BBS_ID"));
+        bbsVO.setBbsNm(EgovBoardAddressResolver.text(board, "BBS_NM"));
+        bbsVO.setBlogId(EgovBoardAddressResolver.text(board, "BLOG_ID"));
+        bbsVO.setBlogNm(EgovBoardAddressResolver.text(board, "BLOG_NM"));
+        bbsVO.setCmmntyId(EgovBoardAddressResolver.text(board, "CMMNTY_ID"));
+        bbsVO.setCmmntyNm(EgovBoardAddressResolver.text(board, "CMMNTY_NM"));
         return boardListView(bbsVO, model);
     }
 
@@ -47,6 +73,7 @@ public class EgovBoardController {
     }
 
     @PostMapping(value = "/boardUpdateView")
+    @OwnerCheck("board")
     public String boardUpdateView(BbsVO bbsVO, Model model, HttpServletRequest request) {
         try {
             Map<String, String> userInfo = extracted(request);

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comUssOlpQqm.comUssOlpQnn.title}+' '+#{comUssOlpQqm.comUssOlpQnn.regist.statistics}"></title>
     <div th:replace="~{uss/olp/qri/fragement/linkFragment}"></div>
     <style>
-        .g_bar{
+        .g_bar {
             display: block;
             width: 100%;
             background-color: whitesmoke;
@@ -36,12 +36,13 @@
     </div>
 
     <div class="form-conts">
-        <h3 class="sec-tit" th:text="#{comUssOlpQqm.comUssOlpQnn.title}+' '+#{comUssOlpQqm.comUssOlpQnn.regist.statistics}"></h3>
+        <h3 class="sec-tit"
+            th:text="#{comUssOlpQqm.comUssOlpQnn.title}+' '+#{comUssOlpQqm.comUssOlpQnn.regist.statistics}"></h3>
         <div class="krds-table-wrap" id="qustnrResult"></div>
     </div>
 </div>
 
-<script th:inline="javascript" defer>
+<script defer th:inline="javascript">
     function escapeHtml(s) {
         if (s === null || s === undefined) return '';
         return String(s)
@@ -65,74 +66,74 @@
             },
             body: JSON.stringify(param)
         })
-        .then(response => response.json())
-        .then(response => {
-            const qestnrInfo = response.qestnrInfo;
-            document.getElementById('qustnrSj').textContent = qestnrInfo.qustnrSj;
-            document.getElementById('qustnrPurps').textContent = qestnrInfo.qustnrPurps;
-            document.getElementById('qustnrWritingGuidanceCn').textContent = qestnrInfo.qustnrWritingGuidanceCn;
-            document.getElementById('qustnrTrget').textContent = qestnrInfo.qustnrTrgetNm;
-            document.getElementById('qustnrDe').textContent = qestnrInfo.qustnrBgnde+' ~ '+qestnrInfo.qustnrEndde;
+            .then(response => response.json())
+            .then(response => {
+                const qestnrInfo = response.qestnrInfo;
+                document.getElementById('qustnrSj').textContent = qestnrInfo.qustnrSj;
+                document.getElementById('qustnrPurps').textContent = qestnrInfo.qustnrPurps;
+                document.getElementById('qustnrWritingGuidanceCn').textContent = qestnrInfo.qustnrWritingGuidanceCn;
+                document.getElementById('qustnrTrget').textContent = qestnrInfo.qustnrTrgetNm;
+                document.getElementById('qustnrDe').textContent = qestnrInfo.qustnrBgnde + ' ~ ' + qestnrInfo.qustnrEndde;
 
-            const qustnrQesitmList = response.qustnrQesitmList;
-            const qustnrIemList = response.qustnrIemList;
-            const qustnrRspnsResultMCStats = response.qustnrRspnsResultMCStats;
-            const qustnrRspnsResultESStats = response.qustnrRspnsResultESStats;
+                const qustnrQesitmList = response.qustnrQesitmList;
+                const qustnrIemList = response.qustnrIemList;
+                const qustnrRspnsResultMCStats = response.qustnrRspnsResultMCStats;
+                const qustnrRspnsResultESStats = response.qustnrRspnsResultESStats;
 
-            let html = '';
+                let html = '';
 
-            qustnrQesitmList.forEach(function(qustnrQesitm, index) {
-                const number = index + 1;
-                html += '<table class="tbl col data">';
-                html += '<caption>'+qustnrQesitm.length+'</caption>';
-                html += '<thead><tr><th colspan="4">'+number+'. '+escapeHtml(qustnrQesitm.qestnCn)+'</th></tr></thead>';
-                html += '<tbody>';
+                qustnrQesitmList.forEach(function (qustnrQesitm, index) {
+                    const number = index + 1;
+                    html += '<table class="tbl col data">';
+                    html += '<caption class="sr-only">' + escapeHtml(qustnrQesitm.qestnCn) + '</caption>';
+                    html += '<thead><tr><th colspan="4">' + number + '. ' + escapeHtml(qustnrQesitm.qestnCn) + '</th></tr></thead>';
+                    html += '<tbody>';
 
-                if(qustnrIemList.length === 0){
-                    html = `<tr><td colspan="6">[(#{info.nodata.msg})]</td></tr>`
-                }else {
-                    qustnrIemList.forEach(function(qustnrIem) {
-                        if (qustnrQesitm.qustnrQesitmId === qustnrIem.qustnrQesitmId) {
-                            qustnrRspnsResultMCStats.forEach(function(qustnrRspnsResultMC) {
-                                if (qustnrIem.qustnrIemId === qustnrRspnsResultMC.qustnrIemId) {
-                                    if (qustnrRspnsResultMC.qustnrIemIdCount !== 0) {
-                                        html += '<tr>';
-                                        html += '<th scope="row" style="width: 30%">'+escapeHtml(qustnrRspnsResultMC.iemCn)+'</th>';
-                                        html += '<td style="width: 40%">';
-                                        html += '<span class="g_bar">';
-                                        html += '<span style="width: '+qustnrRspnsResultMC.qustnrIemIdPercent+'%; display: block; background-color: #1D56BC; height:1rem;"></span>';
-                                        html += '</span>';
-                                        html += '</td>';
-                                        html += '<td style="text-align: center; width: 30%">'+qustnrRspnsResultMC.qustnrIemIdPercent+'%</td>';
-                                        html += '</tr>';
-                                    } else {
-                                        html += '<tr>';
-                                        html += '<th scope="row" style="width: 30%">'+escapeHtml(qustnrRspnsResultMC.iemCn)+'</th>';
-                                        html += '<td style="width: 40%">';
-                                        html += '<span class="g_bar">';
-                                        html += '<span style="width: '+qustnrRspnsResultMC.qustnrIemIdCount+'%; display: block; background-color: #1D56BC; height:1rem;"></span>';
-                                        html += '</span>';
-                                        html += '</td>';
-                                        html += '<td style="text-align: center; width: 30%">'+qustnrRspnsResultMC.qustnrIemIdCount+'%</td>';
-                                        html += '</tr>';
+                    if (qustnrIemList.length === 0) {
+                        html = `<tr><td colspan="6">[(#{info.nodata.msg})]</td></tr>`
+                    } else {
+                        qustnrIemList.forEach(function (qustnrIem) {
+                            if (qustnrQesitm.qustnrQesitmId === qustnrIem.qustnrQesitmId) {
+                                qustnrRspnsResultMCStats.forEach(function (qustnrRspnsResultMC) {
+                                    if (qustnrIem.qustnrIemId === qustnrRspnsResultMC.qustnrIemId) {
+                                        if (qustnrRspnsResultMC.qustnrIemIdCount !== 0) {
+                                            html += '<tr>';
+                                            html += '<th scope="row" style="width: 30%">' + escapeHtml(qustnrRspnsResultMC.iemCn) + '</th>';
+                                            html += '<td style="width: 40%">';
+                                            html += '<span class="g_bar">';
+                                            html += '<span style="width: ' + qustnrRspnsResultMC.qustnrIemIdPercent + '%; display: block; background-color: #1D56BC; height:1rem;"></span>';
+                                            html += '</span>';
+                                            html += '</td>';
+                                            html += '<td style="text-align: center; width: 30%">' + qustnrRspnsResultMC.qustnrIemIdPercent + '%</td>';
+                                            html += '</tr>';
+                                        } else {
+                                            html += '<tr>';
+                                            html += '<th scope="row" style="width: 30%">' + escapeHtml(qustnrRspnsResultMC.iemCn) + '</th>';
+                                            html += '<td style="width: 40%">';
+                                            html += '<span class="g_bar">';
+                                            html += '<span style="width: ' + qustnrRspnsResultMC.qustnrIemIdCount + '%; display: block; background-color: #1D56BC; height:1rem;"></span>';
+                                            html += '</span>';
+                                            html += '</td>';
+                                            html += '<td style="text-align: center; width: 30%">' + qustnrRspnsResultMC.qustnrIemIdCount + '%</td>';
+                                            html += '</tr>';
+                                        }
                                     }
-                                }
-                            });
-                        }
-                    });
+                                });
+                            }
+                        });
 
-                    qustnrRspnsResultESStats.forEach(function(qustnrRspnsResultES) {
-                        if (qustnrQesitm.qustnrQesitmId === qustnrRspnsResultES.qustnrQesitmId) {
-                            html += '<tr>';
-                            html += '<th scope="row" colspan="4" style="width: 100%">'+escapeHtml(qustnrRspnsResultES.respondAnswerCn)+'</th>';
-                            html += '</tr>';
-                        }
-                    });
-                }
-                html += '</tbody></table>';
+                        qustnrRspnsResultESStats.forEach(function (qustnrRspnsResultES) {
+                            if (qustnrQesitm.qustnrQesitmId === qustnrRspnsResultES.qustnrQesitmId) {
+                                html += '<tr>';
+                                html += '<th scope="row" colspan="4" style="width: 100%">' + escapeHtml(qustnrRspnsResultES.respondAnswerCn) + '</th>';
+                                html += '</tr>';
+                            }
+                        });
+                    }
+                    html += '</tbody></table>';
+                });
+                document.getElementById('qustnrResult').innerHTML = html;
             });
-            document.getElementById('qustnrResult').innerHTML = html;
-        });
     }
 </script>
 

@@ -114,7 +114,7 @@ public class EgovLoginPolicyServiceImpl extends EgovAbstractServiceImpl implemen
 
     @Override
     public LoginPolicyVO detail(LoginPolicyVO loginPolicyVO, Map<String, String> userInfo) {
-        assertLoginPolicyOwner(loginPolicyVO.getEmployerId(), userInfo);
+        assertAuthenticated(userInfo);
         String employerId = loginPolicyVO.getEmployerId();
         return this.repository.findById(employerId).map(EgovLoginPolicyUtility::entityToVO)
                 .orElse(new LoginPolicyVO(
@@ -127,13 +127,33 @@ public class EgovLoginPolicyServiceImpl extends EgovAbstractServiceImpl implemen
                         "",
                         LocalDateTime.now(),
                         "",
-                        "")
+                        "N")
                 );
     }
 
+    /**
+     * EMPLYR_ID(등록 대상 사용자 ID)로 기존 로그인정책을 조회해 존재하면 수정, 없으면 신규 등록으로 분기한다.
+     * 클라이언트가 등록/수정 중 어느 화면에서 저장을 눌렀는지에 의존하지 않고 서버가 실제 데이터 존재 여부로 판단한다.
+     * (관리자 권한은 Gateway 가 /uat/uap/** 의 ROLE_ADMIN 롤로 확인한다)
+     */
     @Transactional
     @Override
-    public LoginPolicyVO insert(LoginPolicyVO loginPolicyVO, Map<String, String> userInfo) {
+    public LoginPolicyVO save(LoginPolicyVO loginPolicyVO, Map<String, String> userInfo) {
+        assertAuthenticated(userInfo);
+
+        String employerId = loginPolicyVO.getEmployerId();
+        Optional<LoginPolicy> existing = this.repository.findById(employerId);
+
+        if (existing.isPresent()) {
+            LoginPolicy loginPolicy = existing.get();
+            assertRegistrant(loginPolicy.getFrstRegisterId(), userInfo);
+            loginPolicy.setIpInfo(loginPolicyVO.getIpInfo());
+            loginPolicy.setLmttAt(loginPolicyVO.getLmttAt());
+            loginPolicy.setLastUpdusrId(userInfo.get("uniqId"));
+            loginPolicy.setLastUpdtPnttm(LocalDateTime.now());
+            return EgovLoginPolicyUtility.entityToVO(this.repository.save(loginPolicy));
+        }
+
         LoginPolicy loginPolicy = EgovLoginPolicyUtility.vOToEntity(loginPolicyVO);
         loginPolicy.setFrstRegisterId(userInfo.get("uniqId"));
         loginPolicy.setFrstRegisterPnttm(LocalDateTime.now());
@@ -144,36 +164,27 @@ public class EgovLoginPolicyServiceImpl extends EgovAbstractServiceImpl implemen
 
     @Transactional
     @Override
-    public LoginPolicyVO update(LoginPolicyVO loginPolicyVO, Map<String, String> userInfo) {
-        assertLoginPolicyOwner(loginPolicyVO.getEmployerId(), userInfo);
-        LoginPolicy loginPolicy = EgovLoginPolicyUtility.vOToEntity(loginPolicyVO);
-        return this.repository.findById(loginPolicyVO.getEmployerId())
-                .map(result -> {
-                    result.setIpInfo(loginPolicy.getIpInfo());
-                    result.setLmttAt(loginPolicy.getLmttAt());
-                    result.setLastUpdusrId(userInfo.get("uniqId"));
-                    result.setLastUpdtPnttm(LocalDateTime.now());
-                    return this.repository.save(result);
-                })
-                .map(EgovLoginPolicyUtility::entityToVO).orElse(loginPolicyVO);
-    }
-
-    @Transactional
-    @Override
     public void delete(LoginPolicyVO loginPolicyVO, Map<String, String> userInfo) {
-        assertLoginPolicyOwner(loginPolicyVO.getEmployerId(), userInfo);
+        assertAuthenticated(userInfo);
+
         String employerId = loginPolicyVO.getEmployerId();
-        this.repository.deleteById(employerId);
+        LoginPolicy loginPolicy = this.repository.findById(employerId)
+                .orElseThrow(() -> new IllegalStateException("삭제 대상 로그인정책을 찾을 수 없습니다."));
+
+        assertRegistrant(loginPolicy.getFrstRegisterId(), userInfo);
+        this.repository.delete(loginPolicy);
     }
 
-    private void assertLoginPolicyOwner(String employerId, Map<String, String> userInfo) {
-        String userId = userInfo != null ? userInfo.get("userId") : null;
-        if (ObjectUtils.isEmpty(userId)) {
-            throw new IllegalStateException("���� ������ �����ϴ�.");
+    private void assertAuthenticated(Map<String, String> userInfo) {
+        if (userInfo == null || ObjectUtils.isEmpty(userInfo.get("uniqId"))) {
+            throw new IllegalStateException("인증 정보가 없습니다.");
         }
-        // 2026.07.13 KISA ��������� ��ġ
-        if (!Objects.equals(userId, employerId)) {
-            throw new IllegalStateException("������ �����ϴ�.");
+    }
+
+    private void assertRegistrant(String frstRegisterId, Map<String, String> userInfo) {
+        // 관리자라도 최초 등록한 사용자 본인이 아니면 수정/삭제할 수 없다.
+        if (!Objects.equals(userInfo.get("uniqId"), frstRegisterId)) {
+            throw new IllegalStateException("권한이 없습니다.");
         }
     }
 

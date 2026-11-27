@@ -1,5 +1,9 @@
 package egovframework.com.uss.olp.qri.web;
 
+import egovframework.com.uss.olp.EgovQestnrPeriodChecker;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+
 import egovframework.com.pagination.EgovKrdsPaginationRenderer;
 import egovframework.com.uss.olp.qri.service.*;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +43,8 @@ public class EgovQustnrRspnsResultAPIController {
     private final EgovQustnrIemService qustnrIemService;
     private final EgovEnvCryptoServiceImpl egovEnvCryptoService;
     private final EgovKrdsPaginationRenderer egovKrdsPaginationRenderer;
+    private final EgovQestnrPeriodChecker periodChecker;
+    private final MessageSource messageSource;
 
     @PostMapping("/qustnrRspnsResultList")
     public ResponseEntity<?> qustnrRspnsResultList(@ModelAttribute QustnrRspnsResultVO qustnrRspnsResultVO) {
@@ -64,6 +70,20 @@ public class EgovQustnrRspnsResultAPIController {
         return ResponseEntity.ok(response);
     }
 
+    /**
+     * 설문조사 화면 진입 전 설문기간 확인. 기간 밖이면 안내메시지를 돌려주고 화면은 전환하지 않는다.
+     */
+    @PostMapping("/qustnrPeriodCheck")
+    public ResponseEntity<?> qustnrPeriodCheck(@ModelAttribute QustnrRspnsResultVO qustnrRspnsResultVO) {
+        boolean open = periodChecker.isOpen(qustnrRspnsResultVO.getQustnrTmplatId(), qustnrRspnsResultVO.getQestnrId());
+        Map<String, Object> response = new HashMap<>();
+        response.put("open", open);
+        if (!open) {
+            response.put("message", messageSource.getMessage("fail.qustnrPeriod.msg", null, LocaleContextHolder.getLocale()));
+        }
+        return ResponseEntity.ok(response);
+    }
+
     @PostMapping("/qustnrRspnsResultInsert")
     public ResponseEntity<?> qustnrRspnsResultInsert(@Valid @ModelAttribute QustnrRspnsResultVO qustnrRspnsResultVO, BindingResult bindingResult, HttpServletRequest request) {
         if (bindingResult.hasErrors()) {
@@ -74,6 +94,13 @@ public class EgovQustnrRspnsResultAPIController {
             Map<String, Object> response = new HashMap<>();
             response.put("status", "valid");
             response.put("errors", errors);
+            return ResponseEntity.ok(response);
+        }
+
+        if (!periodChecker.isOpen(qustnrRspnsResultVO.getQustnrTmplatId(), qustnrRspnsResultVO.getQestnrId())) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("status", "period");
+            response.put("message", messageSource.getMessage("fail.qustnrPeriod.msg", null, LocaleContextHolder.getLocale()));
             return ResponseEntity.ok(response);
         }
 

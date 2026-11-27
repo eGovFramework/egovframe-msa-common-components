@@ -84,8 +84,8 @@ public class EgovBbsMasterServiceImpl extends EgovAbstractServiceImpl implements
                 .on(bbsMaster.bbsTyCode.eq(cmmnDetailCode.cmmnDetailCodeId.code)
                         .and(cmmnDetailCode.useAt.eq("Y"))
                         .and(cmmnDetailCode.cmmnDetailCodeId.codeId.eq("COM101")))
-                .where(where.and(bbsMaster.blogId.isNull().or(bbsMaster.blogId.eq("")))
-                        .and(bbsMaster.cmmntyId.isNull().or(bbsMaster.cmmntyId.eq(""))))
+                // 게시판관리는 일반·블로그·커뮤니티 게시판을 모두 보여준다 (목록의 구분 칸에 표시)
+                .where(where)
                 .orderBy(bbsMaster.frstRegistPnttm.desc())
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
@@ -104,8 +104,7 @@ public class EgovBbsMasterServiceImpl extends EgovAbstractServiceImpl implements
                         .on(bbsMaster.bbsTyCode.eq(cmmnDetailCode.cmmnDetailCodeId.code)
                                 .and(cmmnDetailCode.useAt.eq("Y"))
                                 .and(cmmnDetailCode.cmmnDetailCodeId.codeId.eq("COM101")))
-                        .where(where.and(bbsMaster.blogId.isNull().or(bbsMaster.blogId.eq("")))
-                                .and(bbsMaster.cmmntyId.isNull().or(bbsMaster.cmmntyId.eq(""))))
+                        .where(where)
                         .fetchOne()
         ).orElse(0L);
         List<BbsMasterDTO> content = results.stream().map(tuple -> {
@@ -231,7 +230,6 @@ public class EgovBbsMasterServiceImpl extends EgovAbstractServiceImpl implements
             BbsMaster bbsMaster = repository.save(EgovBbsMasterUtility.bbsMasterVOTOEntity(bbsMasterVO));
 
             return EgovBbsMasterUtility.bbsMasterEntityTOVO(bbsMaster);
-        //2026.02.28 KISA 보안취약점 조치
         } catch (FdlException ex) {
             leaveaTrace("fail.common.insert");
             return null;
@@ -260,7 +258,7 @@ public class EgovBbsMasterServiceImpl extends EgovAbstractServiceImpl implements
 
         return repository.findById(bbsMasterVO.getBbsId())
                 .map(result -> {
-                    // 2026.07.13 KISA 보안취약점 조치 - 소유자만 수정 가능
+                    // 소유자만 수정 가능
                     if (!Objects.equals(uniqId, result.getFrstRegisterId())) {
                         throw new IllegalStateException("권한이 없습니다.");
                     }

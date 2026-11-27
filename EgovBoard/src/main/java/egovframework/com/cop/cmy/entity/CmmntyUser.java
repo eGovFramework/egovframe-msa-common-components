@@ -1,5 +1,8 @@
 package egovframework.com.cop.cmy.entity;
 
+import jakarta.persistence.Convert;
+import egovframework.com.config.TrimmedCharConverter;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
@@ -27,6 +30,7 @@ public class CmmntyUser {
     @Column(name="SBSCRB_DE")
     private LocalDateTime sbscrbDe;
 
+    @Convert(converter = TrimmedCharConverter.class)
     @Column(name="SECSN_DE")
     private String secsnDe;
 

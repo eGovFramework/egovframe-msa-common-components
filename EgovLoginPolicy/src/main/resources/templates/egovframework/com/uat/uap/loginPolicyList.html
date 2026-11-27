@@ -1,138 +1,168 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comUatUap.LoginPolicyList.caption}"></title>
     <div th:replace="~{uat/uap/fragment/linkFragment}"></div>
 </head>
 
 <body>
-<div id="container">
-    <nav class="krds-breadcrumb-wrap" aria-label="브레드크럼" id="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="home"><a href="/" class="txt" th:text="#{comCmm.home.title}"></a></li>
-            <li th:text="#{comCmm.uat.title}"></li>
-        </ol>
-    </nav>
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
+</div>
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
 
-    <h2 class="heading-large"><span th:text="#{comUatUap.LoginPolicyList.caption}"></span></h2>
+                        <div id="container">
+                            <nav aria-label="브레드크럼" class="krds-breadcrumb-wrap" id="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="home"><a class="txt" href="/" th:text="#{comCmm.home.title}"></a></li>
+                                    <li th:text="#{comCmm.uat.title}"></li>
+                                </ol>
+                            </nav>
 
-    <form id="listForm" name="listForm">
-        <input type="hidden" th:id="searchCondition" th:name="searchCondition" th:value="1"/>
-        <input type="hidden" th:id="employerId" th:name="employerId"/>
-        <input type="hidden" th:id="userNm" th:name="userNm"/>
-        <input type="hidden" th:id="regYn" th:name="regYn"/>
-        <input type="hidden" th:id="pageIndex" th:name="pageIndex" th:value="1"/>
+                            <h1 class="h-tit"><span th:text="#{comUatUap.LoginPolicyList.caption}"></span></h1>
 
-        <div class="form-group">
-            <div class="search-wrap">
-                <h3 class="search-tit" th:text="#{comUatUap.LoginPolicyList.userName}"></h3>
-                <div class="form-conts btn-ico-wrap searchKeyword">
-                    <input type="text" id="searchKeyword" name="searchKeyword" class="krds-input" th:placeholder="#{title.search} + #{search.placeholder}">
-                    <button type="button" class="krds-btn medium icon"  th:onclick="loginPolicySearch()">
-                        <span class="sr-only" th:text="#{button.search}"></span>
-                        <i class="svg-icon ico-sch"></i>
-                    </button>
+                            <form id="listForm" name="listForm">
+                                <input th:id="searchCondition" th:name="searchCondition" th:value="1" type="hidden"/>
+                                <input th:id="employerId" th:name="employerId" type="hidden"/>
+                                <input th:id="userNm" th:name="userNm" type="hidden"/>
+                                <input th:id="regYn" th:name="regYn" type="hidden"/>
+                                <input th:id="pageIndex" th:name="pageIndex" th:value="1" type="hidden"/>
+
+                                <div class="form-group">
+                                    <div class="search-wrap">
+                                        <h3 class="search-tit" th:text="#{comUatUap.LoginPolicyList.userName}"></h3>
+                                        <div class="form-conts btn-ico-wrap searchKeyword">
+                                            <input class="krds-input" id="searchKeyword" name="searchKeyword"
+                                                   th:placeholder="#{title.search} + #{search.placeholder}"
+                                                   type="text">
+                                            <button class="krds-btn medium icon" th:onclick="loginPolicySearch()"
+                                                    type="button">
+                                                <span class="sr-only" th:text="#{button.search}"></span>
+                                                <i class="svg-icon ico-sch"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+
+                            <div class="krds-structured-list-table egov-list-table">
+                                <div class="krds-table-wrap">
+                                    <table class="tbl col data">
+                                        <colgroup>
+                                            <col style="width: 10%;">
+                                            <col style="width: 25%;">
+                                            <col style="width: 25%;">
+                                            <col style="width: 25%;">
+                                            <col style="width: 15%;">
+                                        </colgroup>
+                                        <thead>
+                                        <tr>
+                                            <th class="text-center" scope="col"><span
+                                                    th:text="#{table.num}"></span></th>
+                                            <th class="text-center" scope="col"><span
+                                                    th:text="#{comUatUap.LoginPolicyList.userId}"></span></th>
+                                            <th class="text-center" scope="col"><span
+                                                    th:text="#{comUatUap.LoginPolicyList.userName}"></span></th>
+                                            <th class="text-center" scope="col"><span
+                                                    th:text="#{comUatUap.LoginPolicyList.ipInfo}"></span></th>
+                                            <th class="text-center" scope="col"><span
+                                                    th:text="#{comUatUap.LoginPolicyList.restricted}"></span></th>
+                                        </tr>
+                                        </thead>
+                                        <tbody id="loginPolicy-list-container"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <ul class="krds-structured-list type-full egov-list"></ul>
+
+                            <div class="krds-pagination w-page" id="pagination-container"></div>
+                        </div>
+
+                        <script defer th:inline="javascript">
+                            // 2026.07.13 KISA 보안취약점 조치: 서버에서 내려온 신뢰할 수 없는 값을 HTML에 삽입하기 전 이스케이프 처리
+                            function escapeHtml(str) {
+                                if (str === null || str === undefined) return '';
+                                return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                            }
+
+                            loginPolicyList();
+
+                            function loginPolicySearch() {
+                                if (notNullCheck($('#searchKeyword').val())) {
+                                    loginPolicyList();
+                                } else {
+                                    alert('[(#{title.search})][(#{search.placeholder})]');
+                                }
+                            }
+
+                            function loginPolicyList() {
+                                $.ajax({
+                                    url: '/uat/uap/loginPolicyList',
+                                    method: 'post',
+                                    data: $('#listForm').serialize()
+                                }).done(function (response) {
+                                    let loginPolicyList = response.loginPolicyList;
+                                    let pagination = response.pagination;
+                                    let paginationInfo = response.paginationInfo;
+                                    let html = '';
+                                    if (loginPolicyList.length === 0) {
+                                        html = `<tr><td class="text-center" colspan="5">[(#{info.nodata.msg})]</td></tr>`
+                                    } else {
+                                        loginPolicyList.forEach(function (loginPolicy, index) {
+                                            let number = paginationInfo.totalRecordCount - paginationInfo.firstRecordIndex - index;
+                                            html += '<tr>';
+                                            html += '<td class="text-center">' + number + '</td>';
+                                            html += '<td class="text-center">' +
+                                                '<a class="krds-btn text small" onclick="loginPolicyDetail(\'' + index + '\')" style="cursor: pointer" tabindex="0">' + escapeHtml(loginPolicy.userId) + '</a>' +
+                                                '<input type="hidden" name="id" value="' + escapeHtml(loginPolicy.userId) + '">' +
+                                                '<input type="hidden" name="name" value="' + escapeHtml(loginPolicy.userNm) + '">' +
+                                                '<input type="hidden" name="use" value="' + escapeHtml(loginPolicy.regYn) + '">' +
+                                                '</td>';
+                                            html += '<td class="text-center">' + escapeHtml(loginPolicy.userNm) + '</td>';
+                                            html += '<td class="text-center">' + escapeHtml(loginPolicy.ipInfo) + '</td>';
+                                            html += '<td class="text-center">' + escapeHtml(loginPolicy.lmttAt) + '</td>';
+                                            html += '</tr>';
+                                        });
+                                    }
+                                    $('#loginPolicy-list-container').html(html);
+                                    $('#pagination-container').html(pagination);
+                                }).fail(function (xhr) {
+                                    alert(xhr.responseText || '[(#{fail.request.msg})]');
+                                });
+                            }
+
+                            function linkPage(pageIndex) {
+                                $('#pageIndex').val(pageIndex);
+                                loginPolicyList();
+                            }
+
+                            function loginPolicyDetail(index) {
+                                $('#employerId').val($('input[name="id"]').eq(index).val());
+                                $('#userNm').val($('input[name="name"]').eq(index).val());
+                                $('#regYn').val($('input[name="use"]').eq(index).val());
+                                $('#listForm').attr('method', 'post').attr('action', '/uat/uap/loginPolicyDetailView').submit();
+                            }
+                        </script>
+
+                    </div>
                 </div>
             </div>
         </div>
-    </form>
-
-    <div class="krds-table-wrap">
-        <table class="tbl col data">
-<!--            <caption>특정 IP에 대한 로그인 제한과 같은 사용자 로그인 정책을 정의하고, 정의된 정책에 맞게 로그인을 제한하는 기능을 제공하는 컴포넌트</caption>-->
-            <colgroup>
-                <col style="width: 10%;">
-                <col style="width: 25%;">
-                <col style="width: 25%;">
-                <col style="width: 25%;">
-                <col style="width: 15%;">
-            </colgroup>
-            <thead>
-                <tr>
-                    <th scope="col" class="text-center"><span th:text="#{table.num}"></span></th>
-                    <th scope="col" class="text-center"><span th:text="#{comUatUap.LoginPolicyList.userId}"></span></th>
-                    <th scope="col" class="text-center"><span th:text="#{comUatUap.LoginPolicyList.userName}"></span></th>
-                    <th scope="col" class="text-center"><span th:text="#{comUatUap.LoginPolicyList.ipInfo}"></span></th>
-                    <th scope="col" class="text-center"><span th:text="#{comUatUap.LoginPolicyList.restricted}"></span></th>
-                </tr>
-            </thead>
-            <tbody id="loginPolicy-list-container"></tbody>
-        </table>
-    </div>
-
-    <div id="pagination-container" class="krds-pagination w-page"></div>
+    </main>
 </div>
-<script th:inline="javascript" defer>
-    // 2026.07.13 KISA 보안취약점 조치: 서버에서 내려온 신뢰할 수 없는 값을 HTML에 삽입하기 전 이스케이프 처리
-    function escapeHtml(str) {
-        if (str === null || str === undefined) return '';
-        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-
-    loginPolicyList();
-
-    function loginPolicySearch() {
-        if (notNullCheck($('#searchKeyword').val())) {
-            loginPolicyList();
-        } else {
-            // alert('사용자명을 입력하세요.');
-            alert('[(#{title.search})][(#{search.placeholder})]');
-        }
-    }
-
-    function loginPolicyList() {
-        $.ajax({
-            url: '/uat/uap/loginPolicyList',
-            method: 'post',
-            data: $('#listForm').serialize()
-        }).done(function(response) {
-            let loginPolicyList = response.loginPolicyList;
-            let pagination = response.pagination;
-            let paginationInfo = response.paginationInfo;
-
-            let html = '';
-            if(loginPolicyList.length === 0){
-                html = `<tr><td class="text-center" colspan="5">[(#{info.nodata.msg})]</td></tr>`
-            }else{
-                loginPolicyList.forEach(function(loginPolicy, index) {
-                    let number = paginationInfo.totalRecordCount - paginationInfo.firstRecordIndex - index;
-                    html += '<tr>';
-                    html += '<td class="text-center">'+number+'</td>';
-                    html += '<td class="text-center">'+
-                        '<a class="krds-btn text small" onclick="loginPolicyDetail(\''+index+'\')" style="cursor: pointer" tabindex="0">'+escapeHtml(loginPolicy.userId)+'</a>'+
-                        '<input type="hidden" name="id" value="'+escapeHtml(loginPolicy.userId)+'">'+
-                        '<input type="hidden" name="name" value="'+escapeHtml(loginPolicy.userNm)+'">'+
-                        '<input type="hidden" name="use" value="'+escapeHtml(loginPolicy.regYn)+'">'+
-                        '</td>';
-                    html += '<td class="text-center">'+escapeHtml(loginPolicy.userNm)+'</td>';
-                    html += '<td class="text-center">'+escapeHtml(loginPolicy.ipInfo)+'</td>';
-                    html += '<td class="text-center">'+escapeHtml(loginPolicy.lmttAt)+'</td>';
-                    html += '</tr>';
-                });
-            }
-            $('#loginPolicy-list-container').html(html);
-            $('#pagination-container').html(pagination);
-        }).fail(function(jqXHR, textStatus, errorThrown) {
-            console.error("Error details:", textStatus, errorThrown);
-            alert('[(#{fail.common.msg})]');
-        });
-    }
-
-    function linkPage(pageIndex) {
-        $('#pageIndex').val(pageIndex);
-        loginPolicyList();
-    }
-
-    function loginPolicyDetail(index) {
-        $('#employerId').val($('input[name="id"]').eq(index).val());
-        $('#userNm').val($('input[name="name"]').eq(index).val());
-        $('#regYn').val($('input[name="use"]').eq(index).val());
-        $('#listForm').attr('method', 'post').attr('action', '/uat/uap/loginPolicyDetailView').submit();
-    }
-
-</script>
-
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
 </body>
 </html>

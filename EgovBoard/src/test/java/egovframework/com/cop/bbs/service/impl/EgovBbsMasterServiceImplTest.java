@@ -46,7 +46,6 @@ class EgovBbsMasterServiceImplTest {
 		BbsMasterVO result = egovBbsMasterService.insert(bbsMasterVO, userInfo);
 
 		// then
-//		log.debug("result={}", result);
 		log.debug("getBbsId={}", result.getBbsId());
 		log.debug("getFrstRegistPnttm={}", result.getFrstRegistPnttm());
 		log.debug("getFrstRegisterId={}", result.getFrstRegisterId());

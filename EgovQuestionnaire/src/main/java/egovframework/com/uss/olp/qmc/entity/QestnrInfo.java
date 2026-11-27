@@ -1,5 +1,8 @@
 package egovframework.com.uss.olp.qmc.entity;
 
+import jakarta.persistence.Convert;
+import egovframework.com.config.TrimmedCharConverter;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -36,10 +39,12 @@ public class QestnrInfo {
     private String qustnrTrget;
 
     /** 설문기간시작일 */
+    @Convert(converter = TrimmedCharConverter.class)
     @Column(name="QUSTNR_BGNDE")
     private String qustnrBgnde;
 
     /** 설문기간종료일 */
+    @Convert(converter = TrimmedCharConverter.class)
     @Column(name="QUSTNR_ENDDE")
     private String qustnrEndde;
 

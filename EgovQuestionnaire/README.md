@@ -11,6 +11,7 @@
 | **포트** | `0`(랜덤). **Gateway** `http://localhost:9000/uss/olp/...` |
 | **Config Server** | 사용 |
 | **Eureka** | 등록 |
+| **DB** | JPA·QueryDSL (Config Server 의 datasource 설정, 기본 내장 HSQLDB, MySQL 선택) |
 
 ## 프로젝트 구성
 
@@ -22,7 +23,8 @@
     │   │       ├ config
     │   │       ├ filter
     │   │       ├ pagination
-    │   │       ├ olp
+    │   │       ├ security
+    │   │       ├ uss.olp
     │   │       │  ├ qim
     │   │       │  ├ qmc
     │   │       │  ├ qqm
@@ -45,12 +47,12 @@
     └ pom.xml
 ```
 
-- 항목관리 (`/com/uss/olp/qim`)
-- 설문관리 (`/com/uss/olp/qmc`)
-- 질문관리 (`/com/uss/olp/qqm`)
-- 설문조사 (`/com/uss/olp/qri`)
-- 응답자관리 (`/com/uss/olp/qrm`)
-- 설문템플릿관리 (`/com/uss/olp/qtm`)
+- 항목관리 (`/uss/olp/qim`)
+- 설문관리 (`/uss/olp/qmc`)
+- 질문관리 (`/uss/olp/qqm`)
+- 설문조사 (`/uss/olp/qri`)
+- 응답자관리 (`/uss/olp/qrm`)
+- 설문템플릿관리 (`/uss/olp/qtm`)
 
 ## 화면 구성
 
@@ -103,5 +105,6 @@
 ## 유의사항
 
 - 본 모듈 `pom.xml` 기준 **Java 17**.
+- 설문·템플릿·질문·항목 등 리소스는 등록자만 수정·삭제할 수 있으며(`EgovQuestionnaireOwnership`), 시작된 설문의 문항·항목은 등록·수정·삭제할 수 없고 설문조사(응답)는 설문기간 안에만 할 수 있다(`EgovQestnrPeriodChecker`).
 
 ## 참조

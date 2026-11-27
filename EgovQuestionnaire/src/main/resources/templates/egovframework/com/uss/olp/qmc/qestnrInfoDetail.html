@@ -1,121 +1,166 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comUssOlpQmc.title}+' '+#{title.detail}"></title>
     <div th:replace="~{uss/olp/qmc/fragement/linkFragment}"></div>
 </head>
 <body>
-<div id="container">
-    <nav class="krds-breadcrumb-wrap" aria-label="브레드크럼" id="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="home"><a href="/" class="txt" th:text="#{comCmm.home.title}"></a></li>
-            <li th:text="#{comCmm.uss.title}"></li>
-        </ol>
-    </nav>
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
+</div>
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
 
-    <h2 class="heading-large"><span th:text="#{comUssOlpQmc.title}+' '+#{title.detail}"></span></h2>
+                        <div id="container">
+                            <nav aria-label="브레드크럼" class="krds-breadcrumb-wrap" id="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="home"><a class="txt" href="/" th:text="#{comCmm.home.title}"></a></li>
+                                    <li th:text="#{comCmm.uss.title}"></li>
+                                </ol>
+                            </nav>
 
-    <form id="detailForm" name="detailForm" th:object="${qestnrInfoVO}">
-        <input type="hidden" th:id="qustnrTmplatId" th:name="qustnrTmplatId"/>
-        <input type="hidden" th:id="qestnrId" th:name="qestnrId" th:value="${qestnrInfoVO.qestnrId}"/>
-        <input type="hidden" th:id="searchCondition" th:name="searchCondition" th:value="${qestnrInfoVO.searchCondition}"/>
-        <input type="hidden" th:id="searchKeyword" th:name="searchKeyword" th:value="${qestnrInfoVO.searchKeyword}"/>
+                            <h1 class="h-tit"><span th:text="#{comUssOlpQmc.title}+' '+#{title.detail}"></span>
+                            </h1>
 
-        <div class="def-list-wrap">
-            <dl class="def-list">
-                <dt th:text="#{comUssOlpQmc.regist.qestnrSj}"></dt>
-                <dd id="qustnrSj"></dd>
-                <dt th:text="#{comUssOlpQmc.regist.qestnrPurps}"></dt>
-                <dd id="qustnrPurps"></dd>
-                <dt th:text="#{comUssOlpQmc.regist.qestnrWritngGuidanceCn}"></dt>
-                <dd id="qustnrWritingGuidanceCn"></dd>
-                <dt th:text="#{comUssOlpQmc.regist.qestnrTrget}"></dt>
-                <dd id="qustnrTrget"></dd>
-                <dt th:text="#{comUssOlpQmc.regist.qestnrDe}"></dt>
-                <dd id="qustnrDe"></dd>
-                <dt th:text="#{comUssOlpQmc.regist.qestnrTmplatTy}"></dt>
-                <dd style="display: flex; align-items: center; gap: 1rem;">
-                    <span class="span" id="qustnrTmplatTy"></span>
-                    <img id="previewImage" th:alt="#{comUssOlpQmc.title.image}" width="100"/>
-                </dd>
-            </dl>
-        </div>
+                            <form id="detailForm" name="detailForm" th:object="${qestnrInfoVO}">
+                                <input th:id="qustnrTmplatId" th:name="qustnrTmplatId" type="hidden"/>
+                                <input th:id="qestnrId" th:name="qestnrId" th:value="${qestnrInfoVO.qestnrId}"
+                                       type="hidden"/>
+                                <input th:id="searchCondition" th:name="searchCondition"
+                                       th:value="${qestnrInfoVO.searchCondition}"
+                                       type="hidden"/>
+                                <input th:id="searchKeyword" th:name="searchKeyword"
+                                       th:value="${qestnrInfoVO.searchKeyword}"
+                                       type="hidden"/>
 
-        <div class="page-btn-wrap">
-            <button type="button" class="krds-btn medium tertiary" th:text="#{button.list}" th:onclick="qestnrInfoList()"></button>
-            <div class="btn-wrap">
-                <button type="button" class="krds-btn medium secondary" th:text="#{button.delete}" th:onclick="qestnrInfoDelete()"></button>
-                <button type="button" class="krds-btn medium" th:text="#{button.update}" th:onclick="qestnrInfoUpdate()"></button>
+                                <div class="def-list-wrap">
+                                    <dl class="def-list">
+                                        <dt th:text="#{comUssOlpQmc.regist.qestnrSj}"></dt>
+                                        <dd id="qustnrSj"></dd>
+                                        <dt th:text="#{comUssOlpQmc.regist.qestnrPurps}"></dt>
+                                        <dd id="qustnrPurps"></dd>
+                                        <dt th:text="#{comUssOlpQmc.regist.qestnrWritngGuidanceCn}"></dt>
+                                        <dd id="qustnrWritingGuidanceCn"></dd>
+                                        <dt th:text="#{comUssOlpQmc.regist.qestnrTrget}"></dt>
+                                        <dd id="qustnrTrget"></dd>
+                                        <dt th:text="#{comUssOlpQmc.regist.qestnrDe}"></dt>
+                                        <dd id="qustnrDe"></dd>
+                                        <dt th:text="#{comUssOlpQmc.regist.qestnrTmplatTy}"></dt>
+                                        <dd style="display: flex; align-items: center; gap: 1rem;">
+                                            <span class="span" id="qustnrTmplatTy"></span>
+                                            <img id="previewImage" th:alt="#{comUssOlpQmc.title.image}" width="100"/>
+                                        </dd>
+                                    </dl>
+                                </div>
+
+                                <div class="page-btn-wrap">
+                                    <button class="krds-btn medium tertiary" th:onclick="qestnrInfoList()"
+                                            th:text="#{button.list}"
+                                            type="button"></button>
+                                    <div class="btn-wrap">
+                                        <button class="krds-btn medium secondary" th:onclick="qestnrInfoDelete()"
+                                                th:text="#{button.delete}" type="button"></button>
+                                        <button class="krds-btn medium" th:onclick="qestnrInfoUpdate()"
+                                                th:text="#{button.update}"
+                                                type="button"></button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <script defer th:inline="javascript">
+                            document.addEventListener('DOMContentLoaded', function () {
+                                qestnrInfoDetail();
+                            });
+
+                            function qestnrInfoList() {
+                                window.location.href = '/uss/olp/qmc/qestnrInfoListView';
+                            }
+
+                            function qestnrInfoDetail() {
+                                const detailForm = document.getElementById('detailForm');
+                                const formData = new FormData(detailForm);
+
+                                fetch('/uss/olp/qmc/qestnrInfoDetail', {
+                                    method: 'POST',
+                                    body: formData
+                                })
+                                    .then(response => response.json())
+                                    .then(response => {
+                                        if (response.status !== 'success') { // 오류·권한 없음 응답은 화면에 채우지 않는다
+                                            alert('[(#{fail.request.msg})]');
+                                            qestnrInfoList();
+                                        } else {
+                                            document.getElementById('qustnrTmplatId').value = response.result.qustnrTmplatId;
+                                            document.getElementById('qustnrSj').textContent = response.result.qustnrSj;
+                                            document.getElementById('qustnrPurps').textContent = response.result.qustnrPurps;
+                                            document.getElementById('qustnrWritingGuidanceCn').textContent = response.result.qustnrWritingGuidanceCn;
+                                            document.getElementById('qustnrTrget').textContent = response.result.qustnrTrgetNm;
+                                            document.getElementById('qustnrDe').textContent = response.result.qustnrBgnde + ' ~ ' + response.result.qustnrEndde;
+                                            document.getElementById('qustnrTmplatTy').textContent = response.result.qustnrTmplatTy;
+                                            document.getElementById('previewImage').setAttribute('src', '/uss/olp/qmc/qustnrTmplatImage?qustnrTmplatId=' + response.result.qustnrTmplatId);
+                                        }
+                                    });
+                            }
+
+                            function qestnrInfoDelete() {
+                                egovOwnershipCheck('qestnrInfo', {qestnrId: document.getElementById('qestnrId').value}).then(function (owner) {
+                                    if (!owner) {
+                                        return;
+                                    }
+                                    if (confirm('[(#{common.delete.msg})]')) {
+                                        const detailForm = document.getElementById('detailForm');
+                                        const formData = new FormData(detailForm);
+
+                                        fetch('/uss/olp/qmc/qestnrInfoDelete', {
+                                            method: 'POST',
+                                            body: formData
+                                        })
+                                            .then(response => response.json())
+                                            .then(response => {
+                                                if (response.status === 'error') {
+                                                    alert('[(#{fail.common.delete})]');
+                                                    qestnrInfoList();
+                                                } else {
+                                                    alert('[(#{success.common.delete})]');
+                                                    qestnrInfoList();
+                                                }
+                                            });
+                                    }
+                                });
+                            }
+
+                            function qestnrInfoUpdate() {
+                                egovOwnershipCheck('qestnrInfo', {qestnrId: document.getElementById('qestnrId').value}).then(function (owner) {
+                                    if (!owner) {
+                                        return;
+                                    }
+                                    const detailForm = document.getElementById('detailForm');
+                                    detailForm.method = 'POST';
+                                    detailForm.action = '/uss/olp/qmc/qestnrInfoUpdateView';
+                                    detailForm.submit();
+                                });
+                            }
+                        </script>
+
+                    </div>
+                </div>
             </div>
         </div>
-    </form>
+    </main>
 </div>
-<script th:inline="javascript" defer>
-    document.addEventListener('DOMContentLoaded', function() {
-        qestnrInfoDetail();
-    });
-
-    function qestnrInfoList() {
-        window.location.href = '/uss/olp/qmc/qestnrInfoListView';
-    }
-
-    function qestnrInfoDetail() {
-        const detailForm = document.getElementById('detailForm');
-        const formData = new FormData(detailForm);
-
-        fetch('/uss/olp/qmc/qestnrInfoDetail', {
-            method: 'POST',
-            body: formData
-        })
-        .then(response => response.json())
-        .then(response => {
-            if (response.status === 'error') {
-                alert('[(#{fail.request.msg})]');
-                qestnrInfoList();
-            } else {
-                document.getElementById('qustnrTmplatId').value = response.result.qustnrTmplatId;
-                document.getElementById('qustnrSj').textContent = response.result.qustnrSj;
-                document.getElementById('qustnrPurps').textContent = response.result.qustnrPurps;
-                document.getElementById('qustnrWritingGuidanceCn').textContent = response.result.qustnrWritingGuidanceCn;
-                document.getElementById('qustnrTrget').textContent = response.result.qustnrTrgetNm;
-                document.getElementById('qustnrDe').textContent = response.result.qustnrBgnde+' ~ '+response.result.qustnrEndde;
-                document.getElementById('qustnrTmplatTy').textContent = response.result.qustnrTmplatTy;
-                document.getElementById('previewImage').setAttribute('src','/uss/olp/qmc/qustnrTmplatImage?qustnrTmplatId='+response.result.qustnrTmplatId);
-            }
-        });
-    }
-
-    function qestnrInfoDelete() {
-        if (confirm('[(#{common.delete.msg})]')) {
-            const detailForm = document.getElementById('detailForm');
-            const formData = new FormData(detailForm);
-
-            fetch('/uss/olp/qmc/qestnrInfoDelete', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(response => {
-                if (response.status === 'error') {
-                    alert('[(#{fail.common.delete})]');
-                    qestnrInfoList();
-                } else {
-                    alert('[(#{success.common.delete})]');
-                    qestnrInfoList();
-                }
-            });
-        }
-    }
-
-    function qestnrInfoUpdate() {
-        const detailForm = document.getElementById('detailForm');
-        detailForm.method = 'POST';
-        detailForm.action = '/uss/olp/qmc/qestnrInfoUpdateView';
-        detailForm.submit();
-    }
-</script>
-
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
 </body>
 </html>

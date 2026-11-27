@@ -182,7 +182,6 @@ public class EgovBlogServiceImpl extends EgovAbstractServiceImpl implements Egov
             userRepository.save(EgovBlogUtility.blogUserVOToEntity(blogUserVO));
 
             return EgovBlogUtility.blogEntityToVO(blog);
-        //2026.02.28 KISA 보안취약점 조치
         } catch (FdlException ex) {
             leaveaTrace("fail.common.insert");
             return null;
@@ -199,7 +198,7 @@ public class EgovBlogServiceImpl extends EgovAbstractServiceImpl implements Egov
 
         return repository.findById(blogVO.getBlogId())
                 .map(result -> {
-                    // 2026.07.13 KISA 보안취약점 조치 - 소유자만 수정 가능
+                    // 소유자만 수정 가능
                     if (!Objects.equals(uniqId, result.getFrstRegisterId())) {
                         throw new IllegalStateException("수정 권한이 없습니다.");
                     }

@@ -2,7 +2,8 @@ package egovframework.com.uat.uia.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.querydsl.jpa.impl.JPAQueryFactory;
+import egovframework.com.uat.uia.entity.UserInfo;
+import egovframework.com.uat.uia.repository.EgovUserInfoRepository;
 
 import egovframework.com.uat.uia.service.LoginVO;
 
@@ -15,7 +16,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.LoggerFactory;
-import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
+import java.util.Optional;
+
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
@@ -25,12 +31,10 @@ import ch.qos.logback.core.read.ListAppender;
 /**
  * egovframework.com.uat.uia.service.impl.EgovLoginManageServiceLogTest
  * <p>
- * Verifies that actionLogin does not expose the encrypted password to the logs (CWE-532).
+ * Verifies that actionLogin does not expose the password or the stored BCrypt hash to the logs (CWE-532).
  * <p>
- * encPassword is Base64(SHA-256(userId)(userPw)) -- the stored credential hash used to look
- * up the member. Logging it means every login (when DEBUG is enabled) writes a
- * password-derived hash to the log file, enabling offline dictionary attacks against it.
- * No log event may contain that value.
+ * Logging either value means every login (when DEBUG is enabled) writes credential material
+ * to the log file, enabling offline dictionary attacks against it. No log event may contain them.
  *
  * @author EricSeokgon
  * @version 1.0
@@ -39,7 +43,7 @@ import ch.qos.logback.core.read.ListAppender;
 class EgovLoginManageServiceLogTest {
 
     @Mock
-    private JPAQueryFactory queryFactory;
+    private EgovUserInfoRepository userInfoRepository;
 
     @InjectMocks
     private EgovLoginManageServiceImpl service;
@@ -70,34 +74,34 @@ class EgovLoginManageServiceLogTest {
     }
 
     @Test
-    @DisplayName("actionLogin must not log the encrypted password (CWE-532)")
+    @DisplayName("actionLogin must not log the password or its hash (CWE-532)")
     void actionLogin_doesNotLogEncryptedPassword() {
         // given
         String userId = "tester";
         String userPw = "S3cr3t!Passw0rd";
-        // the exact value the production code computes and would log
-        String encPassword = ReflectionTestUtils.invokeMethod(service, "encryptPassword", userPw, userId);
+        String storedHash = new BCryptPasswordEncoder().encode(userPw);
+        UserInfo user = new UserInfo();
+        user.setUserId(userId);
+        user.setUserSe("GNR");
+        user.setPassword(storedHash);
+        user.setEsntlId("USRCNFRM_00000000009");
+        when(userInfoRepository.findByUserIdAndUserSe(anyString(), anyString())).thenReturn(Optional.of(user));
 
-        assertThat(encPassword)
-                .as("precondition: encryptPassword should produce a non-trivial hash")
-                .isNotBlank()
-                .hasSizeGreaterThan(10);
-
-        // when: invoke the login flow. Downstream QueryDSL access fails fast (mock queryFactory),
+        // when: invoke the login flow. Downstream EntityManager access fails fast (not mocked),
         // but the debug log at the top of actionLogin has already fired by then.
         try {
             service.actionLogin(loginVO(userId, userPw, "GNR"));
         } catch (Exception ignored) {
-            // expected: NPE from the unstubbed query chain, after the log statement under test
+            // expected: NPE from the missing EntityManager, after the log statement under test
         }
 
         // then
         boolean leaked = appender.list.stream()
                 .map(ILoggingEvent::getFormattedMessage)
-                .anyMatch(msg -> msg.contains(encPassword));
+                .anyMatch(msg -> msg.contains(userPw) || msg.contains(storedHash));
 
         assertThat(leaked)
-                .as("encrypted password must not appear in logs (CWE-532). Captured logs: %s",
+                .as("password or hash must not appear in logs (CWE-532). Captured logs: %s",
                         appender.list.stream().map(ILoggingEvent::getFormattedMessage).toList())
                 .isFalse();
     }

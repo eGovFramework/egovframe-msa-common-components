@@ -1,5 +1,11 @@
 package egovframework.com.cop.brd.web;
 
+import egovframework.com.cop.brd.util.EgovFileUtility;
+
+import egovframework.com.security.ownership.OwnerCheck;
+
+import egovframework.com.cop.brd.util.EgovBoardContentSanitizer;
+
 import egovframework.com.cop.brd.service.BbsVO;
 import egovframework.com.cop.brd.service.BoardDTO;
 import egovframework.com.cop.brd.service.EgovBoardService;
@@ -9,7 +15,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.egovframe.boot.crypto.service.impl.EgovEnvCryptoServiceImpl;
 import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,8 +31,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
-import org.jsoup.Jsoup;
-import org.jsoup.safety.Safelist;
 
 import java.util.HashMap;
 import java.util.List;
@@ -46,6 +50,7 @@ public class EgovBoardAPIController {
 
     private final EgovBoardService service;
     private final GatewayUserContextResolver gatewayUserContextResolver;
+    private final EgovFileUtility egovFileUtility;
     private final EgovEnvCryptoServiceImpl egovEnvCryptoService;
     private final EgovKrdsPaginationRenderer egovKrdsPaginationRenderer;
 
@@ -92,7 +97,8 @@ public class EgovBoardAPIController {
         }
 
         if (StringUtils.isNotBlank(result.getNttCn())) {
-            result.setNttCn(Jsoup.clean(result.getNttCn(), Safelist.relaxed()));
+            // 내용은 화면에서 HTML 로 표시하므로 허용 태그만 남긴다
+            result.setNttCn(EgovBoardContentSanitizer.sanitize(result.getNttCn()));
         }
         String uniqKey = userInfo.get("uniqId");
         if (!ObjectUtils.isEmpty(result.getAtchFileId()) && StringUtils.isNotBlank(uniqKey)) {
@@ -126,6 +132,15 @@ public class EgovBoardAPIController {
         List<MultipartFile> files = multiRequest.getFiles("fileList");
         log.debug("##### boardInsert >>> {}", files.size());
 
+        // 첨부할 수 없는 파일은 조용히 빼지 않고 입력 오류로 안내한다
+        String rejectedFileMessage = egovFileUtility.findRejectedFileMessage(files);
+        if (rejectedFileMessage != null) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("status", "valid");
+            response.put("errors", Map.of("fileList", rejectedFileMessage));
+            return ResponseEntity.ok(response);
+        }
+
         Map<String, String> userInfo = gatewayUserContextResolver.resolve(request);
         BbsVO result = service.insert(bbsVO, files, userInfo);
 
@@ -140,6 +155,7 @@ public class EgovBoardAPIController {
     }
 
     @PostMapping(value = "/boardUpdate")
+    @OwnerCheck("board")
     public ResponseEntity<?> boardUpdate(
             @Valid @ModelAttribute BbsVO bbsVO,
             MultipartHttpServletRequest multiRequest,
@@ -159,6 +175,15 @@ public class EgovBoardAPIController {
 
         List<MultipartFile> files = multiRequest.getFiles("fileList");
         log.debug("##### boardInsert >>> {}", files.size());
+
+        // 첨부할 수 없는 파일은 조용히 빼지 않고 입력 오류로 안내한다
+        String rejectedFileMessage = egovFileUtility.findRejectedFileMessage(files);
+        if (rejectedFileMessage != null) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("status", "valid");
+            response.put("errors", Map.of("fileList", rejectedFileMessage));
+            return ResponseEntity.ok(response);
+        }
 
         Map<String, String> userInfo = gatewayUserContextResolver.resolve(request);
 
@@ -186,6 +211,7 @@ public class EgovBoardAPIController {
         }
     }
 
+    // JSON 본문 요청이라 @OwnerCheck(요청 파라미터 기반) 대신 서비스에서 작성자 본인 여부를 확인한다 (assertDeleteAuthorized)
     @PostMapping(value = "/deleteBoard")
     public ResponseEntity<?> deleteBoard(@RequestBody BbsVO bbsVO, HttpServletRequest request) {
 

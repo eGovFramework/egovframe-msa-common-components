@@ -12,7 +12,7 @@ import jakarta.persistence.Table;
 @Entity(name="qimUserMaster")
 @Getter
 @Setter
-@Table(name="COMVNUSERMASTER")
+@Table(name="MSATNUSERINFO")
 @Immutable
 public class UserMaster {
 

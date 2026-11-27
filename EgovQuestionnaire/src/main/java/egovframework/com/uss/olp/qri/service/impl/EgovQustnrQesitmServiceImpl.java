@@ -41,16 +41,7 @@ public class EgovQustnrQesitmServiceImpl extends EgovAbstractServiceImpl impleme
                         .and(qustnrQesitm.qustnrQesitmId.qustnrQesitmId.eq(qustnrIem.qustnrIemId.qustnrQesitmId))))
                 .where(qustnrQesitm.qustnrQesitmId.qustnrTmplatId.eq(qustnrRspnsResultVO.getQustnrTmplatId())
                         .and(qustnrQesitm.qustnrQesitmId.qestnrId.eq(qustnrRspnsResultVO.getQestnrId())))
-                .groupBy(qustnrQesitm.qustnrQesitmId.qustnrTmplatId,
-                        qustnrQesitm.qustnrQesitmId.qestnrId,
-                        qustnrQesitm.qustnrQesitmId.qustnrQesitmId,
-                        qustnrIem.qustnrIemId.qustnrIemId,
-                        qustnrQesitm.qestnSn,
-                        qustnrQesitm.qestnTyCode,
-                        qustnrQesitm.qestnCn,
-                        qustnrQesitm.mxmmChoiseCo,
-                        qustnrIem.iemSn,
-                        qustnrIem.iemCn)
+                // 문항·항목 키로 조인하므로 행이 중복되지 않는다 (GROUP BY 에 없는 컬럼 조회는 표준 SQL·HSQLDB 에서 오류)
                 .orderBy(qustnrQesitm.qestnSn.asc(),qustnrIem.iemSn.asc())
                 .fetch();
 

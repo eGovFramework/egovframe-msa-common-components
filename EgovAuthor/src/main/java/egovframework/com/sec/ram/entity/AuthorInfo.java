@@ -1,5 +1,8 @@
 package egovframework.com.sec.ram.entity;
 
+import jakarta.persistence.Convert;
+import egovframework.com.config.TrimmedCharConverter;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -23,6 +26,7 @@ public class AuthorInfo {
     @Column(name="AUTHOR_DC")
     private String authorDc;
 
+    @Convert(converter = TrimmedCharConverter.class)
     @Column(name="AUTHOR_CREAT_DE")
     private String authorCreatDe;
 

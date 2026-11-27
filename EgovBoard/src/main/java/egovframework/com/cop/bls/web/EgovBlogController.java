@@ -1,5 +1,7 @@
 package egovframework.com.cop.bls.web;
 
+import egovframework.com.security.ownership.OwnerCheck;
+
 import egovframework.com.cop.bls.service.BlogVO;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -36,6 +38,7 @@ public class EgovBlogController {
     }
 
     @PostMapping(value="/blogUpdateView")
+    @OwnerCheck("blog")
     public String blogUpdateView(BlogVO blogVO, Model model) {
         model.addAttribute("blogVO", blogVO);
         return "cop/bls/blogUpdate";

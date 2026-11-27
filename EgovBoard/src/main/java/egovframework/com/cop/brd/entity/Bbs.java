@@ -1,5 +1,8 @@
 package egovframework.com.cop.brd.entity;
 
+import jakarta.persistence.Convert;
+import egovframework.com.config.TrimmedCharConverter;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
@@ -45,9 +48,11 @@ public class Bbs {
     @Column(name = "USE_AT")
     private String useAt;
 
+    @Convert(converter = TrimmedCharConverter.class)
     @Column(name = "NTCE_BGNDE")
     private String ntceBgnde;
 
+    @Convert(converter = TrimmedCharConverter.class)
     @Column(name = "NTCE_ENDDE")
     private String ntceEndde;
 

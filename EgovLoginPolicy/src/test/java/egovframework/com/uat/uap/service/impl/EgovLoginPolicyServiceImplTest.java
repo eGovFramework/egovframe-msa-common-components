@@ -1,6 +1,7 @@
 package egovframework.com.uat.uap.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -25,12 +26,11 @@ class EgovLoginPolicyServiceImplTest {
 	EgovLoginPolicyService egovLoginPolicyService;
 
 	@Test
-	void insert() {
+	void save() {
 		// given
 		LoginPolicyVO loginPolicyVO = new LoginPolicyVO();
 
 		// `EMPLYR_ID` varchar(20) NOT NULL COMMENT '업무사용자ID',
-//		loginPolicyVO.setEmployerId("TEST1");
 		loginPolicyVO.setFirstIndex(0);
 		loginPolicyVO.setRecordCountPerPage(1);
 		Page<LoginPolicyDTO> list = egovLoginPolicyService.list(loginPolicyVO);
@@ -48,9 +48,10 @@ class EgovLoginPolicyServiceImplTest {
 		loginPolicyVO.setLmttAt("Y");
 
 		Map<String, String> userInfo = new HashMap<>();
+		userInfo.put("uniqId", "USRCNFRM_99999999999");
 
 		// when
-		LoginPolicyVO result = egovLoginPolicyService.insert(loginPolicyVO, userInfo);
+		LoginPolicyVO result = egovLoginPolicyService.save(loginPolicyVO, userInfo);
 
 		// then
 		assertThat(result).isNotNull();
@@ -62,6 +63,28 @@ class EgovLoginPolicyServiceImplTest {
 
 		log.debug("getFrstRegisterId={}, {}", result.getFrstRegisterId(), loginPolicyVO.getFrstRegisterId());
 		log.debug("getFrstRegisterPnttm={}, {}", result.getFrstRegisterPnttm(), loginPolicyVO.getFrstRegisterPnttm());
+	}
+
+	@Test
+	void saveByOtherUserCannotOverwriteExistingPolicy() {
+		// given: 관리자 A 가 등록한 로그인정책
+		LoginPolicyVO loginPolicyVO = new LoginPolicyVO();
+		loginPolicyVO.setEmployerId("USER");
+		loginPolicyVO.setIpInfo("127.0.0.1");
+		loginPolicyVO.setDplctPermAt("N");
+		loginPolicyVO.setLmttAt("Y");
+		Map<String, String> registrant = new HashMap<>();
+		registrant.put("uniqId", "USRCNFRM_99999999999");
+		egovLoginPolicyService.save(loginPolicyVO, registrant);
+
+		// when / then: 다른 사용자는 저장(덮어쓰기)·삭제할 수 없다
+		Map<String, String> other = new HashMap<>();
+		other.put("uniqId", "USRCNFRM_00000000000");
+		loginPolicyVO.setIpInfo("10.0.0.1");
+		assertThatThrownBy(() -> egovLoginPolicyService.save(loginPolicyVO, other))
+				.isInstanceOf(IllegalStateException.class).hasMessageContaining("권한");
+		assertThatThrownBy(() -> egovLoginPolicyService.delete(loginPolicyVO, other))
+				.isInstanceOf(IllegalStateException.class).hasMessageContaining("권한");
 	}
 
 }

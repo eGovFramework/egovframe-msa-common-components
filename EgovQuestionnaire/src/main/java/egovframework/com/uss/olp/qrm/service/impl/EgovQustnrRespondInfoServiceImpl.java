@@ -124,14 +124,15 @@ public class EgovQustnrRespondInfoServiceImpl extends EgovAbstractServiceImpl im
 
     @Override
     public QustnrRespondInfoDTO detail(QustnrRespondInfoVO qustnrRespondInfoVO, Map<String, String> userInfo) {
-        QustnrRespondInfoId qustnrRespondInfoId = new QustnrRespondInfoId();
-        qustnrRespondInfoId.setQustnrTmplatId(qustnrRespondInfoVO.getQustnrTmplatId());
-        qustnrRespondInfoId.setQestnrId(qustnrRespondInfoVO.getQestnrId());
-        qustnrRespondInfoId.setQustnrRespondId(qustnrRespondInfoVO.getQustnrRespondId());
-        QustnrRespondInfo respondent = repository.findById(qustnrRespondInfoId).orElse(null);
+        // 목록 화면은 응답자ID 만 전달하므로(설문템플릿ID·설문지ID 는 상세 조회 결과로 채움) 응답자ID 로 조회한다.
+        QustnrRespondInfo respondent = queryFactory
+                .selectFrom(QQustnrRespondInfo.qustnrRespondInfo)
+                .where(QQustnrRespondInfo.qustnrRespondInfo.qustnrRespondInfoId.qustnrRespondId.eq(qustnrRespondInfoVO.getQustnrRespondId()))
+                .fetchFirst();
         if (respondent == null) {
             return null;
         }
+        // 응답자 상세(개인정보 포함)는 등록자만 조회할 수 있다.
         assertOwner(respondent.getFrstRegisterId(), userInfo);
 
         QQustnrRespondInfo qustnrRespondInfo = QQustnrRespondInfo.qustnrRespondInfo;
@@ -187,7 +188,6 @@ public class EgovQustnrRespondInfoServiceImpl extends EgovAbstractServiceImpl im
 
             return EgovQustnrRespondInfoUtility.qustnrRespondInfoEntityToVO(repository.save(qustnrRespondInfo));
 
-        //2026.02.28 KISA 보안취약점 조치
         } catch (FdlException ex) {
             leaveaTrace("fail.common.insert");
             return null;
@@ -243,7 +243,6 @@ public class EgovQustnrRespondInfoServiceImpl extends EgovAbstractServiceImpl im
         if (ObjectUtils.isEmpty(uniqId)) {
             throw new IllegalStateException("인증 정보가 없습니다.");
         }
-        // 2026.07.13 KISA 보안취약점 조치
         if (!Objects.equals(uniqId, frstRegisterId)) {
             throw new IllegalStateException("권한이 없습니다.");
         }

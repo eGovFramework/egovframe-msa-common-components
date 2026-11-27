@@ -78,6 +78,10 @@ public class EgovCmmnCodeManageAPIController {
 
     @PostMapping(value = "/cmmnCodeInsert")
     public ResponseEntity<?> cmmnCodeInsert(@Valid @ModelAttribute CmmnCodeVO cmmnCodeVO, BindingResult bindingResult, HttpServletRequest request) {
+        // 이미 사용 중인 키로 등록하면 기존 데이터가 덮어써지므로 입력 오류로 처리
+        if (!bindingResult.hasFieldErrors("codeId") && service.exists(cmmnCodeVO)) {
+            bindingResult.rejectValue("codeId", "duplicate", "이미 사용 중인 코드ID입니다.");
+        }
         if (bindingResult.hasErrors()) {
             Map<String, String> errors = new HashMap<>();
             for (FieldError error : bindingResult.getFieldErrors()) {

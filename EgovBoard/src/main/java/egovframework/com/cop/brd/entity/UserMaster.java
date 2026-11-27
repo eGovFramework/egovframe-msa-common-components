@@ -11,7 +11,7 @@ import org.springframework.data.annotation.Immutable;
 @Entity(name = "brdUserMaster")
 @Getter
 @Setter
-@Table(name = "COMVNUSERMASTER")
+@Table(name = "MSATNUSERINFO")
 @Immutable
 public class UserMaster {
 

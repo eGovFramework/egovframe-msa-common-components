@@ -211,7 +211,6 @@ public class EgovQestnrInfoServiceImpl extends EgovAbstractServiceImpl implement
             qestnrInfo.setLastUpdtPnttm(LocalDateTime.now());
             qestnrInfo.setLastUpdusrId(userInfo.get("uniqId"));
             return EgovQestnrInfoUtility.quesnrInfoEntityToVO(repository.save(qestnrInfo));
-        //2026.02.28 KISA 보안취약점 조치
         } catch (FdlException ex) {
             leaveaTrace("fail.common.insert");
             return null;
@@ -232,7 +231,7 @@ public class EgovQestnrInfoServiceImpl extends EgovAbstractServiceImpl implement
 
         return repository.findById(qestnrInfoId)
                 .map(item -> {
-                    // 2026.08.20 KVE-2026-1926 보안취약점 조치 (IDOR)
+                    // IDOR 방지 (KVE-2026-1926)
                     if (!Objects.equals(uniqId, item.getFrstRegisterId())) {
                         throw new IllegalStateException("권한이 없습니다.");
                     }
@@ -260,7 +259,6 @@ public class EgovQestnrInfoServiceImpl extends EgovAbstractServiceImpl implement
 
         return repository.findById(qestnrInfoId)
                 .map(result -> {
-                    // 2026.07.13 KISA 보안취약점 조치
                     if (!Objects.equals(uniqId, result.getFrstRegisterId())) {
                         throw new IllegalStateException("권한이 없습니다.");
                     }

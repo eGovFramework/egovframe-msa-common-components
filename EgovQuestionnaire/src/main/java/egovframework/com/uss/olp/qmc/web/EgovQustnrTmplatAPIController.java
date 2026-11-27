@@ -40,7 +40,7 @@ public class EgovQustnrTmplatAPIController {
     public void qustnrTmplatImage(HttpServletResponse response, @RequestParam("qustnrTmplatId") String qustnrTmplatId, HttpServletRequest request) throws IOException {
         Map<String, String> userInfo = extracted(request);
         byte[] image = service.getImage(qustnrTmplatId,userInfo);
-        // 2026.07.13 KISA 보안취약점 조치: 실제 이미지 콘텐츠 유형으로 Content-Type 지정 및 MIME 스니핑 방지 헤더 추가
+        // 실제 이미지 콘텐츠 유형으로 Content-Type 지정 및 MIME 스니핑 방지 헤더 추가
         response.setContentType(detectImageContentType(image));
         response.setHeader("X-Content-Type-Options", "nosniff");
         response.setContentLength(image.length);

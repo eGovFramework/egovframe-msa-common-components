@@ -12,6 +12,7 @@ import org.egovframe.boot.crypto.service.impl.EgovEnvCryptoServiceImpl;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.util.ObjectUtils;
 
@@ -40,6 +41,9 @@ public class EgovJwtProvider {
 
     @Value("${token.refreshExpiration}")
     private String refreshExpiration;
+
+    @Value("${token.cookieSecure:true}")
+    private boolean cookieSecure;
 
     private final EgovEnvCryptoServiceImpl egovEnvCryptoService;
 
@@ -81,10 +85,11 @@ public class EgovJwtProvider {
         try {
             accessExtractClaims(token);
             return 200;
-        } catch (MalformedJwtException | UnsupportedJwtException | IllegalArgumentException e) {
-            return 400;
         } catch (ExpiredJwtException e) {
             return 401;
+        } catch (JwtException | IllegalArgumentException e) {
+            // 서명 불일치(SignatureException) 포함 위·변조 토큰
+            return 400;
         }
     }
 
@@ -92,10 +97,11 @@ public class EgovJwtProvider {
         try {
             refreshExtractClaims(token);
             return 200;
-        } catch (MalformedJwtException | UnsupportedJwtException | IllegalArgumentException e) {
-            return 400;
         } catch (ExpiredJwtException e) {
             return 401;
+        } catch (JwtException | IllegalArgumentException e) {
+            // 서명 불일치(SignatureException) 포함 위·변조 토큰
+            return 400;
         }
     }
 
@@ -109,24 +115,25 @@ public class EgovJwtProvider {
         return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
     }
 
+    // refreshToken 의 사용자 ID (암호문)
     public String extractUserId(String token) {
-        return ObjectUtils.isEmpty(refreshExtractClaims(token).get("userId")) ?
-                "" : refreshExtractClaims(token).get("userId").toString();
+        Object value = refreshExtractClaims(token).get("userId");
+        return ObjectUtils.isEmpty(value) ? "" : value.toString();
     }
 
-    public String extractUserNm(String token) {
-        return ObjectUtils.isEmpty(refreshExtractClaims(token).get("userNm")) ?
-                "" : refreshExtractClaims(token).get("userNm").toString();
-    }
-
-    public String extractUniqId(String token) {
-        return ObjectUtils.isEmpty(refreshExtractClaims(token).get("uniqId")) ?
-                "" : refreshExtractClaims(token).get("uniqId").toString();
-    }
-
-    public String extractAuthId(String token) {
-        return ObjectUtils.isEmpty(refreshExtractClaims(token).get("authId")) ?
-                "" : refreshExtractClaims(token).get("authId").toString();
+    // refreshToken 클레임으로 새 accessToken 발급 (권한 목록 authLs 유지)
+    public String recreateAccessToken(String refreshToken) {
+        Claims refreshClaims = refreshExtractClaims(refreshToken);
+        long now = System.currentTimeMillis();
+        ClaimsBuilder builder = Jwts.claims()
+                .subject("Token")
+                .issuedAt(new Date(now))
+                .expiration(new Date(now + Long.parseLong(accessExpiration)));
+        for (String name : new String[]{"userId", "userNm", "uniqId", "authLs"}) {
+            Object value = refreshClaims.get(name);
+            builder.add(name, ObjectUtils.isEmpty(value) ? "" : value.toString());
+        }
+        return Jwts.builder().claims(builder.build()).signWith(getSigningKey(accessSecret)).compact();
     }
 
     public String encrypt(String s) {
@@ -141,7 +148,6 @@ public class EgovJwtProvider {
         StringBuilder sb = new StringBuilder();
         try {
             MessageDigest messageDigest = MessageDigest.getInstance(cryptoAlgorithm);
-            // 2026.02.28 KISA 보안취약점 조치
             messageDigest.update(generateSalt());
             byte[] bytes = messageDigest.digest(data.getBytes(StandardCharsets.UTF_8));
             for (byte b : bytes) {
@@ -162,7 +168,7 @@ public class EgovJwtProvider {
     public ResponseCookie createCookie(String tokenName, String tokenValue, long tokenMaxAge) {
         return ResponseCookie.from(tokenName, tokenValue)
                 .httpOnly(true)
-                .secure(true)
+                .secure(cookieSecure)
                 .path("/")
                 .maxAge(tokenMaxAge + 10)
                 .sameSite("Strict")
@@ -183,16 +189,8 @@ public class EgovJwtProvider {
     }
 
     public void deleteCookie(HttpServletRequest request, HttpServletResponse response, String cookieName) {
-        Cookie[] cookies = request.getCookies();
-        if (cookies != null) {
-            for (Cookie cookie : cookies) {
-                if (cookie.getName().equals(cookieName)) {
-                    cookie.setValue("");
-                    cookie.setPath("/");
-                    cookie.setMaxAge(0);
-                    response.addCookie(cookie);
-                }
-            }
+        if (!getCookie(request, cookieName).isEmpty()) {
+            response.addHeader(HttpHeaders.SET_COOKIE, createCookie(cookieName, "", -10).toString());
         }
     }
 

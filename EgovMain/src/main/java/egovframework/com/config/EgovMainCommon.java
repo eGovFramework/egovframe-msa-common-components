@@ -14,9 +14,7 @@ public class EgovMainCommon {
         ReloadableResourceBundleMessageSource messageSource = new ReloadableResourceBundleMessageSource();
         messageSource.setBasenames(
                 "classpath:/messages/egovframework/com/message-common",
-                "classpath:/messages/egovframework/com/cmm/message",
-                "classpath:/org/egovframe/rte/fdl/idgnr/messages/idgnr",
-                "classpath:/org/egovframe/rte/fdl/property/messages/properties"
+                "classpath:/messages/egovframework/com/cmm/message"
         );
         messageSource.setDefaultEncoding("UTF-8");
         messageSource.setCacheSeconds(60);

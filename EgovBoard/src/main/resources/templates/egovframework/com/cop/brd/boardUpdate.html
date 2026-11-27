@@ -1,294 +1,349 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comCopBbs.articleVO.title}+' '+#{title.update}"></title>
     <div th:replace="~{cop/brd/fragment/linkFragment}"></div>
     <style>
-        .textarea-wrap .ck-content{
-            height:300px;
+        .textarea-wrap .ck-content {
+            height: 300px;
         }
     </style>
 </head>
 
 <body th:with="pageTitle=#{comCopBbs.articleVO.title}">
-<div id="container">
-    <nav class="krds-breadcrumb-wrap" aria-label="브레드크럼" id="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="home"><a href="/" class="txt" th:text="#{comCmm.home.title}"></a></li>
-            <li th:text="#{comCmm.cop.title}"></li>
-        </ol>
-    </nav>
-
-    <h2 class="heading-large"><span th:id="boardTitle" th:text="${bbsVO.bbsNm}+' '+#{comCopBbs.articleVO.title}+' '+#{title.update}"></span></h2>
-
-    <form id="updateForm" name="updateForm" th:object="${bbsVO}" enctype="multipart/form-data">
-        <input type="hidden" th:id="nttId" th:name="nttId" th:value="${bbsVO.nttId}"/>
-        <input type="hidden" th:id="bbsId" th:name="bbsId" th:value="${bbsVO.bbsId}"/>
-        <input type="hidden" th:id="bbsNm" th:name="bbsNm" th:value="${bbsVO.bbsNm}"/>
-        <input type="hidden" th:id="blogId" th:name="blogId" th:value="${bbsVO.blogId}"/>
-        <input type="hidden" th:id="blogNm" th:name="blogNm" th:value="${bbsVO.blogNm}"/>
-        <input type="hidden" th:id="cmmntyId" th:name="cmmntyId" th:value="${bbsVO.cmmntyId}"/>
-        <input type="hidden" th:id="cmmntyNm" th:name="cmmntyNm" th:value="${bbsVO.cmmntyNm}"/>
-        <input type="hidden" th:id="pageIndex" th:name="pageIndex" th:value="1"/>
-
-        <div class="conts-wrap">
-            <div class="fieldset input-form">
-                <div class="form-group">
-                    <div class="krds-check-area">
-                        <div class="krds-form-chip">
-                            <!--공지신청 여부-->
-                            <input type="checkbox" class="checkbox" id="noticeAt" name="noticeAt" th:title="#{comCopBbs.articleVO.regist.noticeAt}">
-                            <label class="krds-form-chip-outline" for="noticeAt" th:text="#{comCopBbs.articleVO.regist.noticeAt}"></label>
-                        </div>
-                        <div class="krds-form-chip">
-                            <!--비밀글 여부-->
-                            <input type="checkbox" class="checkbox" id="secretAt" name="secretAt" th:title="#{comCopBbs.articleVO.regist.secretAt}">
-                            <label class="krds-form-chip-outline" for="secretAt" th:text="#{comCopBbs.articleVO.regist.secretAt}"></label>
-                        </div>
-                        <div class="krds-form-chip">
-                            <!--익명등록 여부-->
-                            <input type="checkbox" class="checkbox" id="anonymousAt" name="anonymousAt" th:title="#{comCopBbs.articleVO.regist.anonymousAt}">
-                            <label class="krds-form-chip-outline" for="anonymousAt" th:text="#{comCopBbs.articleVO.regist.anonymousAt}"></label>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="nttSj" th:text="#{comCopBbs.articleVO.regist.nttSj}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <input type="text" id="nttSj" name="nttSj" class="krds-input" maxlength="70"
-                               th:field="*{nttSj}"
-                               th:placeholder="#{comCopBbs.articleVO.regist.nttSj}+' '+#{input.input}">
-                        <div class="krds-form-chip">
-                            <!--제목 진하게 여부-->
-                            <input type="checkbox" class="checkbox" id="sjBoldAt" name="sjBoldAt" th:title="#{comCopBbs.articleVO.regist.sjBoldAt}">
-                            <label class="krds-form-chip-outline" for="sjBoldAt" th:text="#{comCopBbs.articleVO.regist.sjBoldAt}"></label>
-                        </div>
-                    </div>
-                    <p class="form-hint-invalid" id="nttSjError" style="display:none"></p>
-                </div>
-
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="editor" th:text="#{comCopBbs.articleVO.regist.nttCn}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <div class="textarea-wrap"><div id="editor"></div></div>
-                        <input type="hidden" th:field="*{nttCn}"/>
-                    </div>
-                    <p class="form-hint-invalid" id="nttCnError" style="display:none"></p>
-                </div>
-
-                <div class="form-group">
-                    <div class="form-conts">
-                        <div class="form-tit">
-                            <label for="startDate" th:text="#{comCopBbs.articleVO.regist.ntceBgnde}"></label>
-                        </div>
-                        <div class="form-conts datepicker-conts">
-                            <input type="date" id="startDate" name="ntceBgnde" class="krds-input">
-                        </div>
-                    </div>
-                    <div class="form-conts">
-                        <div class="form-tit">
-                            <label for="endDate" th:text="#{comCopBbs.articleVO.regist.ntceEndde}"></label>
-                        </div>
-                        <div class="form-conts datepicker-conts">
-                            <input type="date" id="endDate" name="ntceEndde" class="krds-input">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="krds-file-upload" id="fileAtchFrm">
-                    <div class="form-tit" th:text="#{comCopBbs.articleVO.regist.atchFile}"></div>
-                    <div class="file-upload">
-                        <p class="txt">첨부할 파일을 여기에 끌어다 놓거나,</br> 파일 선택 버튼을 눌러 파일을 직접 선택해주세요.</p>
-                        <div class="file-upload-btn-wrap">
-                            <input type="file" name="atchFile" id="fileUpload" class="sr-only" multiple="multiple">
-                            <label for="fileUpload">
-                                <button type="button" class="krds-btn medium" th:text="#{input.cSelect}"><i class="svg-icon ico-upload"></i></button>
-                            </label>
-                        </div>
-                    </div>
-                    <div class="file-list" style="display: none">
-                        <div class="total"></div>
-                        <ul class="upload-list" id="upload-list"></ul>
-                    </div>
-                </div>
-
-            </div>
-            <div class="page-btn-wrap">
-                <button type="button" class="krds-btn medium tertiary" th:text="#{button.list}" th:onclick="boardList()"></button>
-                <button type="button" class="krds-btn medium" id="updateBtn" th:text="#{button.update}"></button>
-            </div>
-        </div>
-        <input type="hidden" th:field="*{parntscttNo}">
-        <input type="hidden" th:field="*{answerAt}">
-        <input type="hidden" th:field="*{answerLc}">
-        <input type="hidden" th:field="*{atchFileId}">
-    </form>
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
 </div>
-<script th:inline="javascript" th:type="module">
-    import {EditorConfig} from "/cop/brd/js/ckEditor_simple-main.js";
-    import {ClassicEditor} from "/cop/brd/ckeditor5_simple/ckeditor5.js";
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
 
-    let editorInstance; // 에디터 인스턴스를 저장할 변수
+                        <div id="container">
+                            <nav aria-label="브레드크럼" class="krds-breadcrumb-wrap" id="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="home"><a class="txt" href="/" th:text="#{comCmm.home.title}"></a></li>
+                                    <li th:text="#{comCmm.cop.title}"></li>
+                                </ol>
+                            </nav>
 
-    // 전역 스코프에 initEditor 등록
-    window.initEditor = function(initialData = '') {
-        ClassicEditor
-            .create(document.getElementById('editor'), EditorConfig)
-            .then(editor => {
-                editorInstance = editor; // 전역 변수에 저장
-                // 데이터 설정
-                // editor.setData(initialData);
-                editor.setData(initialData || '');
-                document.getElementById("nttCn").value = initialData || '';
-                // 에디터 변경 감지하여 nttCn 업데이트
-                editor.model.document.on('change:data', () => {
-                    document.getElementById("nttCn").value = editor.getData();
-                });
-            })
-            .catch(error => {
-                console.error(error);
-            });
-    };
-</script>
-<script th:inline="javascript">
-    function escapeHtml(s) {
-        if (s == null || s === undefined) return '';
-        return String(s)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
-    }
+                            <h1 class="h-tit"><span
+                                    th:text="${bbsVO.bbsNm}+' '+#{comCopBbs.articleVO.title}+' '+#{title.update}"></span>
+                            </h1>
 
-    const bbsId = document.getElementById("bbsId").value;
-    const nttId = document.getElementById("nttId").value;
-    const answerAt = document.getElementById("answerAt").value;
-    let atchFileId = document.getElementById("atchFileId").value;
-    let deleteFileSn = [];
+                            <form enctype="multipart/form-data" id="updateForm" name="updateForm" th:object="${bbsVO}">
+                                <input th:id="nttId" th:name="nttId" th:value="${bbsVO.nttId}" type="hidden"/>
+                                <input th:id="bbsId" th:name="bbsId" th:value="${bbsVO.bbsId}" type="hidden"/>
+                                <input th:id="bbsNm" th:name="bbsNm" th:value="${bbsVO.bbsNm}" type="hidden"/>
+                                <input th:id="blogId" th:name="blogId" th:value="${bbsVO.blogId}" type="hidden"/>
+                                <input th:id="blogNm" th:name="blogNm" th:value="${bbsVO.blogNm}" type="hidden"/>
+                                <input th:id="cmmntyId" th:name="cmmntyId" th:value="${bbsVO.cmmntyId}" type="hidden"/>
+                                <input th:id="cmmntyNm" th:name="cmmntyNm" th:value="${bbsVO.cmmntyNm}" type="hidden"/>
+                                <input th:id="pageIndex" th:name="pageIndex" th:value="1" type="hidden"/>
 
-    // 게시판 상세 정보 및 설정
-    $.ajax({
-        url: '/cop/brd/bbsMasterDetail',
-        method: 'POST',
-        data: $('#updateForm').serialize()
-    }).done(function(response) {
-        if (response.status === 'error') {
-            alert('[(#{fail.request.msg})]');
-            boardList();
-        } else {
-            if (response.result.atchPosblFileNumber == null || response.result.atchPosblFileNumber === 0 || response.result.fileAtchPosblAt === "N") {
-                document.getElementById("fileAtchFrm").style.display='none';
-            } else {
-                const total = document.querySelector(".total");
-                const html = `<span class='current'>0</span>개 / <span class='total-size'>${response.result.atchPosblFileNumber}</span>개`;
-                total.insertAdjacentHTML("beforeend", html);
-            }
+                                <div class="conts-wrap">
+                                    <div class="fieldset input-form">
+                                        <div class="form-group">
+                                            <div class="krds-check-area">
+                                                <div class="krds-form-chip">
+                                                    <!--공지신청 여부-->
+                                                    <input class="checkbox" id="noticeAt" name="noticeAt"
+                                                           th:title="#{comCopBbs.articleVO.regist.noticeAt}"
+                                                           type="checkbox">
+                                                    <label class="krds-form-chip-outline" for="noticeAt"
+                                                           th:text="#{comCopBbs.articleVO.regist.noticeAt}"></label>
+                                                </div>
+                                                <div class="krds-form-chip">
+                                                    <!--비밀글 여부-->
+                                                    <input class="checkbox" id="secretAt" name="secretAt"
+                                                           th:title="#{comCopBbs.articleVO.regist.secretAt}"
+                                                           type="checkbox">
+                                                    <label class="krds-form-chip-outline" for="secretAt"
+                                                           th:text="#{comCopBbs.articleVO.regist.secretAt}"></label>
+                                                </div>
+                                                <div class="krds-form-chip">
+                                                    <!--익명등록 여부-->
+                                                    <input class="checkbox" id="anonymousAt" name="anonymousAt"
+                                                           th:title="#{comCopBbs.articleVO.regist.anonymousAt}"
+                                                           type="checkbox">
+                                                    <label class="krds-form-chip-outline" for="anonymousAt"
+                                                           th:text="#{comCopBbs.articleVO.regist.anonymousAt}"></label>
+                                                </div>
+                                            </div>
+                                        </div>
 
-            if (response.result.bbsTyCode === "BBST03") {
-                const uploadElement = document.querySelector(".krds-file-upload");
-                if (uploadElement) uploadElement.remove();
-            }
-            maxFiles = response.result.atchPosblFileNumber;
-        }
-    }).fail(function(jqXHR, textStatus, errorThrown) {
-        console.error("Error details:", textStatus, errorThrown);
-        alert('[(#{fail.common.msg})]');
-    });
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="nttSj"
+                                                       th:text="#{comCopBbs.articleVO.regist.nttSj}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <input class="krds-input" id="nttSj" maxlength="70" name="nttSj"
+                                                       th:field="*{nttSj}"
+                                                       th:placeholder="#{comCopBbs.articleVO.regist.nttSj}+' '+#{input.input}"
+                                                       type="text">
+                                                <div class="krds-form-chip">
+                                                    <!--제목 진하게 여부-->
+                                                    <input class="checkbox" id="sjBoldAt" name="sjBoldAt"
+                                                           th:title="#{comCopBbs.articleVO.regist.sjBoldAt}"
+                                                           type="checkbox">
+                                                    <label class="krds-form-chip-outline" for="sjBoldAt"
+                                                           th:text="#{comCopBbs.articleVO.regist.sjBoldAt}"></label>
+                                                </div>
+                                            </div>
+                                            <p class="form-hint-invalid" id="nttSjError" style="display:none"></p>
+                                        </div>
 
-    // 제목 진하게 속성 이벤트 설정
-    sjBoldAt.addEventListener('change', function () {
-        secretAt.disabled = !!this.checked;
-    });
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="editor"
+                                                       th:text="#{comCopBbs.articleVO.regist.nttCn}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <div class="textarea-wrap">
+                                                    <div id="editor"></div>
+                                                </div>
+                                                <input th:field="*{nttCn}" type="hidden"/>
+                                            </div>
+                                            <p class="form-hint-invalid" id="nttCnError" style="display:none"></p>
+                                        </div>
 
-    // 공지사항 속성 이벤트 설정
-    noticeAt.addEventListener('change', function () {
-        anonymousAt.disabled = !!this.checked;
-        secretAt.disabled = !!this.checked;
-    });
+                                        <div class="form-group">
+                                            <div class="form-conts">
+                                                <div class="form-tit">
+                                                    <label for="startDate"
+                                                           th:text="#{comCopBbs.articleVO.regist.ntceBgnde}"></label>
+                                                </div>
+                                                <div class="form-conts datepicker-conts">
+                                                    <input class="krds-input" id="startDate" name="ntceBgnde"
+                                                           type="date">
+                                                </div>
+                                                <p class="form-hint-invalid" id="ntceBgndeError" style="display:none"></p>
+                                            </div>
+                                            <div class="form-conts">
+                                                <div class="form-tit">
+                                                    <label for="endDate"
+                                                           th:text="#{comCopBbs.articleVO.regist.ntceEndde}"></label>
+                                                </div>
+                                                <div class="form-conts datepicker-conts">
+                                                    <input class="krds-input" id="endDate" name="ntceEndde" type="date">
+                                                </div>
+                                                <p class="form-hint-invalid" id="ntceEnddeError" style="display:none"></p>
+                                            </div>
+                                        </div>
 
-    // 비밀글 속성 이벤트 설정
-    secretAt.addEventListener('change', function () {
-        anonymousAt.disabled = !!this.checked;
-        noticeAt.disabled = !!this.checked;
-        sjBoldAt.disabled = !!this.checked;
-    });
+                                        <div class="krds-file-upload" id="fileAtchFrm">
+                                            <div class="form-tit"
+                                                 th:text="#{comCopBbs.articleVO.regist.atchFile}"></div>
+                                            <div class="file-upload">
+                                                <p class="txt">첨부할 파일을 여기에 끌어다 놓거나,</br> 파일 선택 버튼을 눌러 파일을 직접 선택해주세요.</p>
+                                                <div class="file-upload-btn-wrap">
+                                                    <input class="sr-only" id="fileUpload" multiple="multiple"
+                                                           name="atchFile"
+                                                           type="file">
+                                                    <label for="fileUpload">
+                                                        <button class="krds-btn medium" th:text="#{input.cSelect}"
+                                                                type="button"><i
+                                                                class="svg-icon ico-upload"></i></button>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="file-list" style="display: none">
+                                                <div class="total"></div>
+                                                <p class="form-hint-invalid" id="fileListError" style="display:none"></p>
+                                                <ul class="upload-list" id="upload-list"></ul>
+                                            </div>
+                                        </div>
 
-    // 익명글 속성 이벤트 설정
-    anonymousAt.addEventListener('change', function () {
-        noticeAt.disabled = !!this.checked;
-        secretAt.disabled = !!this.checked;
-    });
-    secretAt.disabled = document.getElementById("answerAt").value === "Y";
+                                    </div>
+                                    <div class="page-btn-wrap">
+                                        <button class="krds-btn medium tertiary" th:onclick="boardList()"
+                                                th:text="#{button.list}"
+                                                type="button"></button>
+                                        <button class="krds-btn medium" id="updateBtn" th:text="#{button.update}"
+                                                type="button"></button>
+                                    </div>
+                                </div>
+                                <input th:field="*{parntscttNo}" type="hidden">
+                                <input th:field="*{answerAt}" type="hidden">
+                                <input th:field="*{answerLc}" type="hidden">
+                                <input th:field="*{atchFileId}" type="hidden">
+                            </form>
+                        </div>
+                        <script th:inline="javascript" th:type="module">
+                            import {EditorConfig} from "/cop/brd/js/ckEditor-main.js";
+                            import {ClassicEditor} from "/cop/brd/ckeditor5_simple/ckeditor5.js";
 
-    // Byte 단위 변경
-    function formatBytes(bytes, decimals = 2) {
-        if (bytes === 0) return '0 Bytes';
+                            let editorInstance; // 에디터 인스턴스를 저장할 변수
 
-        const k = 1024;
-        const dm = decimals < 0 ? 0 : decimals;
-        const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
+                            // 전역 스코프에 initEditor 등록
+                            window.initEditor = function (initialData = '') {
+                                ClassicEditor
+                                    .create(document.getElementById('editor'), EditorConfig)
+                                    .then(editor => {
+                                        editorInstance = editor; // 전역 변수에 저장
+                                        // 데이터 설정
+                                        // editor.setData(initialData);
+                                        editor.setData(initialData || '');
+                                        document.getElementById("nttCn").value = initialData || '';
+                                        // 에디터 변경 감지하여 nttCn 업데이트
+                                        editor.model.document.on('change:data', () => {
+                                            document.getElementById("nttCn").value = editor.getData();
+                                        });
+                                    })
+                                    .catch(error => {
+                                        console.error(error);
+                                    });
+                            };
 
-        const i = Math.floor(Math.log(bytes) / Math.log(k));
+                            // 에디터 모듈(ckeditor5.js)보다 게시글 조회가 먼저 끝난 경우 보관해 둔 내용으로 생성
+                            if (window.pendingEditorData !== undefined) {
+                                window.initEditor(window.pendingEditorData);
+                                delete window.pendingEditorData;
+                            }
+                        </script>
+                        <script th:inline="javascript">
+                            function escapeHtml(s) {
+                                if (s == null || s === undefined) return '';
+                                return String(s)
+                                    .replace(/&/g, '&amp;')
+                                    .replace(/</g, '&lt;')
+                                    .replace(/>/g, '&gt;')
+                                    .replace(/"/g, '&quot;')
+                                    .replace(/'/g, '&#039;');
+                            }
 
-        return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
-    }
+                            const bbsId = document.getElementById("bbsId").value;
+                            const nttId = document.getElementById("nttId").value;
+                            const answerAt = document.getElementById("answerAt").value;
+                            let atchFileId = document.getElementById("atchFileId").value;
+                            let deleteFileSn = [];
 
-    const fileList = [];
-    const fileUpload = document.getElementById("fileUpload");
+                            // 게시판 상세 정보 및 설정
+                            $.ajax({
+                                url: '/cop/brd/bbsMasterDetail',
+                                method: 'POST',
+                                data: $('#updateForm').serialize()
+                            }).done(function (response) {
+                                if (response.status !== 'success') { // 오류·권한 없음 응답은 화면에 채우지 않는다
+                                    alert('[(#{fail.request.msg})]');
+                                    boardList();
+                                } else {
+                                    if (response.result.atchPosblFileNumber == null || response.result.atchPosblFileNumber === 0 || response.result.fileAtchPosblAt === "N") {
+                                        document.getElementById("fileAtchFrm").style.display = 'none';
+                                    } else {
+                                        const total = document.querySelector(".total");
+                                        const html = `<span class='current'>0</span>개 / <span class='total-size'>${response.result.atchPosblFileNumber}</span>개`;
+                                        total.insertAdjacentHTML("beforeend", html);
+                                    }
 
-    var fileMaxSize = 1048576
-    var fileExtensions =".gif.jpg.jpeg.png.xls.xlsx";
+                                    if (response.result.bbsTyCode === "BBST03") {
+                                        const uploadElement = document.querySelector(".krds-file-upload");
+                                        if (uploadElement) uploadElement.remove();
+                                    }
+                                    maxFiles = response.result.atchPosblFileNumber;
+                                }
+                            }).fail(function (jqXHR, textStatus, errorThrown) {
+                                console.error("Error details:", textStatus, errorThrown);
+                                alert('[(#{fail.common.msg})]');
+                            });
 
-    // 파일 크기, 확장자 Validaiton
-    fileUpload.addEventListener("change", function (e) {
-        if (fileList.length + e.target.files.length > parseInt(document.querySelector(".total-size").textContent)) {
-            alert("첨부파일 최대 갯수를 초과하였습니다.");
-        } else {
-            Array.from(e.target.files).forEach(file => {
-                if (file.size > fileMaxSize) {
-                    alert(`첨부파일의 크기는 ${formatBytes(fileMaxSize)}까지만 가능합니다.`);
-                } else if (!fileExtensions.includes(file.name.split(".").pop().toLowerCase())) {
-                    alert(`첨부파일의 확장자는 ${fileExtensions}만 가능합니다.`);
-                } else {
-                    fileList.push(file);
-                    document.querySelector(".file-list").style.display = "block";
-                    fileAppend(fileList);
-                }
-            });
-        }
-    });
+                            // 제목 진하게 속성 이벤트 설정
+                            sjBoldAt.addEventListener('change', function () {
+                                secretAt.disabled = !!this.checked;
+                            });
 
-    // 추가된 파일의 리스트 생성
-    function fileAppend(fileList) {
-        const uploadList = document.getElementById("upload-list");
-        uploadList.innerHTML = "";
+                            // 공지사항 속성 이벤트 설정
+                            noticeAt.addEventListener('change', function () {
+                                anonymousAt.disabled = !!this.checked;
+                                secretAt.disabled = !!this.checked;
+                            });
 
-        fileList.forEach((item, index) => {
-            var name;
-            var type;
-            var size;
-            var sn = null;
-            if(item instanceof File){
-                name= item.name;
-                type= item.type.split('/')[1];
-                size= item.size;
-            }else{
-                name= item.orignlFileNm;
-                type= item.fileExtsn;
-                size= item.fileSize;
-                sn= item.fileSn;
-            }
-            const li = document.createElement("li");
-            li.id = `file_${index}`;
-            li.innerHTML = `
+                            // 비밀글 속성 이벤트 설정
+                            secretAt.addEventListener('change', function () {
+                                anonymousAt.disabled = !!this.checked;
+                                noticeAt.disabled = !!this.checked;
+                                sjBoldAt.disabled = !!this.checked;
+                            });
+
+                            // 익명글 속성 이벤트 설정
+                            anonymousAt.addEventListener('change', function () {
+                                noticeAt.disabled = !!this.checked;
+                                secretAt.disabled = !!this.checked;
+                            });
+                            secretAt.disabled = document.getElementById("answerAt").value === "Y";
+
+                            // Byte 단위 변경
+                            function formatBytes(bytes, decimals = 2) {
+                                if (bytes === 0) return '0 Bytes';
+
+                                const k = 1024;
+                                const dm = decimals < 0 ? 0 : decimals;
+                                const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
+
+                                const i = Math.floor(Math.log(bytes) / Math.log(k));
+
+                                return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+                            }
+
+                            const fileList = [];
+                            const fileUpload = document.getElementById("fileUpload");
+
+                            var fileMaxSize = 1048576
+                            var fileExtensions = ".gif.jpg.jpeg.png.xls.xlsx";
+
+                            // 파일 크기, 확장자 Validaiton
+                            fileUpload.addEventListener("change", function (e) {
+                                if (fileList.length + e.target.files.length > parseInt(document.querySelector(".total-size").textContent)) {
+                                    alert("첨부파일 최대 갯수를 초과하였습니다.");
+                                } else {
+                                    Array.from(e.target.files).forEach(file => {
+                                        if (file.size > fileMaxSize) {
+                                            alert(`첨부파일의 크기는 ${formatBytes(fileMaxSize)}까지만 가능합니다.`);
+                                        } else if (!fileExtensions.includes(file.name.split(".").pop().toLowerCase())) {
+                                            alert(`첨부파일의 확장자는 ${fileExtensions}만 가능합니다.`);
+                                        } else {
+                                            fileList.push(file);
+                                            document.querySelector(".file-list").style.display = "block";
+                                            fileAppend(fileList);
+                                        }
+                                    });
+                                }
+                            });
+
+                            // 추가된 파일의 리스트 생성
+                            function fileAppend(fileList) {
+                                const uploadList = document.getElementById("upload-list");
+                                uploadList.innerHTML = "";
+
+                                fileList.forEach((item, index) => {
+                                    var name;
+                                    var type;
+                                    var size;
+                                    var sn = null;
+                                    if (item instanceof File) {
+                                        name = item.name;
+                                        type = item.type.split('/')[1];
+                                        size = item.size;
+                                    } else {
+                                        name = item.orignlFileNm;
+                                        type = item.fileExtsn;
+                                        size = item.fileSize;
+                                        sn = item.fileSn;
+                                    }
+                                    const li = document.createElement("li");
+                                    li.id = `file_${index}`;
+                                    li.innerHTML = `
             <div class="file-info">
                 <div class="file-name">${escapeHtml(name)} [${escapeHtml(type)}], ${formatBytes(size)}]</div>
                 <div class="btn-wrap" onclick="fileDel(${index}, ${sn})">
@@ -296,22 +351,22 @@
                 </div>
             </div>
         `;
-            uploadList.appendChild(li);
-        });
+                                    uploadList.appendChild(li);
+                                });
 
-        document.querySelector(".current").textContent = fileList.length;
-    }
+                                document.querySelector(".current").textContent = fileList.length;
+                            }
 
-    function fileAppendHtmlUpdate(fileList) {
-        const uploadList = document.getElementById("upload-list");
-        const fileListContainer = document.querySelector(".file-list");
-        const currentCount = document.querySelector(".current");
+                            function fileAppendHtmlUpdate(fileList) {
+                                const uploadList = document.getElementById("upload-list");
+                                const fileListContainer = document.querySelector(".file-list");
+                                const currentCount = document.querySelector(".current");
 
-        fileList.forEach(function (item, index) {
-            const sn = item.fileSn;
-            const listItem = document.createElement("li");
-            listItem.id = `file_${index}`;
-            listItem.innerHTML = `
+                                fileList.forEach(function (item, index) {
+                                    const sn = item.fileSn;
+                                    const listItem = document.createElement("li");
+                                    listItem.id = `file_${index}`;
+                                    listItem.innerHTML = `
                 <div class='file-info'>
                     <div class='file-name'>${escapeHtml(item.orignlFileNm)} [${escapeHtml(item.fileExtsn)}, ${formatBytes(item.fileSize)}]</div>
                     <div class='btn-wrap'>
@@ -321,182 +376,238 @@
                     </div>
                 </div>
             `;
-            fileListContainer.style.display = "block";
-            currentCount.textContent = fileList.length;
-            uploadList.appendChild(listItem);
-        });
-    }
+                                    fileListContainer.style.display = "block";
+                                    currentCount.textContent = fileList.length;
+                                    uploadList.appendChild(listItem);
+                                });
+                            }
 
-    // 파일 목록에 있는 파일 삭제
-    function fileDel(index, sn) {
-        fileList.splice(index, 1);
-        document.getElementById(`file_${index}`).remove();
-        document.querySelector(".current").textContent = fileList.length;
-        fileAppend(fileList);
-        if(sn != null){
-            deleteFileSn.push(sn);
-        }
-    }
+                            // 파일 목록에 있는 파일 삭제
+                            function fileDel(index, sn) {
+                                fileList.splice(index, 1);
+                                document.getElementById(`file_${index}`).remove();
+                                document.querySelector(".current").textContent = fileList.length;
+                                fileAppend(fileList);
+                                if (sn != null) {
+                                    deleteFileSn.push(sn);
+                                }
+                            }
 
-    // 파일 추가 (드래그 앤 드롭)
-    document.addEventListener("dragover", event => event.preventDefault());
-    document.addEventListener("drop", event => event.preventDefault());
+                            // 파일 추가 (드래그 앤 드롭)
+                            document.addEventListener("dragover", event => event.preventDefault());
+                            document.addEventListener("drop", event => event.preventDefault());
 
-    document.querySelector(".file-upload").addEventListener("drop", function (e) {
-        e.preventDefault();
-        e.stopPropagation();
+                            document.querySelector(".file-upload").addEventListener("drop", function (e) {
+                                e.preventDefault();
+                                e.stopPropagation();
 
-        if (fileList.length + e.dataTransfer.files.length > parseInt(document.querySelector(".total-size").textContent)) {
-            alert("첨부파일 최대 갯수를 초과하였습니다.");
-        } else {
-            Array.from(e.dataTransfer.files).forEach(file => {
-                if (file.size > fileMaxSize) {
-                    alert(`첨부파일의 크기는 ${formatBytes(fileMaxSize)}까지만 가능합니다.`);
-                } else if (!fileExtensions.includes(file.name.split(".").pop().toLowerCase())) {
-                    alert(`첨부파일의 확장자는 ${fileExtensions}만 가능합니다.`);
-                } else {
-                    fileList.push(file);
-                    document.querySelector(".file-list").style.display = "block";
-                    fileAppend(fileList);
-                }
-            });
-        }
-    });
-
-    function boardList() {
-        const updateForm = document.getElementById('updateForm');
-        updateForm.method = 'POST';
-        updateForm.action = '/cop/brd/boardListView';
-        updateForm.submit();
-    }
-
-    function boardDetail(){
-        $.ajax({
-            url: '/cop/brd/boardDetail',
-            method: 'POST',
-            data: $('#updateForm').serialize()
-        }).done(function(response) {
-            if (response.status === 'error') {
-                alert('[(#{fail.request.msg})]');
-                boardList();
-            } else {
-                const result = response.result;
-                document.getElementById("nttSj").value = result.nttSj;
-                document.getElementById("nttCn").value = result.nttCn;
-                document.getElementById("startDate").value = result.ntceBgnde;
-                document.getElementById("endDate").value = result.ntceEndde;
-                document.getElementById("atchFileId").value = result.atchFileId;
-
-                if (result.noticeAt === "Y") {
-                    document.getElementById("noticeAt").checked = true;
-                }
-                if (result.secretAt === "Y") {
-                    document.getElementById("secretAt").checked = true;
-                }
-                if (result.sjBoldAt === "Y") {
-                    document.getElementById("sjBoldAt").checked = true;
-                }
-
-                if (window.initEditor) {
-                    window.initEditor(result.nttCn || '');
-                } else {
-                    console.error("initEditor 함수가 정의되지 않았습니다.");
-                }
-
-                if (result.atchFileId != null) {
-                    atchFileId = result.atchFileId;
-                    fetch("/cop/brd/selectFileInfs", {
-                        method: "POST",
-                        headers: { 'Content-Type': 'application/json' },
-                        body: atchFileId
-                    })
-                        .then(response => response.json())
-                        .then(fileResult => {
-                            fileResult.forEach(file => {
-                                fileList.push(file);
+                                if (fileList.length + e.dataTransfer.files.length > parseInt(document.querySelector(".total-size").textContent)) {
+                                    alert("첨부파일 최대 갯수를 초과하였습니다.");
+                                } else {
+                                    Array.from(e.dataTransfer.files).forEach(file => {
+                                        if (file.size > fileMaxSize) {
+                                            alert(`첨부파일의 크기는 ${formatBytes(fileMaxSize)}까지만 가능합니다.`);
+                                        } else if (!fileExtensions.includes(file.name.split(".").pop().toLowerCase())) {
+                                            alert(`첨부파일의 확장자는 ${fileExtensions}만 가능합니다.`);
+                                        } else {
+                                            fileList.push(file);
+                                            document.querySelector(".file-list").style.display = "block";
+                                            fileAppend(fileList);
+                                        }
+                                    });
+                                }
                             });
-                            fileAppendHtmlUpdate(fileList);
-                        });
-                }
-            }
-        }).fail(function(jqXHR, textStatus, errorThrown) {
-            console.error("Error details:", textStatus, errorThrown);
-            alert('[(#{fail.common.msg})]');
-        });
-    }
 
-    boardDetail();
+                            function boardList() {
+                                const updateForm = document.getElementById('updateForm');
+                                updateForm.method = 'POST';
+                                updateForm.action = '/cop/brd/boardListView';
+                                updateForm.submit();
+                            }
 
-    document.getElementById("updateBtn").addEventListener("click", function () {
-        document.getElementById("sjBoldAt").value = document.getElementById("sjBoldAt").checked ? "Y" : "N";
-        document.getElementById("noticeAt").value = document.getElementById("noticeAt").checked ? "Y" : "N";
-        document.getElementById("secretAt").value = document.getElementById("secretAt").checked ? "Y" : "N";
-        document.getElementById("anonymousAt").value = document.getElementById("anonymousAt").checked ? "Y" : "N";
+                            function boardDetail() {
+                                $.ajax({
+                                    url: '/cop/brd/boardDetail',
+                                    method: 'POST',
+                                    data: $('#updateForm').serialize()
+                                }).done(function (response) {
+                                    if (response.status !== 'success') { // 오류·권한 없음 응답은 화면에 채우지 않는다
+                                        alert('[(#{fail.request.msg})]');
+                                        boardList();
+                                    } else {
+                                        const result = response.result;
+                                        document.getElementById("nttSj").value = result.nttSj;
+                                        document.getElementById("nttCn").value = result.nttCn;
+                                        document.getElementById("startDate").value = result.ntceBgnde;
+                                        document.getElementById("endDate").value = result.ntceEndde;
+                                        document.getElementById("atchFileId").value = result.atchFileId;
 
-        fn_egov_update_bbs();
-    });
+                                        if (result.noticeAt === "Y") {
+                                            document.getElementById("noticeAt").checked = true;
+                                        }
+                                        if (result.secretAt === "Y") {
+                                            document.getElementById("secretAt").checked = true;
+                                        }
+                                        if (result.sjBoldAt === "Y") {
+                                            document.getElementById("sjBoldAt").checked = true;
+                                        }
 
-    /*********************************************************
-     * 게시글 수정 처리 함수
-     ******************************************************** */
-    function fn_egov_update_bbs() {
-        const frm = document.getElementById("updateForm");
-        const formData = new FormData(frm);
+                                        if (window.initEditor) {
+                                            window.initEditor(result.nttCn || '');
+                                        } else {
+                                            // 에디터 모듈 로드 전이면 내용을 보관하고 모듈 로드 후 생성
+                                            window.pendingEditorData = result.nttCn || '';
+                                        }
 
-        if (fileList && fileList.length > 0) {
-            fileList.forEach(file => formData.append("fileList", file));
-        }
+                                        if (result.atchFileId != null) {
+                                            atchFileId = result.atchFileId;
+                                            fetch("/cop/brd/selectFileInfs", {
+                                                method: "POST",
+                                                headers: {'Content-Type': 'application/json'},
+                                                body: atchFileId
+                                            })
+                                                .then(response => response.json())
+                                                .then(fileResult => {
+                                                    fileResult.forEach(file => {
+                                                        fileList.push(file);
+                                                    });
+                                                    fileAppendHtmlUpdate(fileList);
+                                                });
+                                        }
+                                    }
+                                }).fail(function (jqXHR, textStatus, errorThrown) {
+                                    console.error("Error details:", textStatus, errorThrown);
+                                    alert('[(#{fail.common.msg})]');
+                                });
+                            }
 
-        const delData = {
-            atchFileId: atchFileId,
-            deleteFileSn: deleteFileSn
-        };
+                            boardDetail();
 
-        if (confirm('[(#{common.update.msg})]')) {
-            const updateBoard = function() {
-            $('#nttSjError, #nttCnError').text('');
-            $('#nttSjError, #nttSjError').css('display','none');
-            $.ajax({
-                url: '/cop/brd/boardUpdate',
-                method: 'POST',
-                data: formData,
-                contentType: false,
-                processData: false
-            }).done(function(response) {
-                if(response.status === 'valid') {
-                    $.each(response.errors, function(key, value) {
-                        $('#'+key+'Error').text(value);
-                        $('#'+key+'Error').css('display','block');
-                    });
-                } else if (response.status === 'error') {
-                    alert('[(#{fail.common.update})]');
-                    boardList();
-                } else {
-                    alert('[(#{success.common.update})]');
-                    boardList();
-                }
-            }).fail(function(xhr) {
-                var raw = xhr.responseText;
-                var msg = (raw && String(raw).trim()) ? String(raw).trim() : '[(#{fail.common.update})]';
-                alert(msg);
-            });
-            };
+                            document.getElementById("updateBtn").addEventListener("click", function () {
+                                document.getElementById("sjBoldAt").value = document.getElementById("sjBoldAt").checked ? "Y" : "N";
+                                document.getElementById("noticeAt").value = document.getElementById("noticeAt").checked ? "Y" : "N";
+                                document.getElementById("secretAt").value = document.getElementById("secretAt").checked ? "Y" : "N";
+                                document.getElementById("anonymousAt").value = document.getElementById("anonymousAt").checked ? "Y" : "N";
 
-            if (deleteFileSn.length !== 0) {
-                $.ajax({
-                    url: '/cop/brd/deleteFileInfs',
-                    method: 'POST',
-                    data: delData
-                }).done(updateBoard).fail(function(jqXHR, textStatus, errorThrown) {
-                    console.error("Error details:", textStatus, errorThrown);
-                    alert('[(#{fail.common.msg})]');
-                });
-            } else {
-                updateBoard();
-            }
-        }
-    }
-</script>
+                                fn_egov_update_bbs();
+                            });
 
+                            /*********************************************************
+                             * 게시글 수정 처리 함수
+                             ******************************************************** */
+                            /*********************************************************
+                             * 게시기간 검사 : YYYY-MM-DD 형식의 실제 날짜, 시작일 <= 종료일
+                             ******************************************************** */
+                            function isValidNtceDe(value) {
+                                if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+                                    return false;
+                                }
+                                const [y, m, d] = value.split('-').map(Number);
+                                const date = new Date(Date.UTC(y, m - 1, d));
+                                return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+                            }
+
+                            function showNtceDeError(field, message) {
+                                $('#' + field + 'Error').text(message).css('display', 'block');
+                            }
+
+                            function validateNtcePeriod() {
+                                $('#ntceBgndeError, #ntceEnddeError').text('').css('display', 'none');
+
+                                const formatMsg = '[(#{comCopBbs.articleVO.ntceDeFormatError})]';
+                                const startDateInput = document.getElementById('startDate');
+                                const endDateInput = document.getElementById('endDate');
+                                const startDate = startDateInput.value.trim();
+                                const endDate = endDateInput.value.trim();
+
+                                // 날짜를 일부만 입력하면 type="date" 의 value 는 빈 값이므로 badInput 으로 판별
+                                let valid = true;
+                                if (startDateInput.validity.badInput || (startDate && !isValidNtceDe(startDate))) {
+                                    showNtceDeError('ntceBgnde', formatMsg);
+                                    valid = false;
+                                }
+                                if (endDateInput.validity.badInput || (endDate && !isValidNtceDe(endDate))) {
+                                    showNtceDeError('ntceEndde', formatMsg);
+                                    valid = false;
+                                }
+                                if (valid && startDate && endDate && startDate > endDate) {
+                                    showNtceDeError('ntceEndde', '[(#{comCopBbs.articleVO.ntceDeError})]');
+                                    valid = false;
+                                }
+                                return valid;
+                            }
+
+                            function fn_egov_update_bbs() {
+                                if (!validateNtcePeriod()) {
+                                    return;
+                                }
+
+                                const frm = document.getElementById("updateForm");
+                                const formData = new FormData(frm);
+
+                                if (fileList && fileList.length > 0) {
+                                    fileList.forEach(file => formData.append("fileList", file));
+                                }
+
+                                const delData = {
+                                    atchFileId: atchFileId,
+                                    deleteFileSn: deleteFileSn
+                                };
+
+                                if (confirm('[(#{common.update.msg})]')) {
+                                    const updateBoard = function () {
+                                        $('#nttSjError, #nttCnError, #fileListError').text('');
+                                        $('#nttSjError, #nttCnError, #fileListError').css('display', 'none');
+                                        $.ajax({
+                                            url: '/cop/brd/boardUpdate',
+                                            method: 'POST',
+                                            data: formData,
+                                            contentType: false,
+                                            processData: false
+                                        }).done(function (response) {
+                                            if (response.status === 'valid') {
+                                                $.each(response.errors, function (key, value) {
+                                                    $('#' + key + 'Error').text(value);
+                                                    $('#' + key + 'Error').css('display', 'block');
+                                                });
+                                            } else if (response.status !== 'success') { // 처리 실패(오류 응답 포함)는 성공으로 안내하지 않는다
+                                                alert('[(#{fail.common.update})]');
+                                                boardList();
+                                            } else {
+                                                alert('[(#{success.common.update})]');
+                                                boardList();
+                                            }
+                                        }).fail(function (xhr) {
+                                            var raw = xhr.responseText;
+                                            var msg = (raw && String(raw).trim()) ? String(raw).trim() : '[(#{fail.common.update})]';
+                                            alert(msg);
+                                        });
+                                    };
+
+                                    // 기존 저장 파일 삭제가 끝난 뒤 게시글 수정 (확인 후에만 삭제)
+                                    if (deleteFileSn.length !== 0) {
+                                        $.ajax({
+                                            url: '/cop/brd/deleteFileInfs',
+                                            method: 'POST',
+                                            data: delData
+                                        }).done(updateBoard).fail(function (jqXHR, textStatus, errorThrown) {
+                                            console.error("Error details:", textStatus, errorThrown);
+                                            alert('[(#{fail.common.msg})]');
+                                        });
+                                    } else {
+                                        updateBoard();
+                                    }
+                                }
+                            }
+                        </script>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
 </body>
 </html>

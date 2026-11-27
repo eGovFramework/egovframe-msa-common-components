@@ -66,7 +66,6 @@ public class EgovAuthorGroupInfoServiceImpl extends EgovAbstractServiceImpl impl
             authorGroupInfo.setGroupId(idgenService.getNextStringId());
             authorGroupInfo.setGroupCreatDe(LocalDateTime.now().format(formatter));
             return EgovAuthorGroupInfoUtility.entityToVO(repository.save(authorGroupInfo));
-        //2026.02.28 KISA 보안취약점 조치
         } catch (FdlException ex) {
             leaveaTrace("fail.common.insert");
             return null;
@@ -100,7 +99,7 @@ public class EgovAuthorGroupInfoServiceImpl extends EgovAbstractServiceImpl impl
         if (userInfo == null || ObjectUtils.isEmpty(userInfo.get("uniqId"))) {
             throw new IllegalStateException("인증 정보가 없습니다.");
         }
-        // 2026.07.13 KISA 보안취약점 조치 - 그룹 마스터 데이터는 인증된 사용자만 삭제
+        // 그룹 마스터 데이터는 인증된 사용자만 삭제
     }
 
 }

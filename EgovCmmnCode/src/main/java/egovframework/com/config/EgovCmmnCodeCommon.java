@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
 import org.springframework.util.AntPathMatcher;
-import org.springframework.web.servlet.i18n.SessionLocaleResolver;
+import org.springframework.web.servlet.i18n.CookieLocaleResolver;
 
 import jakarta.validation.Validator;
 
@@ -23,11 +23,11 @@ public class EgovCmmnCodeCommon {
         ReloadableResourceBundleMessageSource messageSource = new ReloadableResourceBundleMessageSource();
         messageSource.setBasenames(
                 "classpath:/messages/egovframework/com/message-common",
+                "classpath:/messages/egovframework/com/cmm/message",
                 "classpath:/messages/egovframework/com/sym/ccm/cca/message",
                 "classpath:/messages/egovframework/com/sym/ccm/ccc/message",
                 "classpath:/messages/egovframework/com/sym/ccm/cde/message",
-                "classpath:/org/egovframe/rte/fdl/idgnr/messages/idgnr",
-                "classpath:/org/egovframe/rte/fdl/property/messages/properties"
+                "classpath:/org/egovframe/rte/fdl/idgnr/messages/idgnr"
         );
         messageSource.setDefaultEncoding("UTF-8");
         messageSource.setCacheSeconds(60);
@@ -40,8 +40,12 @@ public class EgovCmmnCodeCommon {
     }
 
     @Bean
-    SessionLocaleResolver localeResolver() {
-        return new SessionLocaleResolver();
+    CookieLocaleResolver localeResolver() {
+        // 서비스 간 세션을 공유하지 않으므로 언어 선택은 Gateway 동일 출처 쿠키로 유지 (헤더 ?language=)
+        CookieLocaleResolver localeResolver = new CookieLocaleResolver("EGOV_LANG");
+        localeResolver.setCookieHttpOnly(true);
+        localeResolver.setCookieSameSite("Strict");
+        return localeResolver;
     }
 
     @Bean

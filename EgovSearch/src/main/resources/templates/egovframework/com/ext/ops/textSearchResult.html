@@ -1,290 +1,321 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comExtOps.comQaOpsInfoVO.textSearch.result}"></title>
     <div th:replace="~{ext/ops/fragment/linkFragment}"></div>
 </head>
 
 <body>
-<div id="container">
-    <nav class="krds-breadcrumb-wrap" aria-label="브레드크럼" id="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="home"><a href="/" class="txt" th:text="#{comCmm.home.title}"></a></li>
-            <li th:text="#{comCmm.ssi.title}"></li>
-        </ol>
-    </nav>
-
-    <h2 th:text="#{comExtOps.comQaOpsInfoVO.textSearch.result}"></h2>
-
-    <div class="search_top_border">
-        <ul class="search_info">
-            <li><span th:text="#{ScomExtOps.comQaOpsInfoVO.search.searchWord}">'</span><span class="keyword" th:text="${'`'+BoardVO.searchWrd+'`'}"></span></li>
-            <li><span th:text="#{ScomExtOps.comQaOpsInfoVO.search.searchCount}"></span><span class="count">0</span><span th:text="#{ScomExtOps.comQaOpsInfoVO.search.searchCountText}"></span></li>
-        </ul>
-        <button class="krds-btn medium" th:text="#{comExtOps.comQaOpsInfoVO.search.title}" onclick="searchHome()"></button>
-    </div>
-
-    <form id="listForm" name="searchFrm">
-        <input type="hidden" th:id="pageIndex" th:name="pageIndex" th:value="1"/>
-        <input type="hidden" th:id="nttId" th:name="nttId" th:value="${BoardVO.nttId}"/>
-        <input type="hidden" th:id="searchCnd" th:name="searchCnd" th:value="${BoardVO.searchCnd}"/>
-        <input type="hidden" th:id="searchWrd" th:name="searchWrd" th:value="${BoardVO.searchWrd}"/>
-    </form>
-
-    <ul id="search_list"></ul>
-
-    <div id="pagination-container" class="krds-pagination w-page"></div>
-
-    <!-- 검색 결과 없음 -->
-    <div class="no-result" style="display: none">
-        <p><span th:text="#{ScomExtOps.comQaOpsInfoVO.search.nothing}"></span></p>
-    </div>
-
-    <!-- 로딩 메시지 -->
-    <div id="loading">
-        <div class="krds-spinner" role="status">
-            <span class="sr-only" th:text="#{comExtOps.comQaOpsInfoVO.search.loading}"></span>
-            <span th:text="#{ScomExtOps.comQaOpsInfoVO.searching}"></span>
-        </div>
-    </div>
-
-    <!-- 오류 발생 -->
-    <div class="response-error" style="display: none; text-align: center; margin: 2rem;">
-        <p><span th:text="#{ScomExtOps.comQaOpsInfoVO.search.error}"></span></p>
-    </div>
-
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
 </div>
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
 
-    <script defer th:inline="javascript">
+                        <div id="container">
+                            <nav aria-label="브레드크럼" class="krds-breadcrumb-wrap" id="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="home"><a class="txt" href="/" th:text="#{comCmm.home.title}"></a></li>
+                                    <li th:text="#{comCmm.ssi.title}"></li>
+                                </ol>
+                            </nav>
 
-    $(document).ready(function() {
-        Listpaging();
-    });
+                            <h1 class="h-tit"><span th:text="#{comExtOps.comQaOpsInfoVO.textSearch.result}"></span></h1>
 
-    function truncateText(text, maxLength) {
-        if (!text) return "";
-        if (text.length <= maxLength) return text;
-        return text.substring(0, maxLength);
-    }
+                            <div class="search_top_border">
+                                <ul class="search_info">
+                                    <li><span th:text="#{ScomExtOps.comQaOpsInfoVO.search.searchWord}">'</span><span
+                                            class="keyword"
+                                            th:text="${'`'+BoardVO.searchWrd+'`'}"></span></li>
+                                    <li><span th:text="#{ScomExtOps.comQaOpsInfoVO.search.searchCount}"></span><span
+                                            class="count">0</span><span
+                                            th:text="#{ScomExtOps.comQaOpsInfoVO.search.searchCountText}"></span></li>
+                                </ul>
+                                <button class="krds-btn medium" onclick="searchHome()"
+                                        th:text="#{comExtOps.comQaOpsInfoVO.search.title}"></button>
+                            </div>
 
-    function toggleContent(btn) {
-        if (!btn) return;
+                            <form id="listForm" name="searchFrm">
+                                <input th:id="pageIndex" th:name="pageIndex" th:value="1" type="hidden"/>
+                                <input th:id="nttId" th:name="nttId" th:value="${BoardVO.nttId}" type="hidden"/>
+                                <input th:id="searchCnd" th:name="searchCnd" th:value="${BoardVO.searchCnd}"
+                                       type="hidden"/>
+                                <input th:id="searchWrd" th:name="searchWrd" th:value="${BoardVO.searchWrd}"
+                                       type="hidden"/>
+                            </form>
 
-        const contentWrapper = btn.previousElementSibling;
-        if (!contentWrapper) return;
+                            <ul id="search_list"></ul>
 
-        const fullText = contentWrapper.dataset.fullContent;
-        if (!fullText) return;
+                            <div class="krds-pagination w-page" id="pagination-container"></div>
 
-        contentWrapper.textContent = fullText;
-        btn.style.display = "none";
-    }
+                            <!-- 검색 결과 없음 -->
+                            <div class="no-result" style="display: none">
+                                <p><span th:text="#{ScomExtOps.comQaOpsInfoVO.search.nothing}"></span></p>
+                            </div>
 
-    function appendChildWithText(parent, tagName, className, text) {
-        const element = document.createElement(tagName);
-        if (className) element.className = className;
-        if (text != null) element.textContent = text;
-        parent.appendChild(element);
-        return element;
-    }
+                            <!-- 로딩 메시지 -->
+                            <div id="loading">
+                                <div class="krds-spinner" role="status">
+                                    <span class="sr-only" th:text="#{comExtOps.comQaOpsInfoVO.search.loading}"></span>
+                                    <span th:text="#{ScomExtOps.comQaOpsInfoVO.searching}"></span>
+                                </div>
+                            </div>
 
-    function buildSearchItem(item, accuracyLabel) {
-        const fullContent = item.nttCn || "";
-        const truncatedContent = truncateText(fullContent, 200);
+                            <!-- 오류 발생 -->
+                            <div class="response-error" style="display: none; text-align: center; margin: 2rem;">
+                                <p><span th:text="#{ScomExtOps.comQaOpsInfoVO.search.error}"></span></p>
+                            </div>
 
-        const li = document.createElement("li");
-        li.className = "search_item";
+                        </div>
 
-        const headerP = appendChildWithText(li, "p", "search_item_header");
-        appendChildWithText(headerP, "span", "krds-badge outline-information", item.bbsNm || "");
+                        <script defer th:inline="javascript">
 
-        const headerRight = appendChildWithText(headerP, "span", "search_item_header_right");
-        appendChildWithText(headerRight, "span", null,
-            item.frstRegistPnttm ? item.frstRegistPnttm.substring(0, 10) : "");
-        appendChildWithText(headerRight, "span", null, item.ntcrNm || "");
+                            $(document).ready(function () {
+                                Listpaging();
+                            });
 
-        const bodyDiv = appendChildWithText(li, "div", "search_item_body");
-        appendChildWithText(bodyDiv, "h2", null, item.nttSj || "");
+                            function truncateText(text, maxLength) {
+                                if (!text) return "";
+                                if (text.length <= maxLength) return text;
+                                return text.substring(0, maxLength);
+                            }
 
-        const contentP = appendChildWithText(bodyDiv, "p", "search_item_body_contents", truncatedContent);
-        contentP.dataset.fullContent = fullContent;
+                            function toggleContent(btn) {
+                                if (!btn) return;
 
-        const footerDiv = appendChildWithText(li, "div", "search_itm_btm");
-        const footerP = appendChildWithText(footerDiv, "p");
-        appendChildWithText(footerP, "span", null, accuracyLabel + " : ");
-        appendChildWithText(footerP, "strong", null, item.score ? item.score.toFixed(2) : "0.00");
+                                const contentWrapper = btn.previousElementSibling;
+                                if (!contentWrapper) return;
 
-        return li;
-    }
+                                const fullText = contentWrapper.dataset.fullContent;
+                                if (!fullText) return;
 
-    /*
-     * 페이지네이션 sanitizer
-     * - 서버(EgovPaginationFormat)에서 내려오는 HTML을 신뢰하지 않고,
-     *   허용된 태그와 속성만으로 새 DOM을 재조립한다.
-     * - <a>·<button>은 <button type="button">으로 통일하여 href="javascript:..." 위험 제거.
-     * - 클릭 동작은 sourceNode에서 페이지 번호만 추출한 뒤 addEventListener로 부착.
-     */
+                                contentWrapper.textContent = fullText;
+                                btn.style.display = "none";
+                            }
 
-    function extractPageIndex(element) {
-        const onclickValue = element.getAttribute("onclick") || "";
-        const hrefValue = element.getAttribute("href") || "";
-        const combinedValue = onclickValue + " " + hrefValue;
+                            function appendChildWithText(parent, tagName, className, text) {
+                                const element = document.createElement(tagName);
+                                if (className) element.className = className;
+                                if (text != null) element.textContent = text;
+                                parent.appendChild(element);
+                                return element;
+                            }
 
-        // 함수 호출 인자(예: linkPage(2), goPage('2'))의 첫 번째 정수
-        const functionMatch = combinedValue.match(/\(['"]?(\d+)['"]?\)/);
-        if (functionMatch) return functionMatch[1];
+                            function buildSearchItem(item, accuracyLabel) {
+                                const fullContent = item.nttCn || "";
+                                const truncatedContent = truncateText(fullContent, 200);
 
-        // 쿼리스트링(예: ?pageIndex=2)
-        const queryMatch = combinedValue.match(/pageIndex=(\d+)/);
-        if (queryMatch) return queryMatch[1];
+                                const li = document.createElement("li");
+                                li.className = "search_item";
 
-        // 텍스트 노드(숫자 페이지 라벨)
-        const text = element.textContent ? element.textContent.trim() : "";
-        if (/^\d+$/.test(text)) return text;
+                                const headerP = appendChildWithText(li, "p", "search_item_header");
+                                appendChildWithText(headerP, "span", "krds-badge outline-information", item.bbsNm || "");
 
-        return "";
-    }
+                                const headerRight = appendChildWithText(headerP, "span", "search_item_header_right");
+                                appendChildWithText(headerRight, "span", null,
+                                    item.frstRegistPnttm ? item.frstRegistPnttm.substring(0, 10) : "");
+                                appendChildWithText(headerRight, "span", null, item.ntcrNm || "");
 
-    function copySafeAttributes(source, target) {
-        const allowedAttributes = ["class", "title", "aria-label", "aria-current", "role"];
-        const safeValuePattern = /^[a-zA-Z0-9가-힣_\-\s]+$/;
+                                const bodyDiv = appendChildWithText(li, "div", "search_item_body");
+                                appendChildWithText(bodyDiv, "h2", null, item.nttSj || "");
 
-        allowedAttributes.forEach(function(attributeName) {
-            const value = source.getAttribute(attributeName);
-            // 허용 문자만 통과: 영숫자/한글/언더스코어/하이픈/공백.
-            // onclick·href·style 등 실행/URL 기반 속성은 화이트리스트 자체에 없음.
-            if (value && safeValuePattern.test(value)) {
-                target.setAttribute(attributeName, value);
-            }
-        });
-    }
+                                const contentP = appendChildWithText(bodyDiv, "p", "search_item_body_contents", truncatedContent);
+                                contentP.dataset.fullContent = fullContent;
 
-    function createSafePaginationNode(sourceNode) {
-        if (sourceNode.nodeType === Node.TEXT_NODE) {
-            return document.createTextNode(sourceNode.textContent || "");
-        }
-        if (sourceNode.nodeType !== Node.ELEMENT_NODE) {
-            return null;
-        }
+                                const footerDiv = appendChildWithText(li, "div", "search_itm_btm");
+                                const footerP = appendChildWithText(footerDiv, "p");
+                                appendChildWithText(footerP, "span", null, accuracyLabel + " : ");
+                                appendChildWithText(footerP, "strong", null, item.score ? item.score.toFixed(2) : "0.00");
 
-        const tagName = sourceNode.tagName.toLowerCase();
-        const allowedTags = ["div", "nav", "ul", "ol", "li", "span", "strong", "em", "p", "button", "a"];
+                                return li;
+                            }
 
-        // 허용 외 태그는 자식만 추출하여 fragment로 반환 (구조는 깨지지만 텍스트 보존)
-        if (!allowedTags.includes(tagName)) {
-            const fragment = document.createDocumentFragment();
-            sourceNode.childNodes.forEach(function(childNode) {
-                const safeChild = createSafePaginationNode(childNode);
-                if (safeChild) fragment.appendChild(safeChild);
-            });
-            return fragment;
-        }
+                            /*
+                             * 페이지네이션 sanitizer
+                             * - 서버(EgovPaginationFormat)에서 내려오는 HTML을 신뢰하지 않고,
+                             *   허용된 태그와 속성만으로 새 DOM을 재조립한다.
+                             * - <a>·<button>은 <button type="button">으로 통일하여 href="javascript:..." 위험 제거.
+                             * - 클릭 동작은 sourceNode에서 페이지 번호만 추출한 뒤 addEventListener로 부착.
+                             */
 
-        let targetNode;
+                            function extractPageIndex(element) {
+                                const onclickValue = element.getAttribute("onclick") || "";
+                                const hrefValue = element.getAttribute("href") || "";
+                                const combinedValue = onclickValue + " " + hrefValue;
 
-        if (tagName === "a" || tagName === "button") {
-            // <a>/<button>은 모두 <button type="button">으로 단일화
-            targetNode = document.createElement("button");
-            targetNode.setAttribute("type", "button");
-            copySafeAttributes(sourceNode, targetNode);
+                                // 함수 호출 인자(예: linkPage(2), goPage('2'))의 첫 번째 정수
+                                const functionMatch = combinedValue.match(/\(['"]?(\d+)['"]?\)/);
+                                if (functionMatch) return functionMatch[1];
 
-            const sourceClass = sourceNode.getAttribute("class") || "";
-            const isActive = /\bactive\b/.test(sourceClass);
-            const pageIndex = extractPageIndex(sourceNode);
+                                // 쿼리스트링(예: ?pageIndex=2)
+                                const queryMatch = combinedValue.match(/pageIndex=(\d+)/);
+                                if (queryMatch) return queryMatch[1];
 
-            if (isActive || !pageIndex) {
-                // 현재 페이지 또는 페이지 번호 추출 실패 시 비활성화
-                targetNode.setAttribute("disabled", "disabled");
-            } else {
-                targetNode.addEventListener("click", function() {
-                    linkPage(pageIndex);
-                });
-            }
-        } else {
-            targetNode = document.createElement(tagName);
-            copySafeAttributes(sourceNode, targetNode);
-        }
+                                // 텍스트 노드(숫자 페이지 라벨)
+                                const text = element.textContent ? element.textContent.trim() : "";
+                                if (/^\d+$/.test(text)) return text;
 
-        sourceNode.childNodes.forEach(function(childNode) {
-            const safeChild = createSafePaginationNode(childNode);
-            if (safeChild) targetNode.appendChild(safeChild);
-        });
+                                return "";
+                            }
 
-        return targetNode;
-    }
+                            function copySafeAttributes(source, target) {
+                                const allowedAttributes = ["class", "title", "aria-label", "aria-current", "role"];
+                                const safeValuePattern = /^[a-zA-Z0-9가-힣_\-\s]+$/;
 
-    function renderPagination(paginationHtml, paginationContainer) {
-        paginationContainer.replaceChildren();
-        if (!paginationHtml) return;
+                                allowedAttributes.forEach(function (attributeName) {
+                                    const value = source.getAttribute(attributeName);
+                                    // 허용 문자만 통과: 영숫자/한글/언더스코어/하이픈/공백.
+                                    // onclick·href·style 등 실행/URL 기반 속성은 화이트리스트 자체에 없음.
+                                    if (value && safeValuePattern.test(value)) {
+                                        target.setAttribute(attributeName, value);
+                                    }
+                                });
+                            }
 
-        const parsedDocument = new DOMParser().parseFromString(paginationHtml, "text/html");
-        const fragment = document.createDocumentFragment();
+                            function createSafePaginationNode(sourceNode) {
+                                if (sourceNode.nodeType === Node.TEXT_NODE) {
+                                    return document.createTextNode(sourceNode.textContent || "");
+                                }
+                                if (sourceNode.nodeType !== Node.ELEMENT_NODE) {
+                                    return null;
+                                }
 
-        parsedDocument.body.childNodes.forEach(function(childNode) {
-            const safeNode = createSafePaginationNode(childNode);
-            if (safeNode) fragment.appendChild(safeNode);
-        });
+                                const tagName = sourceNode.tagName.toLowerCase();
+                                const allowedTags = ["div", "nav", "ul", "ol", "li", "span", "strong", "em", "p", "button", "a"];
 
-        paginationContainer.appendChild(fragment);
-    }
+                                // 허용 외 태그는 자식만 추출하여 fragment로 반환 (구조는 깨지지만 텍스트 보존)
+                                if (!allowedTags.includes(tagName)) {
+                                    const fragment = document.createDocumentFragment();
+                                    sourceNode.childNodes.forEach(function (childNode) {
+                                        const safeChild = createSafePaginationNode(childNode);
+                                        if (safeChild) fragment.appendChild(safeChild);
+                                    });
+                                    return fragment;
+                                }
 
-    function Listpaging() {
-        const loading = document.getElementById("loading");
-        const searchList = document.getElementById("search_list");
-        const paginationContainer = document.querySelector(".krds-pagination.w-page");
-        const noResult = document.querySelector(".no-result");
-        const responseError = document.querySelector(".response-error");
-        const countElement = document.querySelector(".search_info li .count");
+                                let targetNode;
 
-        // 이전 호출의 잔상 제거: 결과/페이지네이션/메시지/카운트를 모두 초기화
-        loading.style.display = "block";
-        searchList.replaceChildren();
-        paginationContainer.replaceChildren();
-        noResult.style.display = "none";
-        responseError.style.display = "none";
-        if (countElement) countElement.textContent = "0";
+                                if (tagName === "a" || tagName === "button") {
+                                    // <a>/<button>은 모두 <button type="button">으로 단일화
+                                    targetNode = document.createElement("button");
+                                    targetNode.setAttribute("type", "button");
+                                    copySafeAttributes(sourceNode, targetNode);
 
-        $.ajax({
-            url: "/ext/ops/textSearchResult",
-            type: "post",
-            data: $("#listForm").serialize()
-        }).done(function(result) {
-            const resultList = result.bbsTextSearchList || [];
+                                    const sourceClass = sourceNode.getAttribute("class") || "";
+                                    const isActive = /\bactive\b/.test(sourceClass);
+                                    const pageIndex = extractPageIndex(sourceNode);
 
-            if (resultList.length > 0) {
-                const accuracyLabel = '[(#{comExtOps.comQaOpsInfoVO.accuracy})]';
+                                    if (isActive || !pageIndex) {
+                                        // 현재 페이지 또는 페이지 번호 추출 실패 시 비활성화
+                                        targetNode.setAttribute("disabled", "disabled");
+                                    } else {
+                                        targetNode.addEventListener("click", function () {
+                                            linkPage(pageIndex);
+                                        });
+                                    }
+                                } else {
+                                    targetNode = document.createElement(tagName);
+                                    copySafeAttributes(sourceNode, targetNode);
+                                }
 
-                if (countElement) countElement.textContent = String(resultList.length);
+                                sourceNode.childNodes.forEach(function (childNode) {
+                                    const safeChild = createSafePaginationNode(childNode);
+                                    if (safeChild) targetNode.appendChild(safeChild);
+                                });
 
-                const fragment = document.createDocumentFragment();
-                resultList.forEach(function(item) {
-                    fragment.appendChild(buildSearchItem(item, accuracyLabel));
-                });
-                searchList.appendChild(fragment);
+                                return targetNode;
+                            }
 
-                renderPagination(result.pagination, paginationContainer);
-            } else {
-                noResult.style.display = "block";
-            }
-        }).fail(function(jqXHR, textStatus, errorThrown) {
-            responseError.style.display = "block";
-            console.error("Error details:", textStatus, errorThrown);
-        }).always(function() {
-            loading.style.display = "none";
-        });
-    }
+                            function renderPagination(paginationHtml, paginationContainer) {
+                                paginationContainer.replaceChildren();
+                                if (!paginationHtml) return;
 
-    function linkPage(pageIndex) {
-        $("#pageIndex").val(pageIndex);
-        Listpaging();
-    }
+                                const parsedDocument = new DOMParser().parseFromString(paginationHtml, "text/html");
+                                const fragment = document.createDocumentFragment();
 
-    function searchHome(){
-        window.location.href = '/ext/ops/searchPageView';
-    }
-    </script>
+                                parsedDocument.body.childNodes.forEach(function (childNode) {
+                                    const safeNode = createSafePaginationNode(childNode);
+                                    if (safeNode) fragment.appendChild(safeNode);
+                                });
 
+                                paginationContainer.appendChild(fragment);
+                            }
+
+                            function Listpaging() {
+                                const loading = document.getElementById("loading");
+                                const searchList = document.getElementById("search_list");
+                                const paginationContainer = document.querySelector(".krds-pagination.w-page");
+                                const noResult = document.querySelector(".no-result");
+                                const responseError = document.querySelector(".response-error");
+                                const countElement = document.querySelector(".search_info li .count");
+
+                                // 이전 호출의 잔상 제거: 결과/페이지네이션/메시지/카운트를 모두 초기화
+                                loading.style.display = "block";
+                                searchList.replaceChildren();
+                                paginationContainer.replaceChildren();
+                                noResult.style.display = "none";
+                                responseError.style.display = "none";
+                                if (countElement) countElement.textContent = "0";
+
+                                $.ajax({
+                                    url: "/ext/ops/textSearchResult",
+                                    type: "post",
+                                    data: $("#listForm").serialize()
+                                }).done(function (result) {
+                                    const resultList = result.bbsTextSearchList || [];
+
+                                    if (resultList.length > 0) {
+                                        const accuracyLabel = '[(#{comExtOps.comQaOpsInfoVO.accuracy})]';
+
+                                        if (countElement) countElement.textContent = String(resultList.length);
+
+                                        const fragment = document.createDocumentFragment();
+                                        resultList.forEach(function (item) {
+                                            fragment.appendChild(buildSearchItem(item, accuracyLabel));
+                                        });
+                                        searchList.appendChild(fragment);
+
+                                        renderPagination(result.pagination, paginationContainer);
+                                    } else {
+                                        noResult.style.display = "block";
+                                    }
+                                }).fail(function (jqXHR, textStatus, errorThrown) {
+                                    responseError.style.display = "block";
+                                    console.error("Error details:", textStatus, errorThrown);
+                                }).always(function () {
+                                    loading.style.display = "none";
+                                });
+                            }
+
+                            function linkPage(pageIndex) {
+                                $("#pageIndex").val(pageIndex);
+                                Listpaging();
+                            }
+
+                            function searchHome() {
+                                window.location.href = '/ext/ops/searchPageView';
+                            }
+                        </script>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
 </body>
 </html>

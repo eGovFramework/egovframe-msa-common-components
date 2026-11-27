@@ -12,7 +12,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpCookie;
 import org.springframework.http.server.reactive.ServerHttpRequest;
-import org.springframework.util.MultiValueMap;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.server.ServerWebExchange;
 
@@ -35,8 +34,11 @@ public class GatewayJwtProvider {
     @Value("${token.refreshExpiration}")
     private String refreshExpiration;
 
-    @Value("${gateway.internalSecret:${token.accessSecret}}")
+    @Value("${gateway.internalSecret}")
     private String internalSecret;
+
+    @Value("${token.cookieSecure:true}")
+    private boolean cookieSecure;
 
     private final EgovEnvCryptoServiceImpl egovEnvCryptoService;
 
@@ -53,10 +55,11 @@ public class GatewayJwtProvider {
         try {
             accessExtractClaims(token);
             return 200;
-        } catch (MalformedJwtException | UnsupportedJwtException | IllegalArgumentException e) {
-            return 400;
         } catch (ExpiredJwtException e) {
             return 401;
+        } catch (JwtException | IllegalArgumentException e) {
+            // 서명 불일치(SignatureException) 포함 위·변조 토큰
+            return 400;
         }
     }
 
@@ -64,10 +67,11 @@ public class GatewayJwtProvider {
         try {
             refreshExtractClaims(token);
             return 200;
-        } catch (MalformedJwtException | UnsupportedJwtException | IllegalArgumentException e) {
-            return 400;
         } catch (ExpiredJwtException e) {
             return 401;
+        } catch (JwtException | IllegalArgumentException e) {
+            // 서명 불일치(SignatureException) 포함 위·변조 토큰
+            return 400;
         }
     }
 
@@ -81,34 +85,31 @@ public class GatewayJwtProvider {
         return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
     }
 
-    public String getCookie(ServerHttpRequest request, String coookieName) {
-        String cookieValue = "";
-        MultiValueMap<String, HttpCookie> cookies = request.getCookies();
-        HttpCookie sessionIdCookie = cookies.getFirst(coookieName);
-        if (sessionIdCookie != null) {
-            cookieValue = sessionIdCookie.getValue();
-        }
-        return cookieValue;
+    public String getCookie(ServerHttpRequest request, String cookieName) {
+        HttpCookie cookie = request.getCookies().getFirst(cookieName);
+        return cookie == null ? "" : cookie.getValue();
     }
 
     public String extractUserId(String token) {
-        return ObjectUtils.isEmpty(accessExtractClaims(token).get("userId")) ?
-                "" : accessExtractClaims(token).get("userId").toString();
+        return claimAsString(token, "userId");
     }
 
     public String extractUserNm(String token) {
-        return ObjectUtils.isEmpty(accessExtractClaims(token).get("userNm")) ?
-                "" : accessExtractClaims(token).get("userNm").toString();
+        return claimAsString(token, "userNm");
     }
 
     public String extractUniqId(String token) {
-        return ObjectUtils.isEmpty(accessExtractClaims(token).get("uniqId")) ?
-                "" : accessExtractClaims(token).get("uniqId").toString();
+        return claimAsString(token, "uniqId");
     }
 
     public String extractAuthLs(String token) {
-        return ObjectUtils.isEmpty(accessExtractClaims(token).get("authLs")) ?
-                "" : decrypt(accessExtractClaims(token).get("authLs").toString());
+        String authLs = claimAsString(token, "authLs");
+        return authLs.isEmpty() ? "" : decrypt(authLs);
+    }
+
+    private String claimAsString(String token, String name) {
+        Object value = accessExtractClaims(token).get(name);
+        return ObjectUtils.isEmpty(value) ? "" : value.toString();
     }
 
     public ServerHttpRequest headerSetting(ServerWebExchange exchange, String accessToken) {

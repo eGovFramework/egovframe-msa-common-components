@@ -19,17 +19,13 @@ public class EgovQuestionnaireWeb implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         // 정적 리소스만 구체적으로 지정 (API 호출은 컨트롤러로 라우팅되도록)
-        registry.addResourceHandler("/uss/olp/qim/css/**", "/uss/olp/qmc/css/**", "/uss/olp/qqm/css/**",
-                        "/uss/olp/qri/css/**", "/uss/olp/qrm/css/**", "/uss/olp/qtm/css/**")
+        registry.addResourceHandler("/uss/olp/qim/css/**", "/uss/olp/qmc/css/**", "/uss/olp/qqm/css/**", "/uss/olp/qri/css/**", "/uss/olp/qrm/css/**", "/uss/olp/qtm/css/**")
                 .addResourceLocations("classpath:/static/css/");
-        registry.addResourceHandler("/uss/olp/qim/js/**", "/uss/olp/qmc/js/**", "/uss/olp/qqm/js/**",
-                        "/uss/olp/qri/js/**", "/uss/olp/qrm/js/**", "/uss/olp/qtm/js/**")
+        registry.addResourceHandler("/uss/olp/qim/js/**", "/uss/olp/qmc/js/**", "/uss/olp/qqm/js/**", "/uss/olp/qri/js/**", "/uss/olp/qrm/js/**", "/uss/olp/qtm/js/**")
                 .addResourceLocations("classpath:/static/js/");
-        registry.addResourceHandler("/uss/olp/qim/img/**", "/uss/olp/qmc/img/**", "/uss/olp/qqm/img/**",
-                        "/uss/olp/qri/img/**", "/uss/olp/qrm/img/**", "/uss/olp/qtm/img/**")
+        registry.addResourceHandler("/uss/olp/qim/img/**", "/uss/olp/qmc/img/**", "/uss/olp/qqm/img/**", "/uss/olp/qri/img/**", "/uss/olp/qrm/img/**", "/uss/olp/qtm/img/**")
                 .addResourceLocations("classpath:/static/img/");
-        registry.addResourceHandler("/uss/olp/qim/fonts/**", "/uss/olp/qmc/fonts/**", "/uss/olp/qqm/fonts/**",
-                        "/uss/olp/qri/fonts/**", "/uss/olp/qrm/fonts/**", "/uss/olp/qtm/fonts/**")
+        registry.addResourceHandler("/uss/olp/qim/fonts/**", "/uss/olp/qmc/fonts/**", "/uss/olp/qqm/fonts/**", "/uss/olp/qri/fonts/**", "/uss/olp/qrm/fonts/**", "/uss/olp/qtm/fonts/**")
                 .addResourceLocations("classpath:/static/fonts/");
     }
 

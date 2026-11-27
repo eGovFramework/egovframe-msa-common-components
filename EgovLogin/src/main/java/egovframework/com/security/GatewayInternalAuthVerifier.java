@@ -12,7 +12,7 @@ public class GatewayInternalAuthVerifier {
 
     private static final long MAX_SKEW_MS = 60_000L;
 
-    @Value("${gateway.internalSecret:${token.accessSecret:}}")
+    @Value("${gateway.internalSecret:}")
     private String internalSecret;
 
     public boolean verify(HttpServletRequest request) {

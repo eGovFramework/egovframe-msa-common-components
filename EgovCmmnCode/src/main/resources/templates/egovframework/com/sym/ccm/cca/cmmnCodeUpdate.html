@@ -1,171 +1,213 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comSymCcmCca.cmmnCodeVO.title}+' '+#{title.update}"></title>
     <div th:replace="~{sym/ccm/cca/fragment/linkFragment}"></div>
 </head>
 
 <body>
-<div id="container">
-    <nav class="krds-breadcrumb-wrap" aria-label="브레드크럼" id="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="home"><a href="/" class="txt" th:text="#{comCmm.home.title}"></a></li>
-            <li th:text="#{comCmm.sym.title}"></li>
-        </ol>
-    </nav>
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
+</div>
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
 
-    <h2 class="heading-large"><span th:text="#{comSymCcmCca.cmmnCodeVO.title}+' '+#{title.update}"></span></h2>
+                        <div id="container">
+                            <nav aria-label="브레드크럼" class="krds-breadcrumb-wrap" id="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="home"><a class="txt" href="/" th:text="#{comCmm.home.title}"></a></li>
+                                    <li th:text="#{comCmm.sym.title}"></li>
+                                </ol>
+                            </nav>
 
-    <form id="updateForm" name="updateForm" th:object="${cmmnCodeVO}">
-    <input type="hidden" th:id="searchCondition" th:name="searchCondition" th:value="${cmmnCodeVO.searchCondition}"/>
-    <input type="hidden" th:id="searchKeyword" th:name="searchKeyword" th:value="${cmmnCodeVO.searchKeyword}"/>
+                            <h1 class="h-tit"><span
+                                    th:text="#{comSymCcmCca.cmmnCodeVO.title}+' '+#{title.update}"></span></h1>
 
-        <div class="conts-wrap">
-            <div class="fieldset input-form">
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="clCodeNm" th:text="#{comSymCcmCca.cmmnCodeVO.clCodeNm}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <input type="hidden" id="clCode" name="clCode"/>
-                        <input type="text"  id="clCodeNm" name="clCodeNm" class="krds-input"  th:value="${cmmnCodeVO.clCodeNm}" readonly="readonly">
-                    </div>
-                    <p class="form-hint-invalid" id="clCodeError" style="display:none"></p>
-                </div>
+                            <form id="updateForm" name="updateForm" th:object="${cmmnCodeVO}">
+                                <input th:id="searchCondition" th:name="searchCondition"
+                                       th:value="${cmmnCodeVO.searchCondition}"
+                                       type="hidden"/>
+                                <input th:id="searchKeyword" th:name="searchKeyword"
+                                       th:value="${cmmnCodeVO.searchKeyword}"
+                                       type="hidden"/>
 
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="codeId" th:text="#{comSymCcmCca.cmmnCodeVO.codeId}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <input type="text" id="codeId" name="codeId" class="krds-input" th:value="${cmmnCodeVO.codeId}" readonly="readonly">
-                    </div>
-                    <p class="form-hint-invalid" id="codeIdError" style="display:none"></p>
-                </div>
+                                <div class="conts-wrap">
+                                    <div class="fieldset input-form">
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="clCodeNm"
+                                                       th:text="#{comSymCcmCca.cmmnCodeVO.clCodeNm}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <input id="clCode" name="clCode" type="hidden"/>
+                                                <input class="krds-input" id="clCodeNm" name="clCodeNm"
+                                                       readonly="readonly"
+                                                       th:value="${cmmnCodeVO.clCodeNm}" type="text">
+                                            </div>
+                                            <p class="form-hint-invalid" id="clCodeError" style="display:none"></p>
+                                        </div>
 
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="codeIdNm" th:text="#{comSymCcmCca.cmmnCodeVO.codeIdNm}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <input type="text" id="codeIdNm" name="codeIdNm" class="krds-input" maxlength="60" th:field="*{codeIdNm}"
-                               th:placeholder="#{comSymCcmCca.cmmnCodeVO.codeIdNm}+' '+#{input.input}">
-                    </div>
-                    <p class="form-hint-invalid" id="codeIdNmError" style="display:none"></p>
-                </div>
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="codeId" th:text="#{comSymCcmCca.cmmnCodeVO.codeId}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <input class="krds-input" id="codeId" name="codeId" readonly="readonly"
+                                                       th:value="${cmmnCodeVO.codeId}" type="text">
+                                            </div>
+                                            <p class="form-hint-invalid" id="codeIdError" style="display:none"></p>
+                                        </div>
 
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="codeIdDc" th:text="#{comSymCcmCca.cmmnCodeVO.codeIdDc}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <div class="textarea-wrap">
-                            <textarea id="codeIdDc" name="codeIdDc" maxlength="200" class="krds-input"
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="codeIdNm"
+                                                       th:text="#{comSymCcmCca.cmmnCodeVO.codeIdNm}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <input class="krds-input" id="codeIdNm" maxlength="60" name="codeIdNm"
+                                                       th:field="*{codeIdNm}"
+                                                       th:placeholder="#{comSymCcmCca.cmmnCodeVO.codeIdNm}+' '+#{input.input}"
+                                                       type="text">
+                                            </div>
+                                            <p class="form-hint-invalid" id="codeIdNmError" style="display:none"></p>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="codeIdDc"
+                                                       th:text="#{comSymCcmCca.cmmnCodeVO.codeIdDc}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <div class="textarea-wrap">
+                            <textarea class="krds-input" id="codeIdDc" maxlength="200" name="codeIdDc"
                                       th:field="*{codeIdDc}"
                                       th:placeholder="#{comSymCcmCca.cmmnCodeVO.codeIdDc}+' '+#{input.input}"></textarea>
-                            <p class="textarea-count">
-                                <span id="textCount" class="text-primary">0</span>
-                                <span class="text-num">/200</span></p>
-                        </div>
-                    </div>
-                    <p class="form-hint-invalid" id="codeIdDcError" style="display:none"></p>
-                </div>
+                                                    <p class="textarea-count">
+                                                        <span class="text-primary" id="textCount">0</span>
+                                                        <span class="text-num">/200</span></p>
+                                                </div>
+                                            </div>
+                                            <p class="form-hint-invalid" id="codeIdDcError" style="display:none"></p>
+                                        </div>
 
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="useAt" th:text="#{comSymCcmCca.cmmnCodeVO.useAt}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <select class="krds-form-select" id="useAt" name="useAt" th:title="#{comSymCcmCca.cmmnCodeVO.useAt}">
-                            <option th:text="#{input.yes}" value="Y"></option>
-                            <option th:text="#{input.no}" value="N"></option>
-                        </select>
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="useAt" th:text="#{comSymCcmCca.cmmnCodeVO.useAt}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <select class="krds-form-select" id="useAt" name="useAt"
+                                                        th:title="#{comSymCcmCca.cmmnCodeVO.useAt}">
+                                                    <option th:text="#{input.yes}" value="Y"></option>
+                                                    <option th:text="#{input.no}" value="N"></option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="page-btn-wrap">
+                                        <button class="krds-btn medium tertiary" th:onclick="cmmnCodeList()"
+                                                th:text="#{button.list}"
+                                                type="button"></button>
+                                        <button class="krds-btn medium" th:onclick="cmmnCodeUpdate()"
+                                                th:text="#{button.update}"
+                                                type="button"></button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <script defer th:inline="javascript">
+                            $(document).ready(function () {
+                                cmmnCodeDetail();
+
+                                $('#codeIdDc').on('input', function () {
+                                    $('#textCount').text($(this).val().length);
+                                });
+                            });
+
+                            function cmmnCodeList() {
+                                $(location).attr('href', '/sym/ccm/cca/cmmnCodeListView');
+                            }
+
+                            function cmmnCodeDetail() {
+                                $.ajax({
+                                    url: '/sym/ccm/cca/cmmnCodeDetail',
+                                    method: 'post',
+                                    data: $('#updateForm').serialize()
+                                }).done(function (response) {
+                                    if (response.status !== 'success') { // 오류·권한 없음 응답은 화면에 채우지 않는다
+                                        alert('[(#{fail.request.msg})]');
+                                        cmmnCodeList();
+                                    } else {
+                                        $('#clCode').val(response.result.clCode);
+                                        $('#clCodeNm').val(response.result.clCodeNm);
+                                        $('#codeId').val(response.result.codeId);
+                                        $('#codeIdNm').val(response.result.codeIdNm);
+                                        let codeIdDc = $('#codeIdDc');
+                                        codeIdDc.val(response.result.codeIdDc);
+                                        $('#textCount').text(codeIdDc.val().length);
+                                        let html = '';
+                                        if (response.result.useAt === 'Y') {
+                                            html += '<option value="Y" selected>[(#{input.yes})]</option>';
+                                            html += '<option value="N">[(#{input.no})]</option>';
+                                        } else {
+                                            html += '<option value="Y">[(#{input.yes})]</option>';
+                                            html += '<option value="N" selected>[(#{input.no})]</option>';
+                                        }
+                                        $('#useAt').html(html);
+                                    }
+                                }).fail(function (jqXHR, textStatus, errorThrown) {
+                                    console.error("Error details:", textStatus, errorThrown);
+                                    alert('[(#{fail.common.msg})]');
+                                });
+                            }
+
+                            function cmmnCodeUpdate() {
+                                if (confirm('[(#{common.update.msg})]')) {
+                                    $('#codeIdNmError, #codeIdDcError').text('');
+                                    $('#codeIdNmError, #codeIdDcError').css("display", "none");
+                                    $.ajax({
+                                        url: '/sym/ccm/cca/cmmnCodeUpdate',
+                                        method: 'post',
+                                        data: $('#updateForm').serialize()
+                                    }).done(function (response) {
+                                        if (response.status === 'valid') {
+                                            $.each(response.errors, function (key, value) {
+                                                $('#' + key + 'Error').text(value);
+                                                $('#' + key + 'Error').css("display", "block");
+                                            });
+                                        } else if (response.status !== 'success') { // 처리 실패(오류 응답 포함)는 성공으로 안내하지 않는다
+                                            alert('[(#{fail.common.update})]');
+                                            cmmnCodeList();
+                                        } else {
+                                            alert('[(#{success.common.update})]');
+                                            cmmnCodeList();
+                                        }
+                                    }).fail(function (jqXHR, textStatus, errorThrown) {
+                                        console.error("Error details:", textStatus, errorThrown);
+                                        alert('[(#{fail.common.msg})]');
+                                    });
+                                }
+                            }
+                        </script>
+
+
                     </div>
                 </div>
-            </div>
-            <div class="page-btn-wrap">
-                <button type="button" class="krds-btn medium tertiary" th:text="#{button.list}" th:onclick="cmmnCodeList()"></button>
-                <button type="button" class="krds-btn medium" th:text="#{button.update}" th:onclick="cmmnCodeUpdate()"></button>
             </div>
         </div>
-    </form>
+    </main>
 </div>
-<script th:inline="javascript" defer>
-    $(document).ready(function() {
-        cmmnCodeDetail();
-
-        $('#codeIdDc').on('input', function() {
-            $('#textCount').text($(this).val().length);
-        });
-    });
-
-    function cmmnCodeList() {
-        $(location).attr('href', '/sym/ccm/cca/cmmnCodeListView');
-    }
-
-    function cmmnCodeDetail() {
-        $.ajax({
-            url: '/sym/ccm/cca/cmmnCodeDetail',
-            method: 'post',
-            data: $('#updateForm').serialize()
-        }).done(function(response) {
-            if (response.status === 'error') {
-                alert('[(#{fail.request.msg})]');
-                cmmnCodeList();
-            } else {
-                $('#clCode').val(response.result.clCode);
-                $('#clCodeNm').val(response.result.clCodeNm);
-                $('#codeId').val(response.result.codeId);
-                $('#codeIdNm').val(response.result.codeIdNm);
-                let codeIdDc = $('#codeIdDc');
-                codeIdDc.val(response.result.codeIdDc);
-                $('#textCount').text(codeIdDc.val().length);
-                let html = '';
-                if (response.result.useAt === 'Y') {
-                    html += '<option value="Y" selected>[(#{input.yes})]</option>';
-                    html += '<option value="N">[(#{input.no})]</option>';
-                } else {
-                    html += '<option value="Y">[(#{input.yes})]</option>';
-                    html += '<option value="N" selected>[(#{input.no})]</option>';
-                }
-                $('#useAt').html(html);
-            }
-        }).fail(function(jqXHR, textStatus, errorThrown) {
-            console.error("Error details:", textStatus, errorThrown);
-            alert('[(#{fail.common.msg})]');
-        });
-    }
-
-    function cmmnCodeUpdate() {
-        if (confirm('[(#{common.update.msg})]')) {
-            $('#codeIdNmError, #codeIdDcError').text('');
-            $('#codeIdNmError, #codeIdDcError').css("display","none");
-            $.ajax({
-                url: '/sym/ccm/cca/cmmnCodeUpdate',
-                method: 'post',
-                data: $('#updateForm').serialize()
-            }).done(function(response) {
-                if(response.status === 'valid') {
-                    $.each(response.errors, function(key, value) {
-                        $('#'+key+'Error').text(value);
-                        $('#'+key+'Error').css("display","block");
-                    });
-                } else if (response.status === 'error') {
-                    alert('[(#{fail.common.update})]');
-                    cmmnCodeList();
-                } else {
-                    alert('[(#{success.common.update})]');
-                    cmmnCodeList();
-                }
-            }).fail(function(jqXHR, textStatus, errorThrown) {
-                console.error("Error details:", textStatus, errorThrown);
-                alert('[(#{fail.common.msg})]');
-            });
-        }
-    }
-</script>
-
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
 </body>
 </html>

@@ -129,16 +129,10 @@ public class EgovQustnrItemServiceImpl extends EgovAbstractServiceImpl implement
 
     @Override
     public QustnrIemDTO detail(QustnrIemVO qustnrIemVO, Map<String, String> userInfo) {
-        QustnrIemId qustnrIemId = new QustnrIemId();
-        qustnrIemId.setQustnrTmplatId(qustnrIemVO.getQustnrTmplatId());
-        qustnrIemId.setQestnrId(qustnrIemVO.getQestnrId());
-        qustnrIemId.setQustnrQesitmId(qustnrIemVO.getQustnrQesitmId());
-        qustnrIemId.setQustnrIemId(qustnrIemVO.getQustnrIemId());
-        QustnrIem item = repository.findById(qustnrIemId).orElse(null);
-        if (item == null) {
-            return null;
+        // 목록 화면은 항목ID 만 전달하므로 항목ID 로 조회한다. 상세 조회·수정·삭제는 등록자만 가능하다(assertOwner).
+        if (userInfo == null || ObjectUtils.isEmpty(userInfo.get("uniqId"))) {
+            throw new IllegalStateException("인증 정보가 없습니다.");
         }
-        assertOwner(item.getFrstRegisterId(), userInfo);
 
         QQustnrIem qustnrIem = QQustnrIem.qustnrIem;
         QUserMaster userMaster = QUserMaster.userMaster;
@@ -160,6 +154,7 @@ public class EgovQustnrItemServiceImpl extends EgovAbstractServiceImpl implement
         if (query == null) return null;
 
         QustnrIem qim = query.get(qustnrIem);
+        assertOwner(Objects.requireNonNull(qim).getFrstRegisterId(), userInfo);
         UserMaster user = query.get(userMaster);
         QustnrQesitm qqm = query.get(qustnrQesitm);
         QestnrInfo qi = query.get(qestnrInfo);
@@ -198,7 +193,6 @@ public class EgovQustnrItemServiceImpl extends EgovAbstractServiceImpl implement
             qustnrIem.setLastUpdtPnttm(LocalDateTime.now());
             qustnrIem.setLastUpdusrId(userInfo.get("uniqId"));
             return EgovQusntrItemUtility.qustnrIemEntityToVO(repository.save(qustnrIem));
-        //2026.02.28 KISA 보안취약점 조치
         } catch (FdlException ex){
             leaveaTrace("fail.common.insert");
             return null;
@@ -247,7 +241,6 @@ public class EgovQustnrItemServiceImpl extends EgovAbstractServiceImpl implement
         if (ObjectUtils.isEmpty(uniqId)) {
             throw new IllegalStateException("인증 정보가 없습니다.");
         }
-        // 2026.07.13 KISA 보안취약점 조치
         if (!Objects.equals(uniqId, frstRegisterId)) {
             throw new IllegalStateException("권한이 없습니다.");
         }

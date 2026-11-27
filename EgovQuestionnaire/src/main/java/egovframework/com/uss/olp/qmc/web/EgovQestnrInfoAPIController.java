@@ -1,5 +1,7 @@
 package egovframework.com.uss.olp.qmc.web;
 
+import egovframework.com.security.ownership.OwnerCheck;
+
 import egovframework.com.pagination.EgovKrdsPaginationRenderer;
 import egovframework.com.uss.olp.qmc.service.*;
 import lombok.RequiredArgsConstructor;
@@ -113,6 +115,7 @@ public class EgovQestnrInfoAPIController {
     }
 
     @PostMapping(value="/qestnrInfoUpdate")
+    @OwnerCheck("qestnrInfo")
     public ResponseEntity<?> qestnrInfoUpdate(@Valid @ModelAttribute QestnrInfoVO qestnrInfoVO, BindingResult bindingResult, HttpServletRequest request) {
         if (bindingResult.hasErrors()) {
             Map<String, String> errors = new HashMap<>();
@@ -139,6 +142,7 @@ public class EgovQestnrInfoAPIController {
     }
 
     @PostMapping(value="/qestnrInfoDelete")
+    @OwnerCheck("qestnrInfo")
     public ResponseEntity<?> qestnrInfoDelete(@ModelAttribute QestnrInfoVO qestnrInfoVO, HttpServletRequest request) {
         Map<String, String> userInfo = extracted(request);
         boolean result = service.delete(qestnrInfoVO, userInfo);

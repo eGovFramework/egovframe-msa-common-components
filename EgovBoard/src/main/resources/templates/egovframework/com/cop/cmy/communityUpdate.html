@@ -1,144 +1,184 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comCopCmy.commuMasterVO.title}+' '+#{title.update}"></title>
     <div th:replace="~{cop/cmy/fragment/linkFragment}"></div>
 </head>
 
 <body>
-<div id="container">
-    <nav class="krds-breadcrumb-wrap" aria-label="브레드크럼" id="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="home"><a href="/" class="txt">홈</a></li>
-            <li>협업</li>
-        </ol>
-    </nav>
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
+</div>
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
 
-    <h2 class="heading-large"><span th:text="#{comCopCmy.commuMasterVO.title}+' '+#{title.update}"></span></h2>
+                        <div id="container">
+                            <nav aria-label="브레드크럼" class="krds-breadcrumb-wrap" id="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="home"><a class="txt" href="/" th:text="#{comCmm.home.title}"></a></li>
+                                    <li th:text="#{comCmm.cop.title}"></li>
+                                </ol>
+                            </nav>
 
-    <form id="updateForm" name="updateForm" th:object="${communityVO}">
-    <input type="hidden" th:id="cmmntyId" th:name="cmmntyId" th:value="${communityVO.cmmntyId}"/>
-    <input type="hidden" th:id="searchCondition" th:name="searchCondition" th:value="${communityVO.searchCondition}"/>
-    <input type="hidden" th:id="searchKeyword" th:name="searchKeyword" th:value="${communityVO.searchKeyword}"/>
-        <div class="conts-wrap">
-            <div class="fieldset input-form">
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="cmmntyNm" th:text="#{comCopCmy.commuMasterVO.regist.cmmntyNm}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <input type="text" id="cmmntyNm" name="cmmntyNm" class="krds-input" maxlength="70"
-                               th:field="*{cmmntyNm}"
-                               th:placeholder="#{comCopCmy.commuMasterVO.regist.cmmntyNm}+' '+#{input.input}">
-                    </div>
-                    <p class="form-hint-invalid" id="cmmntyNmError" style="display:none"></p>
-                </div>
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="cmmntyIntrcn" th:text="#{comCopCmy.commuMasterVO.regist.cmmntyIntrcn}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <div class="textarea-wrap">
-                            <textarea id="cmmntyIntrcn" name="cmmntyIntrcn" maxlength="200" class="krds-input"
+                            <h1 class="h-tit"><span
+                                    th:text="#{comCopCmy.commuMasterVO.title}+' '+#{title.update}"></span></h1>
+
+                            <form id="updateForm" name="updateForm" th:object="${communityVO}">
+                                <input th:id="cmmntyId" th:name="cmmntyId" th:value="${communityVO.cmmntyId}"
+                                       type="hidden"/>
+                                <input th:id="searchCondition" th:name="searchCondition"
+                                       th:value="${communityVO.searchCondition}"
+                                       type="hidden"/>
+                                <input th:id="searchKeyword" th:name="searchKeyword"
+                                       th:value="${communityVO.searchKeyword}"
+                                       type="hidden"/>
+                                <div class="conts-wrap">
+                                    <div class="fieldset input-form">
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="cmmntyNm"
+                                                       th:text="#{comCopCmy.commuMasterVO.regist.cmmntyNm}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <input class="krds-input" id="cmmntyNm" maxlength="70" name="cmmntyNm"
+                                                       th:field="*{cmmntyNm}"
+                                                       th:placeholder="#{comCopCmy.commuMasterVO.regist.cmmntyNm}+' '+#{input.input}"
+                                                       type="text">
+                                            </div>
+                                            <p class="form-hint-invalid" id="cmmntyNmError" style="display:none"></p>
+                                        </div>
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="cmmntyIntrcn"
+                                                       th:text="#{comCopCmy.commuMasterVO.regist.cmmntyIntrcn}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <div class="textarea-wrap">
+                            <textarea class="krds-input" id="cmmntyIntrcn" maxlength="200" name="cmmntyIntrcn"
                                       th:field="*{cmmntyIntrcn}"
                                       th:placeholder="#{comCopCmy.commuMasterVO.regist.cmmntyIntrcn}+' '+#{input.input}"></textarea>
-                            <p class="textarea-count">
-                                <span id="textCount" class="text-primary">0</span>
-                                <span class="text-num">/200</span></p>
-                        </div>
-                    </div>
-                    <p class="form-hint-invalid" id="cmmntyIntrcnError" style="display:none"></p>
-                </div>
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="useAt" th:text="#{comCopCmy.commuMasterVO.regist.useAt}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <select class="krds-form-select" id="useAt" name="useAt" th:title="#{comCopCmy.commuMasterVO.regist.useAt}"></select>
-                    </div>
-                </div>
+                                                    <p class="textarea-count">
+                                                        <span class="text-primary" id="textCount">0</span>
+                                                        <span class="text-num">/200</span></p>
+                                                </div>
+                                            </div>
+                                            <p class="form-hint-invalid" id="cmmntyIntrcnError"
+                                               style="display:none"></p>
+                                        </div>
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="useAt"
+                                                       th:text="#{comCopCmy.commuMasterVO.regist.useAt}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <select class="krds-form-select" id="useAt" name="useAt"
+                                                        th:title="#{comCopCmy.commuMasterVO.regist.useAt}"></select>
+                                            </div>
+                                        </div>
 
-            </div>
-            <div class="page-btn-wrap">
-                <button type="button" class="krds-btn medium tertiary" th:text="#{button.list}" th:onclick="communityList()"></button>
-                <button type="button" class="krds-btn medium" th:text="#{button.update}" th:onclick="communityUpdate()"></button>
+                                    </div>
+                                    <div class="page-btn-wrap">
+                                        <button class="krds-btn medium tertiary" th:onclick="communityList()"
+                                                th:text="#{button.list}"
+                                                type="button"></button>
+                                        <button class="krds-btn medium" th:onclick="communityUpdate()"
+                                                th:text="#{button.update}"
+                                                type="button"></button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <script defer th:inline="javascript">
+                            $(document).ready(function () {
+                                communityDetail();
+
+                                $('#cmmntyIntrcn').on('input', function () {
+                                    $('#textCount').text($(this).val().length);
+                                });
+                            });
+
+                            function communityList() {
+                                $(location).attr('href', '/cop/cmy/communityListView');
+                            }
+
+                            function communityDetail() {
+                                $.ajax({
+                                    url: '/cop/cmy/communityDetail',
+                                    method: 'POST',
+                                    data: $('#updateForm').serialize()
+                                }).done(function (response) {
+                                    if (response.status !== 'success') { // 오류·권한 없음 응답은 화면에 채우지 않는다
+                                        alert('[(#{fail.request.msg})]');
+                                        communityList();
+                                    } else {
+                                        $('#cmmntyNm').val(response.result.cmmntyNm);
+                                        let cmmntyIntrcn = $('#cmmntyIntrcn');
+                                        cmmntyIntrcn.val(response.result.cmmntyIntrcn);
+                                        $('#textCount').text(cmmntyIntrcn.val().length);
+                                        let html = '';
+                                        if (response.result.useAt === 'Y') {
+                                            html += '<option value="Y" selected>[(#{input.yes})]</option>';
+                                            html += '<option value="N">[(#{input.no})]</option>';
+                                        } else {
+                                            html += '<option value="Y">[(#{input.yes})]</option>';
+                                            html += '<option value="N" selected>[(#{input.no})]</option>';
+                                        }
+                                        $('#useAt').html(html);
+                                    }
+                                }).fail(function (jqXHR, textStatus, errorThrown) {
+                                    console.error("Error details:", textStatus, errorThrown);
+                                    alert('[(#{fail.common.msg})]');
+                                });
+                            }
+
+                            function communityUpdate() {
+                                if (confirm('[(#{common.update.msg})]')) {
+                                    $('#cmmntyNmError, #cmmntyIntrcnError').text('');
+                                    $('#cmmntyNmError, #cmmntyIntrcnError').css('display', 'none');
+                                    $.ajax({
+                                        url: '/cop/cmy/communityUpdate',
+                                        method: 'POST',
+                                        data: $('#updateForm').serialize()
+                                    }).done(function (response) {
+                                        if (response.status === 'valid') {
+                                            $.each(response.errors, function (key, value) {
+                                                $('#' + key + 'Error').text(value);
+                                                $('#' + key + 'Error').css('display', 'block');
+                                            });
+                                        } else if (response.status !== 'success') { // 처리 실패(오류 응답 포함)는 성공으로 안내하지 않는다
+                                            alert('[(#{fail.common.update})]');
+                                            communityList();
+                                        } else {
+                                            alert('[(#{success.common.update})]');
+                                            communityList();
+                                        }
+                                    }).fail(function (jqXHR, textStatus, errorThrown) {
+                                        console.error("Error details:", textStatus, errorThrown);
+                                        alert('[(#{fail.common.msg})]');
+                                    });
+                                }
+                            }
+                        </script>
+
+
+                    </div>
+                </div>
             </div>
         </div>
-    </form>
+    </main>
 </div>
-<script th:inline="javascript" defer>
-    $(document).ready(function() {
-        communityDetail();
-
-        $('#cmmntyIntrcn').on('input', function() {
-            $('#textCount').text($(this).val().length);
-        });
-    });
-
-    function communityList() {
-        $(location).attr('href', '/cop/cmy/communityListView');
-    }
-
-    function communityDetail() {
-        $.ajax({
-            url: '/cop/cmy/communityDetail',
-            method: 'POST',
-            data: $('#updateForm').serialize()
-        }).done(function(response) {
-            if (response.status === 'error') {
-                alert('[(#{fail.request.msg})]');
-                communityList();
-            } else {
-                $('#cmmntyNm').val(response.result.cmmntyNm);
-                let cmmntyIntrcn = $('#cmmntyIntrcn');
-                cmmntyIntrcn.val(response.result.cmmntyIntrcn);
-                $('#textCount').text(cmmntyIntrcn.val().length);
-                let html = '';
-                if (response.result.useAt === 'Y') {
-                    html += '<option value="Y" selected>[(#{input.yes})]</option>';
-                    html += '<option value="N">[(#{input.no})]</option>';
-                } else {
-                    html += '<option value="Y">[(#{input.yes})]</option>';
-                    html += '<option value="N" selected>[(#{input.no})]</option>';
-                }
-                $('#useAt').html(html);
-            }
-        }).fail(function(jqXHR, textStatus, errorThrown) {
-            console.error("Error details:", textStatus, errorThrown);
-            alert('[(#{fail.common.msg})]');
-        });
-    }
-
-    function communityUpdate() {
-        if (confirm('[(#{common.update.msg})]')) {
-            $('#cmmntyNmError, #cmmntyIntrcnError').text('');
-            $('#cmmntyNmError, #cmmntyIntrcnError').css('display','none');
-            $.ajax({
-                url: '/cop/cmy/communityUpdate',
-                method: 'POST',
-                data: $('#updateForm').serialize()
-            }).done(function(response) {
-                if(response.status === 'valid') {
-                    $.each(response.errors, function(key, value) {
-                        $('#'+key+'Error').text(value);
-                        $('#'+key+'Error').css('display','block');
-                    });
-                } else if (response.status === 'error') {
-                    alert('[(#{fail.common.update})]');
-                    communityList();
-                } else {
-                    alert('[(#{success.common.update})]');
-                    communityList();
-                }
-            }).fail(function(jqXHR, textStatus, errorThrown) {
-                console.error("Error details:", textStatus, errorThrown);
-                alert('[(#{fail.common.msg})]');
-            });
-        }
-    }
-</script>
-
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
 </body>
 </html>

@@ -11,10 +11,10 @@ import javax.sql.DataSource;
 @Configuration
 public class EgovLoginDataSource {
 
-    @Value("${datasource.driver-class-name:com.mysql.cj.jdbc.Driver}")
+    @Value("${datasource.driver-class-name:org.hsqldb.jdbc.JDBCDriver}")
     private String driverClassName;
 
-    @Value("${datasource.url:jdbc:mysql://localhost:3306/com}")
+    @Value("${datasource.url:jdbc:hsqldb:hsql://localhost:9001/com}")
     private String url;
 
     @Value("${datasource.username:com}")

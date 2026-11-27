@@ -11,7 +11,7 @@
 | **포트** | `0`(랜덤). **Gateway** `http://localhost:9000/uat/uap/...` (Auth 필터 적용) |
 | **Config Server** | 사용 |
 | **Eureka** | 등록 |
-| **DB** | MySQL·JPA |
+| **DB** | JPA·QueryDSL, ConfigServer 공통 datasource (기본 내장 HSQLDB, MySQL 선택) |
 
 ## 프로젝트 구성
 
@@ -23,13 +23,14 @@
     │   │       ├ config
     │   │       ├ filter
     │   │       ├ pagination
+    │   │       ├ security
     │   │       ├ uat
     │   │       │  └ uap
     │   │       └ EgovLoginPolicyApplication
     │   │
     │   └ resources
     │       ├ messages.egovframework.com
-    │       │  └ uap
+    │       │  └ uat.uap
     │       ├ static
     │       ├ templates.egovframework.com.uat.uap
     │       └ application.yml
@@ -42,7 +43,7 @@
 
 <img width="923" alt="로그인정책관리" src="https://github.com/user-attachments/assets/2dd740de-70f0-4b4c-bd8e-e79acd4587fe" />
 
-- 특정 사용자의 IP 정보를 입력하고 제한 여부를 'Y'로 구성하면 입력한 IP에 대해서는 로그인을 제한하게 된다.
+- 특정 사용자의 IP 정보를 입력하고 제한 여부를 'Y'로 구성하면 해당 사용자는 **입력한 IP에서** 로그인할 수 없게 된다 (`EgovLogin` 이 로그인 시 정책을 조회해 검사, `egov.login.lock: true` 일 때만 적용).
 
 ### 2. 로그인 제한
 

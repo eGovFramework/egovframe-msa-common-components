@@ -1,5 +1,8 @@
 package egovframework.com.sec.rmt.entity;
 
+import jakarta.persistence.Convert;
+import egovframework.com.config.TrimmedCharConverter;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -32,6 +35,7 @@ public class RoleInfo {
     @Column(name="ROLE_SORT")
     private String roleSort;
 
+    @Convert(converter = TrimmedCharConverter.class)
     @Column(name="ROLE_CREAT_DE")
     private String roleCreatDe;
 

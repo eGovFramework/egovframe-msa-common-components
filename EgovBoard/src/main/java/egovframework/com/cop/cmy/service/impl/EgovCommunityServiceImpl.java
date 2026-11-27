@@ -130,6 +130,7 @@ public class EgovCommunityServiceImpl extends EgovAbstractServiceImpl implements
             return null;
         }
 
+        // 커뮤니티 상세는 사용 중(USE_AT='Y')인 커뮤니티 회원만 조회할 수 있다. 수정·삭제는 등록자만 가능하다(@OwnerCheck).
         CmmntyUserId memberId = new CmmntyUserId();
         memberId.setCmmntyId(communityVO.getCmmntyId());
         memberId.setEmplyrId(uniqId);
@@ -197,7 +198,6 @@ public class EgovCommunityServiceImpl extends EgovAbstractServiceImpl implements
             userRepository.save(EgovCommunityUtility.communityUsereVOToEntity(communityUserVO));
 
             return EgovCommunityUtility.cmmntyEntityToVO(cmmnty);
-        //2026.02.28 KISA 보안취약점 조치
         } catch (FdlException ex) {
             leaveaTrace("fail.common.insert");
             return null;

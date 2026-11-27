@@ -1,5 +1,11 @@
-<link rel="stylesheet" type="text/css" th:href="@{/cop/cmy/css/component/output.css}">
-<link rel="stylesheet" type="text/css" th:href="@{/cop/cmy/css/egovframe.css}">
-<script th:inline="javascript" th:src="@{/cop/cmy/js/jquery-3.7.1.min.js}"></script>
-<script th:inline="javascript" th:src="@{/cop/cmy/js/component/ui-script.js}" defer></script>
-<script th:inline="javascript" th:src="@{/cop/cmy/js/egovframework/common.js}" defer></script>
+<meta name="_csrf" th:content="${_csrf?.token}">
+<meta name="_csrf_header" th:content="${_csrf?.headerName}">
+<meta name="_csrf_parameter" th:content="${_csrf?.parameterName}">
+<script th:src="@{/cop/cmy/js/egovframework/csrf.js}"></script>
+<script th:src="@{/cop/cmy/js/egovframework/ownership.js}"></script>
+<link rel="stylesheet" th:href="@{/cop/cmy/css/component/output.css}" type="text/css">
+<link rel="stylesheet" th:href="@{/cop/cmy/css/egovframe.css}" type="text/css">
+<script th:inline="javascript" th:src="@{/cop/cmy/js/jquery.min.js}"></script>
+<script defer th:inline="javascript" th:src="@{/cop/cmy/js/component/ui-script.js}"></script>
+<script defer th:inline="javascript" th:src="@{/cop/cmy/js/egovframework/common.js}"></script>
+<script defer th:src="@{/cop/cmy/js/egovframework/structuredList.js}"></script>

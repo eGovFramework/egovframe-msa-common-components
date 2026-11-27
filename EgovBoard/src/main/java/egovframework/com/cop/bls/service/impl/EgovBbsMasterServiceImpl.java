@@ -212,7 +212,6 @@ public class EgovBbsMasterServiceImpl extends EgovAbstractServiceImpl implements
             BbsMaster bbsMaster = repository.save(EgovBlogUtility.bbsMasterVOTOEntity(bbsMasterVO));
 
             return EgovBlogUtility.bbsMasterEntityTOVO(bbsMaster);
-        //2026.02.28 KISA 보안취약점 조치
         } catch (FdlException ex) {
             leaveaTrace("fail.common.insert");
             return null;
@@ -241,7 +240,7 @@ public class EgovBbsMasterServiceImpl extends EgovAbstractServiceImpl implements
 
         return repository.findById(bbsMasterVO.getBbsId())
                 .map(result -> {
-                    // 2026.07.13 KISA 보안취약점 조치 - 소유자만 수정 가능
+                    // 소유자만 수정 가능
                     if (!Objects.equals(uniqId, result.getFrstRegisterId())) {
                         throw new IllegalStateException("권한이 없습니다.");
                     }

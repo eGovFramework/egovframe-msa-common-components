@@ -1,5 +1,8 @@
 package egovframework.com.uss.olp.qtm.entity;
 
+import jakarta.persistence.Convert;
+import egovframework.com.config.TrimmedCharConverter;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -31,6 +34,7 @@ public class QustnrRespondInfo {
     private String respondNm;
 
     /** 생년월일 */
+    @Convert(converter = TrimmedCharConverter.class)
     @Column(name="BRTHDY")
     private String brthdy;
 

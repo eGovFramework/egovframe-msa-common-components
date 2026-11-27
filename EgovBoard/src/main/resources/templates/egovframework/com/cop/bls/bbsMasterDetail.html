@@ -1,126 +1,165 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comCopBbs.boardMasterVO.title}+' '+#{title.detail}"></title>
     <div th:replace="~{cop/bls/fragment/linkFragment}"></div>
 </head>
 
 <body>
-<div id="container">
-    <nav class="krds-breadcrumb-wrap" aria-label="브레드크럼" id="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="home"><a href="/" class="txt">홈</a></li>
-            <li th:text="#{comCmm.cop.title}">협업</li>
-        </ol>
-    </nav>
-
-    <h2 class="heading-large"><span th:text="#{comCopBbs.boardMasterVO.title}+' '+#{title.detail}+' - '+${bbsMasterVO.blogNm}"></span></h2>
-
-    <form id="detailForm" name="detailForm" th:object="${bbsMasterVO}">
-    <input type="hidden" th:id="bbsId" th:name="bbsId" th:value="${bbsMasterVO.bbsId}"/>
-    <input type="hidden" th:id="bbsNm" th:name="bbsNm"/>
-    <input type="hidden" th:id="blogId" th:name="blogId" th:value="${bbsMasterVO.blogId}"/>
-    <input type="hidden" th:id="blogNm" th:name="blogNm" th:value="${bbsMasterVO.blogNm}"/>
-    <input type="hidden" th:id="searchCondition" th:name="searchCondition" th:value="${bbsMasterVO.searchCondition}"/>
-    <input type="hidden" th:id="searchKeyword" th:name="searchKeyword" th:value="${bbsMasterVO.searchKeyword}"/>
-
-    <div class="def-list-wrap">
-        <dl class="def-list">
-            <dt th:text="#{comCopBbs.boardMasterVO.detail.bbsNm}"></dt>
-            <dd id="bbsName"></dd>
-            <dt th:text="#{comCopBbs.boardMasterVO.detail.bbsTyCode}"></dt>
-            <dd id="bbsTyCode"></dd>
-            <dt th:text="#{table.reger}"></dt>
-            <dd id="userNm"></dd>
-            <dt th:text="#{table.regdate}"></dt>
-            <dd id="frstRegistPnttm"></dd>
-            <dt th:text="#{comCopBbs.boardMasterVO.detail.useAt}"></dt>
-            <dd id="useAt"></dd>
-            <dt th:text="#{comCopBbs.boardMasterVO.detail.replyPosblAt}"></dt>
-            <dd id="replyPosblAt"></dd>
-            <dt th:text="#{comCopBbs.boardMasterVO.detail.fileAtchPosblAt}"></dt>
-            <dd id="fileAtchPosblAt"></dd>
-            <dt th:text="#{comCopBbs.boardMasterVO.detail.atchPosblFileNumber}"></dt>
-            <dd id="atchPosblFileNumber"></dd>
-            <dt th:text="#{comCopBbs.boardMasterVO.detail.bbsIntrcn}"></dt>
-            <dd id="bbsIntrcn"></dd>
-            <dt th:text="#{comCopBbs.boardMasterVO.detail.bbsAdres}"></dt>
-            <dd id="bbsAdres"></dd>
-            <dt th:text="#{comCopBbs.boardMasterVO.detail.option}"></dt>
-            <dd id="option"></dd>
-        </dl>
-    </div>
-
-    <div class="page-btn-wrap">
-        <button type="button" class="krds-btn medium tertiary" th:text="#{button.list}" th:onclick="bbsMasterList()"></button>
-        <div class="btn-wrap">
-            <button type="button" class="krds-btn medium" th:text="#{button.update}" th:onclick="bbsMasterUpdate()"></button>
-        </div>
-    </div>
-
-    </form>
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
 </div>
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
 
-<script th:inline="javascript" defer>
-    bbsMasterDetail();
+                        <div id="container">
+                            <nav aria-label="브레드크럼" class="krds-breadcrumb-wrap" id="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="home"><a class="txt" href="/" th:text="#{comCmm.home.title}"></a></li>
+                                    <li th:text="#{comCmm.cop.title}"></li>
+                                </ol>
+                            </nav>
 
-    function bbsMasterList() {
-        $('#detailForm').attr('method', 'post').attr('action', '/cop/bls/bbsMasterListView').submit();
-    }
+                            <h1 class="h-tit"><span
+                                    th:text="#{comCopBbs.boardMasterVO.title}+' '+#{title.detail}+' - '+${bbsMasterVO.blogNm}"></span>
+                            </h1>
 
-    function bbsMasterDetail() {
-        $.ajax({
-            url: '/cop/bls/bbsMasterDetail',
-            method: 'POST',
-            data: $('#detailForm').serialize()
-        }).done(function(response) {
-            if (response.status === 'error') {
-                alert('[(#{fail.request.msg})]');
-                bbsMasterList();
-            } else {
-                $('#bbsNm').val(response.result.bbsNm);
-                $('#bbsName').text(response.result.bbsNm);
-                $('#bbsTyCode').text(response.result.codeNm);
-                $('#userNm').text(response.result.userNm);
-                $('#frstRegistPnttm').text(response.result.frstRegistPnttm);
-                $('#useAt').text(response.result.useAt);
-                $('#replyPosblAt').text(response.result.replyPosblAt);
-                $('#fileAtchPosblAt').text(response.result.fileAtchPosblAt);
-                $('#atchPosblFileNumber').text(response.result.atchPosblFileNumber);
-                $('#bbsIntrcn').text(response.result.bbsIntrcn).css('white-space', 'pre-line');
-                let bbsAdres = '/cop/brd/board?bbsId='+response.result.bbsId;
-                $('#bbsAdres').html('<a href="#" onclick="boardList()">'+bbsAdres+'</a>');
-                let answerAt = response.result.answerAt;
-                let stsfdgAt = response.result.stsfdgAt;
-                let optionMessage = '[(#{comCopBbs.boardMasterVO.detail.option1})]';
-                let answerAtMessage = '[(#{comCopBbs.boardMasterVO.detail.option2})]';
-                let stsfdgAtMessage = '[(#{comCopBbs.boardMasterVO.detail.option3})]';
-                let message;
-                if (!notNullCheck(answerAt) && !notNullCheck(stsfdgAt)) {
-                    message = optionMessage;
-                } else if (answerAt === 'Y') {
-                    message = answerAtMessage;
-                } else if (stsfdgAt === 'Y') {
-                    message = stsfdgAtMessage;
-                }
-                $('#option').text(message);
-            }
-        }).fail(function(jqXHR, textStatus, errorThrown) {
-            console.error("Error details:", textStatus, errorThrown);
-            alert('[(#{fail.common.msg})]');
-        });
-    }
+                            <form id="detailForm" name="detailForm" th:object="${bbsMasterVO}">
+                                <input th:id="bbsId" th:name="bbsId" th:value="${bbsMasterVO.bbsId}" type="hidden"/>
+                                <input th:id="bbsNm" th:name="bbsNm" type="hidden"/>
+                                <input th:id="blogId" th:name="blogId" th:value="${bbsMasterVO.blogId}" type="hidden"/>
+                                <input th:id="blogNm" th:name="blogNm" th:value="${bbsMasterVO.blogNm}" type="hidden"/>
+                                <input th:id="searchCondition" th:name="searchCondition"
+                                       th:value="${bbsMasterVO.searchCondition}"
+                                       type="hidden"/>
+                                <input th:id="searchKeyword" th:name="searchKeyword"
+                                       th:value="${bbsMasterVO.searchKeyword}"
+                                       type="hidden"/>
 
-    function bbsMasterUpdate() {
-        $('#detailForm').attr('method', 'post').attr('action', '/cop/bls/bbsMasterUpdateView').submit();
-    }
+                                <div class="def-list-wrap">
+                                    <dl class="def-list">
+                                        <dt th:text="#{comCopBbs.boardMasterVO.detail.bbsNm}"></dt>
+                                        <dd id="bbsName"></dd>
+                                        <dt th:text="#{comCopBbs.boardMasterVO.detail.bbsTyCode}"></dt>
+                                        <dd id="bbsTyCode"></dd>
+                                        <dt th:text="#{table.reger}"></dt>
+                                        <dd id="userNm"></dd>
+                                        <dt th:text="#{table.regdate}"></dt>
+                                        <dd id="frstRegistPnttm"></dd>
+                                        <dt th:text="#{comCopBbs.boardMasterVO.detail.useAt}"></dt>
+                                        <dd id="useAt"></dd>
+                                        <dt th:text="#{comCopBbs.boardMasterVO.detail.replyPosblAt}"></dt>
+                                        <dd id="replyPosblAt"></dd>
+                                        <dt th:text="#{comCopBbs.boardMasterVO.detail.fileAtchPosblAt}"></dt>
+                                        <dd id="fileAtchPosblAt"></dd>
+                                        <dt th:text="#{comCopBbs.boardMasterVO.detail.atchPosblFileNumber}"></dt>
+                                        <dd id="atchPosblFileNumber"></dd>
+                                        <dt th:text="#{comCopBbs.boardMasterVO.detail.bbsIntrcn}"></dt>
+                                        <dd id="bbsIntrcn"></dd>
+                                        <dt th:text="#{comCopBbs.boardMasterVO.detail.bbsAdres}"></dt>
+                                        <dd id="bbsAdres"></dd>
+                                        <dt th:text="#{comCopBbs.boardMasterVO.detail.option}"></dt>
+                                        <dd id="option"></dd>
+                                    </dl>
+                                </div>
 
-    function boardList() {
-        $('#detailForm').attr('method', 'post').attr('action', '/cop/brd/boardListView').submit();
-    }
-</script>
+                                <div class="page-btn-wrap">
+                                    <button class="krds-btn medium tertiary" th:onclick="bbsMasterList()"
+                                            th:text="#{button.list}"
+                                            type="button"></button>
+                                    <div class="btn-wrap">
+                                        <button class="krds-btn medium" th:onclick="bbsMasterUpdate()"
+                                                th:text="#{button.update}"
+                                                type="button"></button>
+                                    </div>
+                                </div>
 
+                            </form>
+                        </div>
+
+                        <script defer th:inline="javascript">
+                            bbsMasterDetail();
+
+                            function bbsMasterList() {
+                                $('#detailForm').attr('method', 'post').attr('action', '/cop/bls/bbsMasterListView').submit();
+                            }
+
+                            function bbsMasterDetail() {
+                                $.ajax({
+                                    url: '/cop/bls/bbsMasterDetail',
+                                    method: 'POST',
+                                    data: $('#detailForm').serialize()
+                                }).done(function (response) {
+                                    if (response.status !== 'success') { // 오류·권한 없음 응답은 화면에 채우지 않는다
+                                        alert('[(#{fail.request.msg})]');
+                                        bbsMasterList();
+                                    } else {
+                                        $('#bbsNm').val(response.result.bbsNm);
+                                        $('#bbsName').text(response.result.bbsNm);
+                                        $('#bbsTyCode').text(response.result.codeNm);
+                                        $('#userNm').text(response.result.userNm);
+                                        $('#frstRegistPnttm').text(response.result.frstRegistPnttm);
+                                        $('#useAt').text(response.result.useAt);
+                                        $('#replyPosblAt').text(response.result.replyPosblAt);
+                                        $('#fileAtchPosblAt').text(response.result.fileAtchPosblAt);
+                                        $('#atchPosblFileNumber').text(response.result.atchPosblFileNumber);
+                                        $('#bbsIntrcn').text(response.result.bbsIntrcn).css('white-space', 'pre-line');
+                                        let bbsAdres = '/cop/brd/board?bbsId=' + response.result.bbsId;
+                                        $('#bbsAdres').html('<a href="#" onclick="boardList()">' + bbsAdres + '</a>');
+                                        let answerAt = response.result.answerAt;
+                                        let stsfdgAt = response.result.stsfdgAt;
+                                        let optionMessage = '[(#{comCopBbs.boardMasterVO.detail.option1})]';
+                                        let answerAtMessage = '[(#{comCopBbs.boardMasterVO.detail.option2})]';
+                                        let stsfdgAtMessage = '[(#{comCopBbs.boardMasterVO.detail.option3})]';
+                                        let message;
+                                        if (!notNullCheck(answerAt) && !notNullCheck(stsfdgAt)) {
+                                            message = optionMessage;
+                                        } else if (answerAt === 'Y') {
+                                            message = answerAtMessage;
+                                        } else if (stsfdgAt === 'Y') {
+                                            message = stsfdgAtMessage;
+                                        }
+                                        $('#option').text(message);
+                                    }
+                                }).fail(function (jqXHR, textStatus, errorThrown) {
+                                    console.error("Error details:", textStatus, errorThrown);
+                                    alert('[(#{fail.common.msg})]');
+                                });
+                            }
+
+                            function bbsMasterUpdate() {
+                                egovOwnershipCheck('bbsMaster', {bbsId: $('#bbsId').val()}).then(function (owner) {
+                                    if (!owner) {
+                                        return;
+                                    }
+                                    $('#detailForm').attr('method', 'post').attr('action', '/cop/bls/bbsMasterUpdateView').submit();
+                                });
+                            }
+
+                            function boardList() {
+                                $('#detailForm').attr('method', 'post').attr('action', '/cop/brd/boardListView').submit();
+                            }
+                        </script>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
 </body>
 </html>

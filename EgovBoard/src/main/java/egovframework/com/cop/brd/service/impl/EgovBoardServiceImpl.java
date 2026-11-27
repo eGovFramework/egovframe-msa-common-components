@@ -1,5 +1,7 @@
 package egovframework.com.cop.brd.service.impl;
 
+import egovframework.com.cop.brd.util.EgovBoardContentSanitizer;
+
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.Tuple;
 import com.querydsl.core.types.dsl.Expressions;
@@ -16,7 +18,7 @@ import egovframework.com.cop.brd.service.*;
 import egovframework.com.cop.brd.util.EgovBoardUtility;
 import egovframework.com.cop.brd.util.EgovFileUtility;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
 import org.egovframe.rte.fdl.cmmn.exception.FdlException;
 import org.egovframe.rte.fdl.idgnr.EgovIdGnrService;
@@ -34,8 +36,6 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.multipart.MultipartFile;
-import org.jsoup.Jsoup;
-import org.jsoup.safety.Safelist;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -256,12 +256,16 @@ public class EgovBoardServiceImpl extends EgovAbstractServiceImpl implements Ego
     @Override
     public BbsVO insert(BbsVO bbsVO, List<MultipartFile> files, Map<String, String> userInfo) throws IOException, FdlException {
 
-        bbsVO.setNttCn(sanitizeBoardContent(bbsVO.getNttCn()));
+        bbsVO.setNttCn(EgovBoardContentSanitizer.sanitize(bbsVO.getNttCn()));
+        applyDefaultNtcePeriod(bbsVO);
 
         String attachFileId = null;
             if (!files.isEmpty()) {
                 List<FileVO> filsVOList = egovFileUtility.parseFile(files);
-                attachFileId = egovFileService.insertFiles(filsVOList);
+                // 저장된 파일이 없으면 빈 첨부파일 정보를 만들지 않는다
+                if (!filsVOList.isEmpty()) {
+                    attachFileId = egovFileService.insertFiles(filsVOList);
+                }
             }
 
             bbsVO.setAtchFileId(attachFileId);
@@ -274,7 +278,6 @@ public class EgovBoardServiceImpl extends EgovAbstractServiceImpl implements Ego
                 bbsVO.setParntscttNo(Math.toIntExact(bbsVO.getNttId()));
                 BoardDTO boardDTO = selectboardDetail(bbsVO);
 
-                //2026.02.28 KISA 보안취약점 조치
                 if (boardDTO == null) {
                     throw new IllegalStateException("답글 대상 원글을 찾을 수 없습니다.");
                 }
@@ -324,17 +327,16 @@ public class EgovBoardServiceImpl extends EgovAbstractServiceImpl implements Ego
                 egovFileService.insertFiles(filsVOList);
             }
 
-//            BoardDTO dto = repository.selectBbsDetail(bbsVO.getBbsId(), bbsVO.getNttId());
             BoardDTO dto = selectboardDetail(bbsVO);
-            //2026.02.28 KISA 보안취약점 조치
             if (dto == null) {
                 throw new IllegalStateException("수정 대상 글을 찾을 수 없습니다.");
             }
             dto.setNoticeAt(bbsVO.getNoticeAt());
             dto.setSecretAt(bbsVO.getSecretAt());
             dto.setSjBoldAt(bbsVO.getSjBoldAt());
-            dto.setNttCn(sanitizeBoardContent(bbsVO.getNttCn()));
+            dto.setNttCn(EgovBoardContentSanitizer.sanitize(bbsVO.getNttCn()));
             dto.setNttSj(bbsVO.getNttSj());
+            applyDefaultNtcePeriod(bbsVO);
             dto.setNtceBgnde(bbsVO.getNtceBgnde());
             dto.setNtceEndde(bbsVO.getNtceEndde());
             if (StringUtils.isNotBlank(bbsVO.getAtchFileId())) {
@@ -467,7 +469,7 @@ public class EgovBoardServiceImpl extends EgovAbstractServiceImpl implements Ego
         }
     }
 
-    // 2026.07.13 KISA 보안취약점 조치: 무제한 재귀로 인한 StackOverflowError를 방지하기 위해
+    // 무제한 재귀로 인한 StackOverflowError를 방지하기 위해
     // 재귀 호출을 명시적 스택 기반의 반복(iterative) 처리로 변경하고, 이미 방문한 (bbsId, nttId)
     // 조합을 Set으로 추적하여 순환 참조 및 중복 처리를 차단한다.
     private void parntsItem(String bbsId, long nttId) {
@@ -548,7 +550,6 @@ public class EgovBoardServiceImpl extends EgovAbstractServiceImpl implements Ego
                 } else {
                     streamBridge.send("searchProducer-out-0", event);
                 }
-            //2026.02.28 KISA 보안취약점 조치
             } catch (Exception e) {
                 log.warn("Failed to process syncLog or send event to RabbitMQ: {}", e.getMessage());
             }
@@ -646,11 +647,17 @@ public class EgovBoardServiceImpl extends EgovAbstractServiceImpl implements Ego
         );
     }
 
-    private String sanitizeBoardContent(String html) {
-        if (html == null) {
-            return null;
+    /**
+     * 게시기간을 비우면 기간 제한 없음(등록 화면과 같은 1900-01-01 ~ 9999-12-31)으로 저장한다.
+     * 게시기간이 없는 글(NULL)은 목록의 게시기간 조건에서 빠지므로 화면을 거치지 않은 요청도 같은 기본값을 쓴다.
+     */
+    private static void applyDefaultNtcePeriod(BbsVO bbsVO) {
+        if (StringUtils.isBlank(bbsVO.getNtceBgnde())) {
+            bbsVO.setNtceBgnde("1900-01-01");
         }
-        return Jsoup.clean(html, Safelist.relaxed());
+        if (StringUtils.isBlank(bbsVO.getNtceEndde())) {
+            bbsVO.setNtceEndde("9999-12-31");
+        }
     }
 
 }

@@ -36,10 +36,10 @@ public interface EgovBbsRepository extends JpaRepository<Bbs, BbsId> {
 			"a.noticeAt, " +
 			"a.sjBoldAt, " +
 			"a.secretAt, " +
-			"CAST(COALESCE(FUNCTION('DATE_FORMAT', a.frstRegistPnttm, '%Y-%m-%d'), '') AS string), " +
+			"CAST(COALESCE(format(a.frstRegistPnttm as 'yyyy-MM-dd'), '') AS string), " +
 			"a.frstRegisterId, " +
 			"CAST(CASE WHEN b.userNm IS NOT NULL THEN b.userNm ELSE a.ntcrNm END AS string), " +
-			"CAST(COALESCE(FUNCTION('DATE_FORMAT', a.lastUpdtPnttm, '%Y-%m-%d'), '') AS string), " +
+			"CAST(COALESCE(format(a.lastUpdtPnttm as 'yyyy-MM-dd'), '') AS string), " +
 			"a.lastUpdusrId, " +
 			"c.bbsNm, " +
 			"c.bbsIntrcn, " +
@@ -78,10 +78,10 @@ public interface EgovBbsRepository extends JpaRepository<Bbs, BbsId> {
 			"a.noticeAt, " +
 			"a.sjBoldAt, " +
 			"a.secretAt, " +
-			"CAST(COALESCE(FUNCTION('DATE_FORMAT', a.frstRegistPnttm, '%Y-%m-%d'), '') AS string), " +
+			"CAST(COALESCE(format(a.frstRegistPnttm as 'yyyy-MM-dd'), '') AS string), " +
 			"a.frstRegisterId, " +
 			"CAST(CASE WHEN b.userNm IS NOT NULL THEN b.userNm ELSE a.ntcrNm END AS string), " +
-			"CAST(COALESCE(FUNCTION('DATE_FORMAT', a.lastUpdtPnttm, '%Y-%m-%d'), '') AS string), " +
+			"CAST(COALESCE(format(a.lastUpdtPnttm as 'yyyy-MM-dd'), '') AS string), " +
 			"a.lastUpdusrId, " +
 			"c.bbsNm, " +
 			"c.bbsIntrcn, " +

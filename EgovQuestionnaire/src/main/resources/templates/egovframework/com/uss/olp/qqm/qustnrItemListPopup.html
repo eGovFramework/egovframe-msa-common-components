@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comUssOlpQqm.comUssOlpQmc.title}+' '+#{title.list}"></title>
     <div th:replace="~{uss/olp/qqm/fragement/linkFragment}"></div>
 </head>
@@ -10,37 +10,39 @@
 <body th:fragment="modalContents">
 
 <form id="qestnrItemistForm" name="qestnrItemistForm">
-<input type="hidden" th:id="qustnrItemPageIndex" th:name="qustnrItemPageIndex" th:value="1"/>
+    <input th:id="qustnrItemPageIndex" th:name="qustnrItemPageIndex" th:value="1" type="hidden"/>
 </form>
 
-<div class="krds-table-wrap">
-    <table class="tbl col data">
-<!--        <caption>설문항목관리 기능을 제공하며 설문조사 참여자가 설문 참여시 설문항목 관리정보를 제공하는 컴포넌트</caption>-->
-        <colgroup>
-            <col style="width: 8%;">
-            <col style="width: 20%;">
-            <col style="width: 20%;">
-            <col style="width: 20%;">
-            <col style="width: 15%;">
-            <col style="width: 17%;">
-        </colgroup>
-        <thead>
-        <tr>
-            <th scope="col" class="text-center"><span th:text="#{table.num}"></span></th>
-            <th scope="col" class="text-center"><span th:text="#{comUssOlpQim.regist.qestnrCn}"></span></th>
-            <th scope="col" class="text-center"><span th:text="#{comUssOlpQim.regist.qestnrQesitmCn}"></span></th>
-            <th scope="col" class="text-center"><span th:text="#{comUssOlpQim.regist.iemCn}"></span></th>
-            <th scope="col" class="text-center"><span th:text="#{comUssOlpQim.regist.registerName}"></span></th>
-            <th scope="col" class="text-center"><span th:text="#{comUssOlpQim.regist.registerDate}"></span></th>
-        </tr>
-        </thead>
-        <tbody id="qustnrItem-list-container"></tbody>
-    </table>
+<div class="krds-structured-list-table egov-list-table">
+    <div class="krds-table-wrap">
+        <table class="tbl col data">
+            <colgroup>
+                <col style="width: 8%;">
+                <col style="width: 20%;">
+                <col style="width: 20%;">
+                <col style="width: 20%;">
+                <col style="width: 15%;">
+                <col style="width: 17%;">
+            </colgroup>
+            <thead>
+            <tr>
+                <th class="text-center" scope="col"><span th:text="#{table.num}"></span></th>
+                <th class="text-center" scope="col"><span th:text="#{comUssOlpQim.regist.qestnrCn}"></span></th>
+                <th class="text-center" scope="col"><span th:text="#{comUssOlpQim.regist.qestnrQesitmCn}"></span></th>
+                <th class="text-center" scope="col"><span th:text="#{comUssOlpQim.regist.iemCn}"></span></th>
+                <th class="text-center" scope="col"><span th:text="#{comUssOlpQim.regist.registerName}"></span></th>
+                <th class="text-center" scope="col"><span th:text="#{comUssOlpQim.regist.registerDate}"></span></th>
+            </tr>
+            </thead>
+            <tbody id="qustnrItem-list-container"></tbody>
+        </table>
+    </div>
 </div>
+<ul class="krds-structured-list type-full egov-list"></ul>
 
-<div id="qustnrItem-pagination-container" class="krds-pagination w-page"></div>
+<div class="krds-pagination w-page" id="qustnrItem-pagination-container"></div>
 
-<script th:inline="javascript" defer>
+<script defer th:inline="javascript">
     function escapeHtml(str) {
         if (str === null || str === undefined) return '';
         return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -61,31 +63,31 @@
             },
             body: JSON.stringify(param)
         })
-        .then(response => response.json())
-        .then(data => {
-            const qustnrIemList = data.qustnrIemList;
-            const pagination = data.pagination;
-            const paginationInfo = data.paginationInfo;
+            .then(response => response.json())
+            .then(data => {
+                const qustnrIemList = data.qustnrIemList;
+                const pagination = data.pagination;
+                const paginationInfo = data.paginationInfo;
 
-            let html = '';
-            if(qustnrIemList.length === 0){
-                html = `<tr><td colspan="6">[(#{info.nodata.msg})]</td></tr>`
-            }else {
-                qustnrIemList.forEach(function (qustnrItem, index) {
-                    const number = paginationInfo.totalRecordCount - paginationInfo.firstRecordIndex - index;
-                    html += '<tr>';
-                    html += '<td class="text-center">'+number+'</td>';
-                    html += '<td class="text-center">'+escapeHtml(qustnrItem.qustnrSj)+'</td>';
-                    html += '<td class="text-center">'+escapeHtml(qustnrItem.qestnCn)+'</td>';
-                    html += '<td class="text-center">'+escapeHtml(qustnrItem.iemCn)+'</td>';
-                    html += '<td class="text-center">'+escapeHtml(qustnrItem.userNm)+'</td>';
-                    html += '<td class="text-center">'+escapeHtml(qustnrItem.frstRegistPnttm)+'</td>';
-                    html += '</tr>';
-                });
-            }
-            document.getElementById('qustnrItem-list-container').innerHTML = html;
-            document.getElementById('qustnrItem-pagination-container').innerHTML = pagination;
-        });
+                let html = '';
+                if (qustnrIemList.length === 0) {
+                    html = `<tr><td colspan="6">[(#{info.nodata.msg})]</td></tr>`
+                } else {
+                    qustnrIemList.forEach(function (qustnrItem, index) {
+                        const number = paginationInfo.totalRecordCount - paginationInfo.firstRecordIndex - index;
+                        html += '<tr>';
+                        html += '<td class="text-center">' + number + '</td>';
+                        html += '<td class="text-center">' + escapeHtml(qustnrItem.qustnrSj) + '</td>';
+                        html += '<td class="text-center">' + escapeHtml(qustnrItem.qestnCn) + '</td>';
+                        html += '<td class="text-center">' + escapeHtml(qustnrItem.iemCn) + '</td>';
+                        html += '<td class="text-center">' + escapeHtml(qustnrItem.userNm) + '</td>';
+                        html += '<td class="text-center">' + escapeHtml(qustnrItem.frstRegistPnttm) + '</td>';
+                        html += '</tr>';
+                    });
+                }
+                document.getElementById('qustnrItem-list-container').innerHTML = html;
+                document.getElementById('qustnrItem-pagination-container').innerHTML = pagination;
+            });
     }
 
     function qustnrItemListLinkPage(pageIndex) {

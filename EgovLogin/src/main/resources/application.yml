@@ -1,11 +1,12 @@
 server:
-  port: 0 # random port
-  forward-headers-strategy: native
+  port: 0 # 랜덤 포트 (Eureka 등록)
+  forward-headers-strategy: native # Gateway X-Forwarded-For 로 클라이언트 IP 식별
 
 egov:
-  login: # 로그인 인증 제한
-    lock : true # 사용 여부 설정
-    lockCount: 5 # 인증 재시도 횟수
+  login:
+    lock: true # 로그인 제한 사용 (로그인정책 IP 제한 + 로그인 실패 잠금)
+    lockCount: 5 # 잠금 기준 실패 횟수
+    lockMinutes: 30 # 잠금 유지 시간(분), 경과 시 자동 해제
   page:
     size: 10
     unit: 10
@@ -13,49 +14,41 @@ egov:
 spring:
   application:
     name: EgovLogin
-  main:
-    allow-bean-definition-overriding: true
   config:
-    import: optional:configserver:http://localhost:8888
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
   profiles:
     active: local
+  cloud:
+    config:
+      username: ${CONFIG_SERVER_USERNAME:config}
+      password: ${CONFIG_SERVER_PASSWORD:config01} # ConfigServer Basic 인증, 운영 시 환경변수 지정
   data:
     redis:
-      host: localhost
-      port: 6379
-      password: rhdxhd12
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:redis001} # docker-compose/redis 기본값과 동일, 운영 시 환경변수 지정
 
 logging:
   level:
-    org:
-      egovframe:
-        rte: debug
-      springframework:
-        boot:
-          autoconfigure: error
-        web: debug
-    egovframework:
-      com: debug
+    org.springframework.boot.autoconfigure: error
 
 eureka:
   client:
-    register-with-eureka: true # Eureka 등록 여부
-    fetch-registry: true # Eureka 조회 여부
-    registry-fetch-interval-seconds: 5 # 클라이어트 측에서 레지스트리를 캐싱하는 시간
-    serviceUrl:
-      defaultZone: http://localhost:8761/eureka/
-    instance:
-      lease-renewal-interval-in-seconds: 3  # 기본값 30초 → 3초로 변경 (더 자주 heartbeat 전송)
-      lease-expiration-duration-in-seconds: 10  # 기본값 90초 → 10초로 변경 (서비스 제거 시간 단축)
-      instance-id: ${spring.application.name}:${spring.application.instance_id:${random.value}}
+    registry-fetch-interval-seconds: 5 # 레지스트리 갱신 주기
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    lease-renewal-interval-in-seconds: 3 # heartbeat 주기 (기본 30초)
+    lease-expiration-duration-in-seconds: 10 # 미갱신 시 제거 (기본 90초)
+    instance-id: ${spring.application.name}:${spring.application.instance_id:${random.value}}
 
 management:
   endpoints:
     access:
-      default: read-only # 기본적으로 모든 엔드포인트를 읽기 전용으로 설정
+      default: read-only # 엔드포인트 읽기 전용
     jmx:
       exposure:
-        exclude: "*" # JMX에서 모든 엔드포인트 비활성화
+        exclude: "*" # JMX 비노출
     web:
       exposure:
         include: health, info
@@ -66,32 +59,32 @@ Globals:
 org:
   egovframe:
     security:
-      loginUrl: /uat/uia/loginView                    # 로그인 페이지 URL
-      loginFailureUrl: /uat/uia/loginFailure          # 로그인 실패 시 이동 URL
-      logoutSuccessUrl: /uat/uia/loginView            # 로그아웃 후 이동 URL
-      accessDeniedUrl: /uat/uia/accessDenied          # 접근 거부 시 URL
-      dataSource: dataSource                          # 데이터소스
-      requestMatcherType: ant                         # URL 패턴 방식 (ant, regex 등)
-      hash: plaintext                                 # 비밀번호 인코딩 방식 (plaintext, md5, sha-256 등)
-      hashBase64: true                                # Base64 인코딩 여부
-      concurrentMaxSessons: 1                         # 동시 로그인 허용 수 (1이면 1개 세션만 유지)
-      concurrentExpiredUrl: /uat/uia/loginView        # 세션 만료 시 이동할 URL
-      errorIfMaximumExceeded: false                   # 초과 세션 시 예외 발생 여부
-      defaultTargetUrl: /main                         # 로그인 성공 후 이동 URL
-      alwaysUseDefaultTargetUrl: true                 # 로그인 이후 설정한 페이지로 이동하게 하는 옵션
-      sniff: false                                    # X-Content-Type-Options 설정 여부
-      xframeOptions: sameorigin                       # iframe 허용 정책 (sameorigin | deny | disable)
-      xssProtection: true                             # 브라우저 XSS 보호 활성화 여부
-      cacheControl: false                             # 캐시 방지 헤더 사용 여부
-      csrf: false                                     # CSRF 사용 여부
-      csrfAccessDeniedUrl: /uat/uia/csrfAccessDenied  # CSRF 거부 시 URL
+      loginUrl: /uat/uia/loginView # 로그인 페이지
+      loginFailureUrl: /uat/uia/loginFailure # 로그인 실패
+      logoutSuccessUrl: /uat/uia/loginView # 로그아웃 후
+      accessDeniedUrl: /uat/uia/accessDenied # 접근 거부
+      dataSource: dataSource
+      requestMatcherType: regex # URL 패턴 방식 (MSATNROLEINFO.ROLE_PTTRN 은 정규식 \A...\Z 로 저장)
+      hash: plaintext # 권한 조회 전용 (비밀번호 검증은 EgovLoginManageService 에서 BCrypt 로 수행)
+      hashBase64: true
+      concurrentMaxSessons: 1 # 동시 세션 수
+      concurrentExpiredUrl: /uat/uia/loginView # 세션 만료
+      errorIfMaximumExceeded: false
+      defaultTargetUrl: /main # 로그인 성공 후
+      alwaysUseDefaultTargetUrl: true
+      sniff: true # X-Content-Type-Options: nosniff
+      xframeOptions: deny # sameorigin | deny | disable
+      xssProtection: true
+      cacheControl: false
+      csrf: false # JSON API + SameSite=Strict 쿠키로 대응
+      csrfAccessDeniedUrl: /uat/uia/csrfAccessDenied
       jdbcUsersByUsernameQuery: >
         SELECT USER_ID, PASSWORD, 'TRUE' AS ENABLED
-        FROM COMVNUSERMASTER
+        FROM MSATNUSERINFO
         WHERE USER_ID = ?
       jdbcAuthoritiesByUsernameQuery: >
         SELECT A.SCRTY_DTRMN_TRGET_ID USER_ID, A.AUTHOR_CODE AUTHORITY
-        FROM MSATNEMPLYRSCRTYESTBS A, COMVNUSERMASTER B WHERE
+        FROM MSATNEMPLYRSCRTYESTBS A, MSATNUSERINFO B WHERE
         A.SCRTY_DTRMN_TRGET_ID = B.ESNTL_ID AND B.USER_ID = ?
       jdbcMapClass: org.egovframe.boot.security.userdetails.DefaultMapUserDetailsMapping
       sqlRolesAndUrl: >
@@ -102,4 +95,4 @@ org:
       sqlHierarchicalRoles: >
         SELECT A.CHLDRN_ROLE AS CHILD, A.PARNTS_ROLE PARENT
         FROM MSATNROLES_HIERARCHY A LEFT JOIN MSATNROLES_HIERARCHY B ON (A.CHLDRN_ROLE = B.PARNTS_ROLE)
-      permitAllList: /css/**, /img/**, /js/**, /uat/**   # 인증 제외 경로
+      permitAllList: /css/**, /img/**, /js/**, /uat/** # 인증 제외 경로

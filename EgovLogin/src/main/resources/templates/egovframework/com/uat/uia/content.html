@@ -1,62 +1,74 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comUatUia.title}"></title>
     <div th:replace="~{uat/uia/fragment/linkFragment}"></div>
 </head>
 
 <body>
-<div id="container">
-    <nav class="krds-breadcrumb-wrap" aria-label="브레드크럼" id="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="home"><a href="/" class="txt" th:text="#{comCmm.home.title}"></a></li>
-            <li th:text="#{comCmm.uat.title}"></li>
-        </ol>
-    </nav>
-
-    <h2 class="heading-large"><span th:text="#{comUatUia.title}"></span></h2>
-
-    <div id="contentArea">
-        <strong class="sec-tit" id="userName"></strong><span class="loginInfoText"></span>
-        <button type="button" class="krds-btn medium" th:text="#{comUatUia.unitContent.3}" th:onclick="logout()"></button>
-    </div>
-
-    <input type="hidden" id="userInfo" name="userInfo" th:value="${loginVO != null ? loginVO.userInfo : ''}"/>
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
 </div>
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
 
-<script th:inline="javascript" defer>
-    document.addEventListener('DOMContentLoaded', function() {
-        let userName = document.getElementById('userName');
-        let userInfo = document.getElementById("userInfo").value;
-        let loginInfoText = '[(#{comUatUia.unitContent.2})]';
-        userName.innerText = userInfo;
-        document.querySelector('.loginInfoText').innerText = loginInfoText;
-    });
+                        <div id="container">
+                            <nav aria-label="브레드크럼" class="krds-breadcrumb-wrap" id="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="home"><a class="txt" href="/" th:text="#{comCmm.home.title}"></a></li>
+                                    <li th:text="#{comCmm.uat.title}"></li>
+                                </ol>
+                            </nav>
+                            <h1 class="h-tit"><span th:text="#{comUatUia.title}"></span></h1>
+                            <div id="contentArea">
+                                <strong class="sec-tit" id="userName"></strong><span class="loginInfoText"></span>
+                                <button class="krds-btn medium" th:onclick="logout()" th:text="#{comUatUia.unitContent.3}"
+                                        type="button"></button>
+                            </div>
+                            <input id="userInfo" name="userInfo" th:value="${loginVO != null ? loginVO.userInfo : ''}"
+                                   type="hidden"/>
+                        </div>
 
-    function logout() {
-        fetch('/uat/uia/actionLogout', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            }
-        })
-        .then(response => response.json())
-        .then(response => {
-            if (response.status === 'success') {
-                loginView();
-            } else {
-                alert(response.errors);
-                location.reload();
-            }
-        });
-    }
+                        <script defer th:inline="javascript">
+                            (function () {
+                                let userName = document.getElementById('userName');
+                                let userInfo = document.getElementById("userInfo").value;
+                                let loginInfoText = ' [(#{comUatUia.unitContent.2})]';
+                                userName.innerText = userInfo;
+                                document.querySelector('.loginInfoText').innerText = loginInfoText;
+                            })();
 
-    function loginView() {
-        window.location.href = '/uat/uia/loginView';
-    }
-</script>
+                            // 로그아웃: Redis 토큰 폐기 및 토큰 쿠키 삭제 (MSA Gateway JWT)
+                            function logout() {
+                                fetch('/uat/uia/actionLogout', {method: 'POST'})
+                                    .then(response => response.json())
+                                    .then(response => {
+                                        if (response.status !== 'success') {
+                                            alert(response.error);
+                                        }
+                                        window.location.href = '/uat/uia/loginView';
+                                    });
+                            }
+                        </script>
 
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
 </body>
 </html>

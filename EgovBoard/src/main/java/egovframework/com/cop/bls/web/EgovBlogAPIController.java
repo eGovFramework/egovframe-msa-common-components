@@ -1,5 +1,7 @@
 package egovframework.com.cop.bls.web;
 
+import egovframework.com.security.ownership.OwnerCheck;
+
 import egovframework.com.cop.bls.service.BlogDTO;
 import egovframework.com.cop.bls.service.BlogVO;
 import egovframework.com.cop.bls.service.EgovBlogService;
@@ -104,6 +106,7 @@ public class EgovBlogAPIController {
     }
 
     @PostMapping(value="/blogUpdate")
+    @OwnerCheck("blog")
     public ResponseEntity<?> blogUpdate(@Valid @ModelAttribute BlogVO blogVO, BindingResult bindingResult, HttpServletRequest request) {
         if (bindingResult.hasErrors()) {
             Map<String, String> errors = new HashMap<>();

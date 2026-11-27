@@ -1,32 +1,36 @@
+# 전 서비스 공통 local 프로파일 설정 (비밀값은 환경변수 우선, 기본값은 로컬 개발용)
 datasource:
-  driver-class-name: com.mysql.cj.jdbc.Driver
-  url: jdbc:mysql://localhost:3306/com
-  username: com
-  password: com01
+  # 기본: ConfigServer 에 내장된 공유 HSQLDB 서버. MySQL 사용 시 DB_DRIVER=com.mysql.cj.jdbc.Driver,
+  # DB_URL=jdbc:mysql://localhost:3306/com?connectionCollation=utf8mb4_unicode_ci 지정
+  driver-class-name: ${DB_DRIVER:org.hsqldb.jdbc.JDBCDriver}
+  url: ${DB_URL:jdbc:hsqldb:hsql://localhost:9001/com}
+  username: ${DB_USERNAME:com}
+  password: ${DB_PASSWORD:com01}
   hikari:
-    maximum-pool-size: 20 # 각 서비스의 최대 연결 수 제한
-    connection-timeout: 20000 # 연결을 얻기 위한 최대 대기 시간 (밀리초)
-    idle-timeout: 30000 # 유휴 상태에서 연결을 유지할 시간 (밀리초)
-    minimum-idle: 5 # 유휴 상태로 유지할 연결 수
-    max-lifetime: 1800000 # 연결의 최대 수명 (밀리초)
+    maximum-pool-size: 20
+    connection-timeout: 20000 # ms
+    idle-timeout: 30000 # ms
+    minimum-idle: 5
+    max-lifetime: 1800000 # ms
 
 jpa:
   hibernate:
     ddl-auto: none
   open-in-view: false
-  show-sql: true
+  show-sql: false
   properties:
     hibernate:
       format_sql: true
 
 token:
-  accessSecret: "7FB814B9D7FFB3D675EF1F525C1D61B254227B3B0A771DDDBDFE4112A1F42F66" # sha256(egovframework)
-  refreshSecret: "C8A1E0F3B2D9475E6A1C0B9F8E7D6C5B4A39281706152433445566778899AABB" # sha256(egovframework-refresh) — access와 분리
-  accessExpiration: 7200000 # TTL (millisecond, 2 Hour)
-  refreshExpiration: 86400000 # TTL (millisecond, 1 Day)
+  accessSecret: ${JWT_ACCESS_SECRET:7FB814B9D7FFB3D675EF1F525C1D61B254227B3B0A771DDDBDFE4112A1F42F66} # Base64, 256bit 이상
+  refreshSecret: ${JWT_REFRESH_SECRET:C8A1E0F3B2D9475E6A1C0B9F8E7D6C5B4A39281706152433445566778899AABB} # accessSecret 과 분리
+  accessExpiration: 7200000 # ms (2시간)
+  refreshExpiration: 86400000 # ms (1일)
+  cookieSecure: ${TOKEN_COOKIE_SECURE:true} # HTTPS 전용 쿠키 (localhost 는 브라우저가 보안 컨텍스트로 취급)
 
 gateway:
-  internalSecret: "7FB814B9D7FFB3D675EF1F525C1D61B254227B3B0A771DDDBDFE4112A1F42F66" # Gateway-Downstream HMAC. 운영 시 token.accessSecret과 분리 권장
+  internalSecret: ${GATEWAY_INTERNAL_SECRET:ChCzomPeUoluC7dwJal0SZxVZIXDtZPfHRqFaRisCYI=} # Gateway→서비스 HMAC 서명키 (JWT 키와 분리)
 
 org:
   egovframe:
@@ -34,3 +38,8 @@ org:
       algorithm: SHA-256
       algorithmKey: ${EGOV_CRYPTO_ALGORITHM_KEY:egovframe}
       algorithmKeyHash: ${EGOV_CRYPTO_ALGORITHM_KEY_HASH:gdyYs/IZqY86VcWhT8emCYfqY1ahw2vtLG+/FzNqtrQ=}
+
+logging:
+  level:
+    egovframework.com: debug
+    org.egovframe.rte: debug

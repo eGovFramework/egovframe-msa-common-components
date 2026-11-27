@@ -12,7 +12,8 @@ Ckeditor를 이용해 editor 형태로 게시글을 작성하거나 파일첨부
 | **포트** | `0`(랜덤). **Gateway** `http://localhost:9000/cop/...` |
 | **Config Server** | 사용 |
 | **Eureka** | 등록 |
-| **부가 인프라** | OpenSearch 연동 시 **RabbitMQ**(`application.yml`) — `EgovSearch` 와 이벤트 연동 |
+| **DB** | JPA·QueryDSL (Config Server 의 datasource 설정, 기본 내장 HSQLDB, MySQL 선택) |
+| **부가 인프라** | OpenSearch 연동 시(`opensearch.synclog.enabled: true`) **RabbitMQ**(`spring.rabbitmq`, `RABBITMQ_*`) — 바인딩 `searchProducer-out-0` → `board-topic` 으로 `EgovSearch` 와 이벤트 연동 (RabbitMQ health 체크 비활성) |
 
 ## 프로젝트 구성
 
@@ -29,6 +30,7 @@ Ckeditor를 이용해 editor 형태로 게시글을 작성하거나 파일첨부
     │   │       │  ├ bls
     │   │       │  ├ brd
     │   │       │  └ cmy
+    │   │       ├ security
     │   │       └ EgovBoardApplication
     │   │
     │   └ resources
@@ -43,10 +45,10 @@ Ckeditor를 이용해 editor 형태로 게시글을 작성하거나 파일첨부
     └ pom.xml
 ```
 
-- 게시판 관리(`/com/cop/bbs`) : 통합게시판, 방명록 등의 게시판을 생성하고 등록된 게시판들에 대하여 관련된 속성정보를 관리
-- 블로그 관리(`/com/cop/bls`) : 블로그게시판을 생성하고 등록된 게시판들에 대하여 관련된 속성정보를 관리
-- 게시글 관리(`/com/cop/brd`) : 사용자 간의 정보공유를 위해 공통으로 사용되는 게시판을 관리할 수 있도록 게시물을 등록하고 등록된 게시물의 목록을 조회할 수 있는 기능
-- 커뮤니티 관리(`/com/cop/cmy`) : 커뮤니티를 생성하고 등록된 커뮤니티들에 대하여 관련된 속성정보를 관리
+- 게시판 관리(`/cop/bbs`) : 통합게시판, 방명록 등의 게시판을 생성하고 등록된 게시판들에 대하여 관련된 속성정보를 관리
+- 블로그 관리(`/cop/bls`) : 블로그게시판을 생성하고 등록된 게시판들에 대하여 관련된 속성정보를 관리
+- 게시글 관리(`/cop/brd`) : 사용자 간의 정보공유를 위해 공통으로 사용되는 게시판을 관리할 수 있도록 게시물을 등록하고 등록된 게시물의 목록을 조회할 수 있는 기능
+- 커뮤니티 관리(`/cop/cmy`) : 커뮤니티를 생성하고 등록된 커뮤니티들에 대하여 관련된 속성정보를 관리
 
 ## 화면 구성
 
@@ -131,8 +133,8 @@ Ckeditor를 이용해 editor 형태로 게시글을 작성하거나 파일첨부
 - 게시글 내용(Ckeditor)
   ![bbs_editor](https://github.com/user-attachments/assets/a32876e1-0b2d-4cb9-a2df-c9591095b9a1)   
   - Ckeditor5 사용
-  - resources/static 하위 ckedtior 항목은 ckeditor에서 제공한 코드
-  - js/ckEditor_simple-main.js를 이용해 Ckeditor 설정
+  - resources/static 하위 `ckeditor5` 항목은 ckeditor에서 제공한 코드 (`/cop/{bbs,bls,brd,cmy}/ckeditor5_simple/**` 경로로 제공, `EgovBoardWeb`)
+  - `static/js/ckEditor-main.js`를 이용해 Ckeditor 설정
       ``` javascript
           const EditorConfig = {
         	toolbar: {
@@ -285,12 +287,19 @@ Ckeditor를 이용해 editor 형태로 게시글을 작성하거나 파일첨부
                       return response;
                   }
           
-                  String newFileName = getFileName(uploadFile);
+                  String newFileName = getFileName(uploadFile); // UUID + 소문자 확장자 (원본 파일명 미사용)
           
                   // 파일 확장자 검사
                   if (!isValidImageFile(newFileName)) {
                       response.put("uploaded", 0);
                       response.put("error", "Invalid file type.");
+                      return response;
+                  }
+          
+                  // 실제 파일 콘텐츠(매직바이트)를 디코딩해 진짜 이미지인지 검증 (확장자 위조 방지)
+                  if (!isActuallyImage(uploadFile)) {
+                      response.put("uploaded", 0);
+                      response.put("error", "Invalid file content.");
                       return response;
                   }
           
@@ -308,11 +317,12 @@ Ckeditor를 이용해 editor 형태로 게시글을 작성하거나 파일첨부
             확장자 및 업로드 경로, 최대 파일 크기 설정 가능          
             ```yml
               file:
-              ck:
-                upload-dir: ${user.home}/upload/ckeditor
-                allowed-extensions: jpg,jpeg,gif,bmp,png
-              max-file-size: 1048576
+                ck:
+                  upload-dir: ${user.home}/upload/ckeditor
+                  allowed-extensions: jpg,jpeg,gif,bmp,png
+                max-file-size: 1048576
             ```
+          - 업로드된 이미지는 `GET /cop/brd/ckeditor/{filename}` 으로 제공된다 (업로드 경로 밖 접근 차단, `X-Content-Type-Options: nosniff`)
         
         
   
@@ -324,18 +334,20 @@ Ckeditor를 이용해 editor 형태로 게시글을 작성하거나 파일첨부
 
   ```yml
   file:
-  board:
-    upload-dir: ${user.home}/upload/board
-    allowed-extensions: jpg,jpeg,gif,bmp,png,pdf
-  max-file-size: 1048576
+    board:
+      upload-dir: ${user.home}/upload/board
+      allowed-extensions: jpg,jpeg,gif,bmp,png,pdf
+    max-file-size: 1048576
   ```
 
 ## 유의사항
 
 - 본 모듈 `pom.xml` 기준 **Java 17**.
+- 게시판·블로그·커뮤니티·게시글 리소스는 등록자만 수정·삭제할 수 있다 (`EgovBoardOwnership`).
 
-게시글 등록/수정 시 EgovSearch에서 사용할 수 있는 데이터를 함께 등록할 수 있다.   
-EgovSearch 서비스 이용이 가능한 상태여야하므로 사용 방법은 EgovSearch의 ReadMe를 참조.
+게시글 등록/수정 시 EgovSearch에서 사용할 수 있는 데이터를 RabbitMQ 로 함께 전송할 수 있다.   
+`application.yml` 의 `opensearch.synclog.enabled`(기본 `false`)를 `true` 로 한 경우에만 연동 이력을 `COMTNBBSSYNCLOG` 테이블에 `P`(미처리)로 남기고 커밋 후 이벤트를 전송하며, 실패·미처리 건은 EgovSearch 의 `/ext/ops/reprocess/{syncSttusCode}` 로 재처리한다.   
+EgovSearch 서비스 이용이 가능한 상태여야하므로 사용 방법은 [EgovSearch의 ReadMe](../EgovSearch/README.md)를 참조.
 
 ## 참조
 

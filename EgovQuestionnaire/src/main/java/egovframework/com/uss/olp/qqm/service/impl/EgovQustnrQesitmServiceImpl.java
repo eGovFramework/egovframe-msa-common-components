@@ -122,15 +122,10 @@ public class EgovQustnrQesitmServiceImpl extends EgovAbstractServiceImpl impleme
 
     @Override
     public QustnrQesitmDTO detail(QustnrQesitmVO qustnrQesitmVO, Map<String, String> userInfo) {
-        QustnrQesitmId qustnrQesitmId = new QustnrQesitmId();
-        qustnrQesitmId.setQustnrTmplatId(qustnrQesitmVO.getQustnrTmplatId());
-        qustnrQesitmId.setQestnrId(qustnrQesitmVO.getQestnrId());
-        qustnrQesitmId.setQustnrQesitmId(qustnrQesitmVO.getQustnrQesitmId());
-        QustnrQesitm question = repository.findById(qustnrQesitmId).orElse(null);
-        if (question == null) {
-            return null;
+        // 목록 화면은 문항ID 만 전달하므로 문항ID 로 조회한다. 상세 조회·수정·삭제는 등록자만 가능하다(assertOwner).
+        if (userInfo == null || ObjectUtils.isEmpty(userInfo.get("uniqId"))) {
+            throw new IllegalStateException("인증 정보가 없습니다.");
         }
-        assertOwner(question.getFrstRegisterId(), userInfo);
 
         QQustnrQesitm qustnrQesitm = QQustnrQesitm.qustnrQesitm;
         QQestnrInfo qestnrInfo = QQestnrInfo.qestnrInfo;
@@ -138,8 +133,12 @@ public class EgovQustnrQesitmServiceImpl extends EgovAbstractServiceImpl impleme
         QCmmnDetailCode cmmnDetailCode = QCmmnDetailCode.cmmnDetailCode;
 
         Tuple tuple = qustnrQesitmQuery().where(qustnrQesitm.qustnrQesitmId.qustnrQesitmId.eq(qustnrQesitmVO.getQustnrQesitmId())).fetchOne();
+        if (tuple == null) {
+            return null;
+        }
 
         QustnrQesitm qqm = tuple.get(qustnrQesitm);
+        assertOwner(Objects.requireNonNull(qqm).getFrstRegisterId(), userInfo);
         QestnrInfo qe = tuple.get(qestnrInfo);
         UserMaster user = tuple.get(userMaster);
         CmmnDetailCode code = tuple.get(cmmnDetailCode);
@@ -180,7 +179,6 @@ public class EgovQustnrQesitmServiceImpl extends EgovAbstractServiceImpl impleme
             qustnrQesitm.setLastUpdusrId(userInfo.get("uniqId"));
 
             return EgovQustnrQesitmUtility.qustnrQesitmEntityToVO(repository.save(qustnrQesitm));
-        //2026.02.28 KISA 보안취약점 조치
         } catch (FdlException ex) {
             leaveaTrace("fail.common.insert");
             return null;
@@ -304,7 +302,6 @@ public class EgovQustnrQesitmServiceImpl extends EgovAbstractServiceImpl impleme
         if (ObjectUtils.isEmpty(uniqId)) {
             throw new IllegalStateException("인증 정보가 없습니다.");
         }
-        // 2026.07.13 KISA 보안취약점 조치
         if (!Objects.equals(uniqId, frstRegisterId)) {
             throw new IllegalStateException("권한이 없습니다.");
         }

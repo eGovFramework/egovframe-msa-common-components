@@ -24,9 +24,9 @@ class EgovQustnrRespondInfoServiceImplTest {
 
     @Test
     void listReturnsSeparateSexAndOccupationCodeNames() {
-        String templateId = "TEST_CODE_ALIAS";
-        String questionnaireId = "TEST_CODE_ALIAS";
-        String respondentId = "TEST_CODE_ALIAS";
+        String templateId = "TEST_CODE_ALIAS_0001"; // CHAR(20) 컬럼: 길이를 맞춰 DB(공백 채움) 차이 없이 비교
+        String questionnaireId = "TEST_CODE_ALIAS_0001";
+        String respondentId = "TEST_CODE_ALIAS_0001";
         jdbcTemplate.update("INSERT INTO COMTNQUSTNRTMPLAT "
                 + "(QUSTNR_TMPLAT_ID, QUSTNR_TMPLAT_TY) VALUES (?, ?)", templateId, "1");
         jdbcTemplate.update("INSERT INTO COMTNQESTNRINFO "

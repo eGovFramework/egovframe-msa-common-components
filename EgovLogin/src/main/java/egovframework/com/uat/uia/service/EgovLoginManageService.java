@@ -6,8 +6,10 @@ public interface EgovLoginManageService {
 
     LoginPolicyVO loginPolicy(LoginPolicyVO loginPolicyVO);
 
-    LoginIncorrectVO loginIncorrectList(LoginVO loginVO);
+    boolean isLocked(LoginVO loginVO, int lockCount);
 
-    String loginIncorrectProcess(LoginVO loginVO, LoginIncorrectVO loginIncorrectVO, String lockCount);
+    boolean recordLoginFailure(LoginVO loginVO, int lockCount);
+
+    void clearLoginFailure(LoginVO loginVO);
 
 }
