@@ -208,13 +208,14 @@ public class EgovQustnrTmplatServiceImpl extends EgovAbstractServiceImpl impleme
 
     @Override
     public byte[] getImage(String qustnrTmplatId, Map<String, String> userInfo) {
+        // 템플릿 이미지는 전체 사용자에게 보이는 목록 화면에서 함께 조회되므로 등록자 확인 대신 로그인 여부만 확인한다.
+        String uniqId = userInfo != null ? userInfo.get("uniqId") : null;
+        if (ObjectUtils.isEmpty(uniqId)) {
+            throw new IllegalStateException("인증 정보가 없습니다.");
+        }
         return repository.findById(qustnrTmplatId)
-                .map(template -> {
-                    // 템플릿 이미지도 등록자만 조회할 수 있다.
-                    assertOwner(template.getFrstRegisterId(), userInfo);
-                    return template.getQustnrTmplatImageInfo();
-                })
-                .orElseThrow(() -> new IllegalStateException("권한이 없습니다."));
+                .map(QustnrTmplat::getQustnrTmplatImageInfo)
+                .orElseThrow(() -> new IllegalStateException("템플릿을 찾을 수 없습니다."));
     }
 
     private QustnrTmplat updateItem(QustnrTmplat qustnrTmplat, QustnrTmplatVO qustnrTmplatVO, String uniqId) throws IOException {

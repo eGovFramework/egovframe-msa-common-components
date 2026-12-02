@@ -151,24 +151,19 @@ public class EgovLoginManageAPIController {
     public Map<String, Object> loginIncorrect(LoginVO loginVO, HttpServletRequest request) {
         Map<String, Object> message = new HashMap<>();
 
-        // 로그인 제한 기능(egov.login.lock)을 쓰지 않으면 접속 IP 제한·계정 잠금 모두 적용하지 않는다.
-        if (!Boolean.parseBoolean(this.lock)) {
-            return message;
-        }
-
-        // 접속 IP 제한: 정책(LMTT_AT=Y)에 등록된 IP 에서의 접근 차단
+        // 접속 IP 제한: 정책(LMTT_AT=Y)에 등록된 IP 이외 접근 차단
         LoginPolicyVO loginPolicyVO = new LoginPolicyVO();
         loginPolicyVO.setEmployerId(loginVO.getUserId());
         loginPolicyVO = service.loginPolicy(loginPolicyVO);
         if (!ObjectUtils.isEmpty(loginPolicyVO) && "Y".equals(loginPolicyVO.getLmttAt())
-                && request.getRemoteAddr().equals(loginPolicyVO.getIpInfo())) {
+                && !request.getRemoteAddr().equals(loginPolicyVO.getIpInfo())) {
             message.put("status", "loginFailure");
             message.put("errors", messageSource.getMessage("fail.common.login.ip", null, request.getLocale()));
             return message;
         }
 
         // 잠긴 계정은 비밀번호 일치 여부와 무관하게 차단 (잠금 우회 방지)
-        if (service.isLocked(loginVO, Integer.parseInt(lockCount))) {
+        if (Boolean.parseBoolean(this.lock) && service.isLocked(loginVO, Integer.parseInt(lockCount))) {
             return lockedMessage(request);
         }
         return message;

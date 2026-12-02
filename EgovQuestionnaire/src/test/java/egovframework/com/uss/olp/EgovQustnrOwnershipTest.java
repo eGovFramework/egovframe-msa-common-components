@@ -78,9 +78,11 @@ class EgovQustnrOwnershipTest {
 
         assertThatThrownBy(() -> qustnrTmplatService.detail(qustnrTmplatVO, other))
                 .isInstanceOf(IllegalStateException.class).hasMessageContaining("권한");
-        assertThatThrownBy(() -> qustnrTmplatService.getImage(TMPLAT_ID, other))
-                .isInstanceOf(IllegalStateException.class).hasMessageContaining("권한");
         assertThat(qustnrTmplatService.detail(qustnrTmplatVO, Map.of("uniqId", OWNER))).isNotNull();
+        // 템플릿 이미지는 목록 화면에 함께 표시되므로 로그인 사용자면 조회할 수 있다.
+        assertThat(qustnrTmplatService.getImage(TMPLAT_ID, other)).isNotEmpty();
+        assertThatThrownBy(() -> qustnrTmplatService.getImage(TMPLAT_ID, Map.of()))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("인증");
     }
 
     @Test

@@ -4,7 +4,7 @@ server:
 
 egov:
   login:
-    lock: true # 로그인 제한 사용 (로그인정책 IP 제한 + 로그인 실패 잠금)
+    lock: true # 로그인 실패 잠금 사용
     lockCount: 5 # 잠금 기준 실패 횟수
     lockMinutes: 30 # 잠금 유지 시간(분), 경과 시 자동 해제
   page:
