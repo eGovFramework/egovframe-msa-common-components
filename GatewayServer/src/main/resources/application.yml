@@ -1,5 +1,8 @@
 server:
   port: 9000
+  # 게이트웨이는 클라이언트가 보낸 X-Forwarded-*로 자기 접속 주소를 바꾸지 않는다(X-Forwarded-For 위조 방지).
+  # Spring Boot는 Kubernetes·Cloud Foundry에서 이 값의 기본을 native로 바꾸므로 명시한다.
+  forward-headers-strategy: none
 
 spring:
   application:
@@ -15,6 +18,17 @@ spring:
     gateway:
       server:
         webflux:
+          # 클라이언트 IP 전달(EgovLogin 로그인 정책의 접속 IP 제한 등). trusted-proxies가 없으면 게이트웨이가
+          # X-Forwarded-* 헤더를 지워 서비스는 게이트웨이 IP만 본다. 이 값과 맞지 않는 주소는 X-Forwarded-For에서 빠지므로
+          # 클라이언트 주소를 남기려면 모든 주소를 신뢰한다(.*).
+          # - 게이트웨이가 클라이언트를 직접 받는 구성(기본): for-append=false. 클라이언트가 보낸 X-Forwarded-For를 버리고
+          #   실제 접속 주소로 덮어쓴다(위조 방지). EgovLogin 설정은 바꾸지 않아도 된다.
+          # - 앞단에 로드밸런서·리버스 프록시가 있는 구성: GATEWAY_FORWARDED_FOR_APPEND=true로 앞단이 넣은 값 뒤에 덧붙이고,
+          #   EgovLogin의 SERVER_TOMCAT_REMOTEIP_INTERNALPROXIES를 게이트웨이와 앞단 프록시 주소로 좁힌다
+          #   (기본값은 사설 대역 전체라 사설 IP 사용자가 X-Forwarded-For를 위조할 수 있다).
+          trusted-proxies: ${GATEWAY_TRUSTED_PROXIES:.*}
+          x-forwarded:
+            for-append: ${GATEWAY_FORWARDED_FOR_APPEND:false}
           default-filters:
             - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials
             - PreserveHostHeader # Thymeleaf URL 생성용 원본 Host 유지
