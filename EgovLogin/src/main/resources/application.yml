@@ -1,6 +1,9 @@
 server:
   port: 0 # 랜덤 포트 (Eureka 등록)
   forward-headers-strategy: native # Gateway X-Forwarded-For 로 클라이언트 IP 식별
+  # X-Forwarded-For를 믿는 프록시(정규식)는 server.tomcat.remoteip.internal-proxies(환경변수 SERVER_TOMCAT_REMOTEIP_INTERNALPROXIES)다.
+  # 기본값은 사설 대역 전체(10/8, 172.16/12, 192.168/16, 127/8 등)로, 게이트웨이가 클라이언트를 직접 받는 구성은 그대로 둔다.
+  # 게이트웨이 앞에 로드밸런서·리버스 프록시를 두고 GATEWAY_FORWARDED_FOR_APPEND=true로 쓰면 게이트웨이와 앞단 프록시 주소로 좁힌다.
 
 egov:
   login:
