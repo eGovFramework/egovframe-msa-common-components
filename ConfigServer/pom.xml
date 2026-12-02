@@ -24,6 +24,11 @@
         </license>
     </licenses>
 
+    <properties>
+        <!-- Parent 의 httpclient5 5.6.x 는 httpcore5 5.4+ 필요, Boot 기본 5.3.x 와 불일치 -->
+        <httpcore5.version>5.4.4</httpcore5.version>
+    </properties>
+
     <repositories>
         <repository>
             <id>egovframe</id>

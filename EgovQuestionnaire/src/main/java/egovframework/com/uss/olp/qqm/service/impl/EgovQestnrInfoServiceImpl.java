@@ -103,7 +103,9 @@ public class EgovQestnrInfoServiceImpl extends EgovAbstractServiceImpl implement
         QCmmnDetailCode cmmnDetailCode = QCmmnDetailCode.cmmnDetailCode;
 
         Tuple tuple = qestnrInfoQuery(qustnrQesitmVO.getQustnrTmplatId(), qustnrQesitmVO.getQestnrId())
-                .where(qestnrInfo.qestnrInfoId.qustnrTmplatId.eq(qustnrQesitmVO.getQustnrTmplatId()))
+                // 한 템플릿에 설문지가 여러 건일 수 있으므로 설문지ID 까지 지정해 단건으로 조회한다.
+                .where(qestnrInfo.qestnrInfoId.qustnrTmplatId.eq(qustnrQesitmVO.getQustnrTmplatId())
+                        .and(qestnrInfo.qestnrInfoId.qestnrId.eq(qustnrQesitmVO.getQestnrId())))
                 .fetchOne();
         if (tuple == null) return null;
 

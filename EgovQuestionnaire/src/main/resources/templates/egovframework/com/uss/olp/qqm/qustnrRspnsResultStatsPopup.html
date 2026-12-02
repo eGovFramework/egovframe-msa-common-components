@@ -66,7 +66,12 @@
             },
             body: JSON.stringify(param)
         })
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                return response.json();
+            })
             .then(response => {
                 const qestnrInfo = response.qestnrInfo;
                 document.getElementById('qustnrSj').textContent = qestnrInfo.qustnrSj;
@@ -82,6 +87,9 @@
 
                 let html = '';
 
+                if (qustnrQesitmList.length === 0) {
+                    html = `<p class="text-center">[(#{info.nodata.msg})]</p>`;
+                }
                 qustnrQesitmList.forEach(function (qustnrQesitm, index) {
                     const number = index + 1;
                     html += '<table class="tbl col data">';
@@ -89,50 +97,51 @@
                     html += '<thead><tr><th colspan="4">' + number + '. ' + escapeHtml(qustnrQesitm.qestnCn) + '</th></tr></thead>';
                     html += '<tbody>';
 
-                    if (qustnrIemList.length === 0) {
-                        html = `<tr><td colspan="6">[(#{info.nodata.msg})]</td></tr>`
-                    } else {
-                        qustnrIemList.forEach(function (qustnrIem) {
-                            if (qustnrQesitm.qustnrQesitmId === qustnrIem.qustnrQesitmId) {
-                                qustnrRspnsResultMCStats.forEach(function (qustnrRspnsResultMC) {
-                                    if (qustnrIem.qustnrIemId === qustnrRspnsResultMC.qustnrIemId) {
-                                        if (qustnrRspnsResultMC.qustnrIemIdCount !== 0) {
-                                            html += '<tr>';
-                                            html += '<th scope="row" style="width: 30%">' + escapeHtml(qustnrRspnsResultMC.iemCn) + '</th>';
-                                            html += '<td style="width: 40%">';
-                                            html += '<span class="g_bar">';
-                                            html += '<span style="width: ' + qustnrRspnsResultMC.qustnrIemIdPercent + '%; display: block; background-color: #1D56BC; height:1rem;"></span>';
-                                            html += '</span>';
-                                            html += '</td>';
-                                            html += '<td style="text-align: center; width: 30%">' + qustnrRspnsResultMC.qustnrIemIdPercent + '%</td>';
-                                            html += '</tr>';
-                                        } else {
-                                            html += '<tr>';
-                                            html += '<th scope="row" style="width: 30%">' + escapeHtml(qustnrRspnsResultMC.iemCn) + '</th>';
-                                            html += '<td style="width: 40%">';
-                                            html += '<span class="g_bar">';
-                                            html += '<span style="width: ' + qustnrRspnsResultMC.qustnrIemIdCount + '%; display: block; background-color: #1D56BC; height:1rem;"></span>';
-                                            html += '</span>';
-                                            html += '</td>';
-                                            html += '<td style="text-align: center; width: 30%">' + qustnrRspnsResultMC.qustnrIemIdCount + '%</td>';
-                                            html += '</tr>';
-                                        }
+                    qustnrIemList.forEach(function (qustnrIem) {
+                        if (qustnrQesitm.qustnrQesitmId === qustnrIem.qustnrQesitmId) {
+                            qustnrRspnsResultMCStats.forEach(function (qustnrRspnsResultMC) {
+                                if (qustnrIem.qustnrIemId === qustnrRspnsResultMC.qustnrIemId) {
+                                    if (qustnrRspnsResultMC.qustnrIemIdCount !== 0) {
+                                        html += '<tr>';
+                                        html += '<th scope="row" style="width: 30%">' + escapeHtml(qustnrRspnsResultMC.iemCn) + '</th>';
+                                        html += '<td style="width: 40%">';
+                                        html += '<span class="g_bar">';
+                                        html += '<span style="width: ' + qustnrRspnsResultMC.qustnrIemIdPercent + '%; display: block; background-color: #1D56BC; height:1rem;"></span>';
+                                        html += '</span>';
+                                        html += '</td>';
+                                        html += '<td style="text-align: center; width: 30%">' + qustnrRspnsResultMC.qustnrIemIdPercent + '%</td>';
+                                        html += '</tr>';
+                                    } else {
+                                        html += '<tr>';
+                                        html += '<th scope="row" style="width: 30%">' + escapeHtml(qustnrRspnsResultMC.iemCn) + '</th>';
+                                        html += '<td style="width: 40%">';
+                                        html += '<span class="g_bar">';
+                                        html += '<span style="width: ' + qustnrRspnsResultMC.qustnrIemIdCount + '%; display: block; background-color: #1D56BC; height:1rem;"></span>';
+                                        html += '</span>';
+                                        html += '</td>';
+                                        html += '<td style="text-align: center; width: 30%">' + qustnrRspnsResultMC.qustnrIemIdCount + '%</td>';
+                                        html += '</tr>';
                                     }
-                                });
-                            }
-                        });
+                                }
+                            });
+                        }
+                    });
 
-                        qustnrRspnsResultESStats.forEach(function (qustnrRspnsResultES) {
-                            if (qustnrQesitm.qustnrQesitmId === qustnrRspnsResultES.qustnrQesitmId) {
-                                html += '<tr>';
-                                html += '<th scope="row" colspan="4" style="width: 100%">' + escapeHtml(qustnrRspnsResultES.respondAnswerCn) + '</th>';
-                                html += '</tr>';
-                            }
-                        });
-                    }
+                    qustnrRspnsResultESStats.forEach(function (qustnrRspnsResultES) {
+                        if (qustnrQesitm.qustnrQesitmId === qustnrRspnsResultES.qustnrQesitmId) {
+                            html += '<tr>';
+                            html += '<th scope="row" colspan="4" style="width: 100%">' + escapeHtml(qustnrRspnsResultES.respondAnswerCn) + '</th>';
+                            html += '</tr>';
+                        }
+                    });
                     html += '</tbody></table>';
                 });
                 document.getElementById('qustnrResult').innerHTML = html;
+            })
+            .catch(error => {
+                console.error('Failed to load survey statistics:', error);
+                document.getElementById('qustnrResult').innerHTML =
+                    '<p class="text-center">[(#{fail.request.msg})]</p>';
             });
     }
 </script>

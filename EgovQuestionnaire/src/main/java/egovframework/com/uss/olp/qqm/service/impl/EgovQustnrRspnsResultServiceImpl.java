@@ -14,8 +14,6 @@ import egovframework.com.uss.olp.qqm.service.EgovQustnrRspnsResultService;
 import egovframework.com.uss.olp.qqm.service.QustnrQesitmVO;
 import egovframework.com.uss.olp.qqm.service.QustnrRspnsResultESStatsDTO;
 import egovframework.com.uss.olp.qqm.service.QustnrRspnsResultMCStatsDTO;
-import egovframework.com.uss.olp.qqm.entity.QQestnrInfo;
-import com.querydsl.core.BooleanBuilder;
 import lombok.RequiredArgsConstructor;
 import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
 import org.springframework.stereotype.Service;
@@ -23,7 +21,6 @@ import org.springframework.util.ObjectUtils;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service("qqmEgovQustnrRspnsResultService")
@@ -35,7 +32,7 @@ public class EgovQustnrRspnsResultServiceImpl extends EgovAbstractServiceImpl im
 
     @Override
     public List<QustnrRspnsResultMCStatsDTO> qustnrRspnsResultMCStats(QustnrQesitmVO qustnrQesitmVO, Map<String, String> userInfo) {
-        assertQestnrOwner(qustnrQesitmVO.getQustnrTmplatId(), qustnrQesitmVO.getQestnrId(), userInfo);
+        assertLoggedIn(userInfo);
 
         QQustnrIem qustnrIem = QQustnrIem.qustnrIem;
         QQustnrRspnsResult qustnrRspnsResult = QQustnrRspnsResult.qustnrRspnsResult;
@@ -76,7 +73,7 @@ public class EgovQustnrRspnsResultServiceImpl extends EgovAbstractServiceImpl im
 
     @Override
     public List<QustnrRspnsResultESStatsDTO> qustnrRspnsResultESStats(QustnrQesitmVO qustnrQesitmVO, Map<String, String> userInfo) {
-        assertQestnrOwner(qustnrQesitmVO.getQustnrTmplatId(), qustnrQesitmVO.getQestnrId(), userInfo);
+        assertLoggedIn(userInfo);
 
         QQustnrRspnsResult qustnrRspnsResult = QQustnrRspnsResult.qustnrRspnsResult;
 
@@ -85,7 +82,7 @@ public class EgovQustnrRspnsResultServiceImpl extends EgovAbstractServiceImpl im
                 .from(qustnrRspnsResult)
                 .where(qustnrRspnsResult.qustnrRspnsResultId.qustnrTmplatId.eq(qustnrQesitmVO.getQustnrTmplatId())
                         .and(qustnrRspnsResult.qustnrRspnsResultId.qestnrId.eq(qustnrQesitmVO.getQestnrId()))
-                        .and(qustnrRspnsResult.qustnrRspnsResultId.isNull().or(qustnrRspnsResult.qustnrIemId.eq(""))))
+                        .and(qustnrRspnsResult.qustnrIemId.isNull().or(qustnrRspnsResult.qustnrIemId.eq(""))))
                 .fetch();
 
         return results.stream().map(qrr -> new QustnrRspnsResultESStatsDTO(
@@ -99,24 +96,11 @@ public class EgovQustnrRspnsResultServiceImpl extends EgovAbstractServiceImpl im
         )).collect(Collectors.toList());
     }
 
-    // 설문 통계는 해당 설문지 등록자만 조회할 수 있다.
-    private void assertQestnrOwner(String qustnrTmplatId, String qestnrId, Map<String, String> userInfo) {
+    // 설문 통계는 설문 참여 화면에서도 조회하므로 등록자 확인 대신 로그인 여부만 확인한다.
+    private void assertLoggedIn(Map<String, String> userInfo) {
         String uniqId = userInfo != null ? userInfo.get("uniqId") : null;
         if (ObjectUtils.isEmpty(uniqId)) {
             throw new IllegalStateException("인증 정보가 없습니다.");
-        }
-        if (ObjectUtils.isEmpty(qestnrId)) {
-            throw new IllegalStateException("권한이 없습니다.");
-        }
-        // 목록 화면은 설문지ID 만 전달하는 경우가 있어 설문템플릿ID 는 있을 때만 조건에 포함한다.
-        QQestnrInfo qestnrInfo = QQestnrInfo.qestnrInfo;
-        BooleanBuilder where = new BooleanBuilder(qestnrInfo.qestnrInfoId.qestnrId.eq(qestnrId));
-        if (!ObjectUtils.isEmpty(qustnrTmplatId)) {
-            where.and(qestnrInfo.qestnrInfoId.qustnrTmplatId.eq(qustnrTmplatId));
-        }
-        String frstRegisterId = queryFactory.select(qestnrInfo.frstRegisterId).from(qestnrInfo).where(where).fetchFirst();
-        if (!Objects.equals(uniqId, frstRegisterId)) {
-            throw new IllegalStateException("권한이 없습니다.");
         }
     }
 
