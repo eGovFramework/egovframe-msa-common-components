@@ -132,20 +132,19 @@ public class EgovBbsSearchServiceImpl extends EgovAbstractServiceImpl implements
         SearchRequest.Builder builder = new SearchRequest.Builder();
 
         // 검색 조건 설정
-        if (!ObjectUtils.isEmpty(boardVO.getSearchWrd())) {
-            String field = SEARCH_FIELD_MAP.getOrDefault(boardVO.getSearchCnd(), "");
-
-            if (!field.isEmpty()) {
-                builder.query(q -> q.bool(b -> b
-                        .must(m -> m.match(mt -> mt.field(field)
-                                .query(FieldValue.of(boardVO.getSearchWrd()))
-                                .analyzer("nori-analyzer")
-                                .fuzziness("AUTO")))
-                        .must(m -> m.match(mt -> mt.field("useAt")
-                                .query(FieldValue.of("Y"))))
-                ));
+        // 삭제된 글(useAt = N)은 검색어·검색 조건 유무와 관계없이 항상 제외한다.
+        String field = SEARCH_FIELD_MAP.getOrDefault(boardVO.getSearchCnd(), "");
+        boolean hasKeyword = !ObjectUtils.isEmpty(boardVO.getSearchWrd()) && !field.isEmpty();
+        builder.query(q -> q.bool(b -> {
+            if (hasKeyword) {
+                b.must(m -> m.match(mt -> mt.field(field)
+                        .query(FieldValue.of(boardVO.getSearchWrd()))
+                        .analyzer("nori-analyzer")
+                        .fuzziness("AUTO")));
             }
-        }
+            return b.must(m -> m.match(mt -> mt.field("useAt")
+                    .query(FieldValue.of("Y"))));
+        }));
 
         return executeSearch(textIndexName, textSearchCount, textSearchPageSize,
                 boardVO.getPageIndex(), builder, BoardVO.class);
