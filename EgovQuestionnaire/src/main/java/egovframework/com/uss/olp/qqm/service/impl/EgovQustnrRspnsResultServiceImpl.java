@@ -17,8 +17,10 @@ import egovframework.com.uss.olp.qqm.service.QustnrRspnsResultMCStatsDTO;
 import lombok.RequiredArgsConstructor;
 import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service("qqmEgovQustnrRspnsResultService")
@@ -29,7 +31,8 @@ public class EgovQustnrRspnsResultServiceImpl extends EgovAbstractServiceImpl im
     private final JPAQueryFactory queryFactory;
 
     @Override
-    public List<QustnrRspnsResultMCStatsDTO> qustnrRspnsResultMCStats(QustnrQesitmVO qustnrQesitmVO) {
+    public List<QustnrRspnsResultMCStatsDTO> qustnrRspnsResultMCStats(QustnrQesitmVO qustnrQesitmVO, Map<String, String> userInfo) {
+        assertLoggedIn(userInfo);
 
         QQustnrIem qustnrIem = QQustnrIem.qustnrIem;
         QQustnrRspnsResult qustnrRspnsResult = QQustnrRspnsResult.qustnrRspnsResult;
@@ -69,7 +72,8 @@ public class EgovQustnrRspnsResultServiceImpl extends EgovAbstractServiceImpl im
     }
 
     @Override
-    public List<QustnrRspnsResultESStatsDTO> qustnrRspnsResultESStats(QustnrQesitmVO qustnrQesitmVO) {
+    public List<QustnrRspnsResultESStatsDTO> qustnrRspnsResultESStats(QustnrQesitmVO qustnrQesitmVO, Map<String, String> userInfo) {
+        assertLoggedIn(userInfo);
 
         QQustnrRspnsResult qustnrRspnsResult = QQustnrRspnsResult.qustnrRspnsResult;
 
@@ -78,21 +82,26 @@ public class EgovQustnrRspnsResultServiceImpl extends EgovAbstractServiceImpl im
                 .from(qustnrRspnsResult)
                 .where(qustnrRspnsResult.qustnrRspnsResultId.qustnrTmplatId.eq(qustnrQesitmVO.getQustnrTmplatId())
                         .and(qustnrRspnsResult.qustnrRspnsResultId.qestnrId.eq(qustnrQesitmVO.getQestnrId()))
-                        .and(qustnrRspnsResult.qustnrRspnsResultId.isNull().or(qustnrRspnsResult.qustnrIemId.eq(""))))
+                        .and(qustnrRspnsResult.qustnrIemId.isNull().or(qustnrRspnsResult.qustnrIemId.eq(""))))
                 .fetch();
 
-        List<QustnrRspnsResultESStatsDTO> content = results.stream().map(qrr -> {
-            return new QustnrRspnsResultESStatsDTO(
-                    qrr.getQustnrRspnsResultId().getQustnrTmplatId(),
-                    qrr.getQustnrRspnsResultId().getQestnrId(),
-                    qrr.getQustnrRspnsResultId().getQustnrQesitmId(),
-                    qrr.getQustnrIemId(),
-                    qrr.getRespondAnswerCn(),
-                    qrr.getEtcAnswerCn(),
-                    qrr.getRespondNm()
-            );
-        }).collect(Collectors.toList());
-        return content;
+        return results.stream().map(qrr -> new QustnrRspnsResultESStatsDTO(
+                qrr.getQustnrRspnsResultId().getQustnrTmplatId(),
+                qrr.getQustnrRspnsResultId().getQestnrId(),
+                qrr.getQustnrRspnsResultId().getQustnrQesitmId(),
+                qrr.getQustnrIemId(),
+                qrr.getRespondAnswerCn(),
+                qrr.getEtcAnswerCn(),
+                qrr.getRespondNm()
+        )).collect(Collectors.toList());
+    }
+
+    // 설문 통계는 설문 참여 화면에서도 조회하므로 등록자 확인 대신 로그인 여부만 확인한다.
+    private void assertLoggedIn(Map<String, String> userInfo) {
+        String uniqId = userInfo != null ? userInfo.get("uniqId") : null;
+        if (ObjectUtils.isEmpty(uniqId)) {
+            throw new IllegalStateException("인증 정보가 없습니다.");
+        }
     }
 
 }

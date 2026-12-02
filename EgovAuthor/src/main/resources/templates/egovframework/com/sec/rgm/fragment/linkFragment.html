@@ -1,5 +1,10 @@
-<link rel="stylesheet" type="text/css" th:href="@{/sec/rgm/css/component/output.css}">
-<link rel="stylesheet" type="text/css" th:href="@{/sec/rgm/css/egovframe.css}">
+<meta name="_csrf" th:content="${_csrf?.token}">
+<meta name="_csrf_header" th:content="${_csrf?.headerName}">
+<meta name="_csrf_parameter" th:content="${_csrf?.parameterName}">
+<script th:src="@{/sec/rgm/js/egovframework/csrf.js}"></script>
+<link rel="stylesheet" th:href="@{/sec/rgm/css/component/output.css}" type="text/css">
+<link rel="stylesheet" th:href="@{/sec/rgm/css/egovframe.css}" type="text/css">
 <script th:inline="javascript" th:src="@{/sec/rgm/js/jquery.min.js}"></script>
-<script th:inline="javascript" th:src="@{/sec/rgm/js/component/ui-script.js}" defer></script>
-<script th:inline="javascript" th:src="@{/sec/rgm/js/egovframework/common.js}" defer></script>
+<script defer th:inline="javascript" th:src="@{/sec/rgm/js/component/ui-script.js}"></script>
+<script defer th:inline="javascript" th:src="@{/sec/rgm/js/egovframework/common.js}"></script>
+<script defer th:src="@{/sec/rgm/js/egovframework/structuredList.js}"></script>

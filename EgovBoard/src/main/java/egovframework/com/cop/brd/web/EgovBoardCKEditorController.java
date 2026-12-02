@@ -1,8 +1,9 @@
 package egovframework.com.cop.brd.web;
 
+import javax.annotation.PostConstruct;
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.egovframe.boot.crypto.service.impl.EgovEnvCryptoServiceImpl;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,9 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartRequest;
 
-import javax.annotation.PostConstruct;
-import javax.servlet.ServletOutputStream;
-import javax.servlet.http.HttpServletResponse;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -38,11 +38,6 @@ public class EgovBoardCKEditorController {
     private Long maxFileSize;
 
     private Set<String> allowedExtensionSet;
-    private final EgovEnvCryptoServiceImpl egovEnvCryptoService;
-
-    public EgovBoardCKEditorController(@Qualifier("egovEnvCryptoService") EgovEnvCryptoServiceImpl egovEnvCryptoService) {
-        this.egovEnvCryptoService = egovEnvCryptoService;
-    }
 
     @PostConstruct // 객체 생성 후 실행
     public void init() {
@@ -54,7 +49,7 @@ public class EgovBoardCKEditorController {
         // 확장자 목록을 설정 값에서 가져와 Set으로 변환
         allowedExtensionSet = Arrays.stream(allowedExtensions.split(","))
                 .map(String::trim)
-                .map(String::toLowerCase)
+                .map(e -> e.toLowerCase(Locale.ROOT))
                 .collect(Collectors.toSet());
     }
 
@@ -87,6 +82,13 @@ public class EgovBoardCKEditorController {
             return response;
         }
 
+        // 실제 파일 콘텐츠(매직바이트)를 디코딩해 진짜 이미지인지 검증 (확장자 위조 방지)
+        if (!isActuallyImage(uploadFile)) {
+            response.put("uploaded", 0);
+            response.put("error", "Invalid file content.");
+            return response;
+        }
+
         File destinationFile = new File(uploadDir, newFileName);
         uploadFile.transferTo(destinationFile);
 
@@ -94,6 +96,34 @@ public class EgovBoardCKEditorController {
         response.put("url", fileUrl);
 
         return response;
+    }
+
+    // 확장자만이 아니라 실제 이미지 콘텐츠(매직바이트)를 디코딩하여 검증
+    private boolean isActuallyImage(MultipartFile uploadFile) {
+        try (java.io.InputStream is = uploadFile.getInputStream()) {
+            BufferedImage image = ImageIO.read(is);
+            return image != null;
+        } catch (IOException e) {
+            log.warn("Failed to validate image content >>> {}", e.getMessage());
+            return false;
+        }
+    }
+
+    private String resolveImageContentType(String fileName) {
+        String extension = fileName.substring(fileName.lastIndexOf(".") + 1).toLowerCase(Locale.ROOT);
+        switch (extension) {
+            case "jpg":
+            case "jpeg":
+                return "image/jpeg";
+            case "gif":
+                return "image/gif";
+            case "bmp":
+                return "image/bmp";
+            case "png":
+                return "image/png";
+            default:
+                return "application/octet-stream";
+        }
     }
 
     @GetMapping("/cop/brd/ckeditor/{filename}")
@@ -114,6 +144,12 @@ public class EgovBoardCKEditorController {
 
         File file = filePath.toFile();
 
+        // 허용된 이미지 확장자에 대한 정확한 Content-Type 지정 및
+        // MIME 스니핑으로 인한 저장된 XSS 방지를 위한 X-Content-Type-Options 헤더 설정
+        response.setContentType(resolveImageContentType(filename));
+        response.setHeader("X-Content-Type-Options", "nosniff");
+        response.setHeader("Content-Disposition", "inline; filename=\"" + filename + "\"");
+
         // 파일을 읽어서 응답 스트림으로 전송
         try (FileInputStream fis = new FileInputStream(file);
              ServletOutputStream outStream = response.getOutputStream()) {
@@ -128,21 +164,17 @@ public class EgovBoardCKEditorController {
         }
     }
 
-    //2026.02.28 KISA 보안취약점 조치
+    // 저장 파일명: UUID + 소문자 확장자 (원본 파일명 미사용)
     private String getFileName(MultipartFile uploadFile) {
         String originalFileName = uploadFile.getOriginalFilename();
-        String ext = null;
-        if (originalFileName != null) {
-            ext = originalFileName.substring(originalFileName.lastIndexOf("."));
-        }
-        String uniqueIdentifier = UUID.randomUUID().toString();
-        String fileName = egovEnvCryptoService.encrypt(originalFileName + uniqueIdentifier);
-        return fileName + ext;
+        int dot = originalFileName == null ? -1 : originalFileName.lastIndexOf('.');
+        String ext = dot < 0 ? "" : originalFileName.substring(dot).toLowerCase(Locale.ROOT);
+        return UUID.randomUUID() + ext;
     }
 
     private boolean isValidImageFile(String fileName) {
-        String extension = fileName.substring(fileName.lastIndexOf(".") + 1).toLowerCase();
-        return allowedExtensionSet.contains(extension);
+        int dot = fileName.lastIndexOf('.');
+        return dot >= 0 && allowedExtensionSet.contains(fileName.substring(dot + 1).toLowerCase(Locale.ROOT));
     }
 
     private boolean isSafeFilename(String filename) {

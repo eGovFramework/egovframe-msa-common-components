@@ -1,5 +1,8 @@
 package egovframework.com.uss.olp.qri.entity;
 
+import javax.persistence.Convert;
+import egovframework.com.config.TrimmedCharConverter;
+
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.data.annotation.Immutable;
@@ -34,6 +37,7 @@ public class QustnrRespondInfo {
     private String respondNm;
 
     /** 생년월일 */
+    @Convert(converter = TrimmedCharConverter.class)
     @Column(name="BRTHDY")
     private String brthdy;
 

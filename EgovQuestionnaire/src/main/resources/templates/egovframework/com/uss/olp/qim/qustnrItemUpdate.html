@@ -1,164 +1,200 @@
-<!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comUssOlpQim.title}+' '+#{title.update}"></title>
-    <div th:replace="uss/olp/qim/fragement/linkFragment"></div>
+    <div th:replace="~{uss/olp/qim/fragement/linkFragment}"></div>
 </head>
 
 <body>
-<div id="container">
-    <nav class="krds-breadcrumb-wrap" aria-label="브레드크럼" id="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="home"><a href="/" class="txt" th:text="#{comCmm.home.title}"></a></li>
-            <li th:text="#{comCmm.uss.title}"></li>
-        </ol>
-    </nav>
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
+</div>
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
 
-    <h2 class="heading-large"><span th:text="#{comUssOlpQim.title}+' '+#{title.update}"></span></h2>
+                        <div id="container">
+                            <nav aria-label="브레드크럼" class="krds-breadcrumb-wrap" id="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="home"><a class="txt" href="/" th:text="#{comCmm.home.title}"></a></li>
+                                    <li th:text="#{comCmm.uss.title}"></li>
+                                </ol>
+                            </nav>
 
-    <form id="updateForm" name="updateForm" th:object="${qustnrIemVO}">
-    <input type="hidden" th:id="qustnrTmplatId" th:name="qustnrTmplatId"/>
-    <input type="hidden" th:id="qestnrId" th:name="qestnrId"/>
-    <input type="hidden" th:id="qustnrQesitmId" th:name="qustnrQesitmId"/>
-    <input type="hidden" th:id="qustnrIemId" th:name="qustnrIemId" th:value="${qustnrIemVO.qustnrIemId}"/>
-    <input type="hidden" th:id="etcAnswerAt" th:name="etcAnswerAt" th:value="N"/>
+                            <h1 class="h-tit"><span th:text="#{comUssOlpQim.title}+' '+#{title.update}"></span>
+                            </h1>
 
-        <div class="conts-wrap">
-            <div class="fieldset input-form">
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="qustnrSj" th:text="#{comUssOlpQim.regist.qestnrCn}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <input type="text" id="qustnrSj" name="qustnrSj" class="krds-input" readonly="readonly">
-                    </div>
-                    <p class="form-hint-invalid" id="qestnrIdError" style="display:none"></p>
-                </div>
+                            <form id="updateForm" name="updateForm" th:object="${qustnrIemVO}">
+                                <input th:id="qustnrTmplatId" th:name="qustnrTmplatId" type="hidden"/>
+                                <input th:id="qestnrId" th:name="qestnrId" type="hidden"/>
+                                <input th:id="qustnrQesitmId" th:name="qustnrQesitmId" type="hidden"/>
+                                <input th:id="qustnrIemId" th:name="qustnrIemId" th:value="${qustnrIemVO.qustnrIemId}"
+                                       type="hidden"/>
+                                <input th:id="etcAnswerAt" th:name="etcAnswerAt" th:value="N" type="hidden"/>
 
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="qestnCn" th:text="#{comUssOlpQim.regist.qestnrQesitmCn}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <input type="text" id="qestnCn" name="qestnCn" class="krds-input" readonly="readonly">
-                    </div>
-                    <p class="form-hint-invalid" id="qustnrQesitmIdError" style="display:none"></p>
-                </div>
+                                <div class="conts-wrap">
+                                    <div class="fieldset input-form">
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="qustnrSj" th:text="#{comUssOlpQim.regist.qestnrCn}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <input class="krds-input" id="qustnrSj" name="qustnrSj"
+                                                       readonly="readonly"
+                                                       type="text">
+                                            </div>
+                                            <p class="form-hint-invalid" id="qestnrIdError" style="display:none"></p>
+                                        </div>
 
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="iemSn" th:text="#{comUssOlpQim.regist.iemSn}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <input type="text" id="iemSn" name="iemSn" class="krds-input" maxlength="5"
-                               th:placeholder="#{comUssOlpQim.regist.iemSn}+' '+#{input.input}" th:field="*{iemSn}">
-                    </div>
-                    <p class="form-hint-invalid" id="iemSnError" style="display:none"></p>
-                </div>
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="qestnCn"
+                                                       th:text="#{comUssOlpQim.regist.qestnrQesitmCn}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <input class="krds-input" id="qestnCn" name="qestnCn"
+                                                       readonly="readonly"
+                                                       type="text">
+                                            </div>
+                                            <p class="form-hint-invalid" id="qustnrQesitmIdError"
+                                               style="display:none"></p>
+                                        </div>
 
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="iemCn" th:text="#{comUssOlpQim.regist.iemCn}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <div class="textarea-wrap">
-                            <textarea id="iemCn" name="iemCn" maxlength="500" class="krds-input"
-                                      th:field="*{iemCn}"
-                                      th:placeholder="#{comUssOlpQim.regist.iemCn}+' '+#{input.input}"></textarea>
-                            <p class="textarea-count">
-                                <span id="textCount" class="text-primary">0</span>
-                                <span class="text-num">/500</span></p>
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="iemSn" th:text="#{comUssOlpQim.regist.iemSn}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <input class="krds-input" id="iemSn" maxlength="5" name="iemSn"
+                                                       th:field="*{iemSn}"
+                                                       th:placeholder="#{comUssOlpQim.regist.iemSn}+' '+#{input.input}"
+                                                       type="text">
+                                            </div>
+                                            <p class="form-hint-invalid" id="iemSnError" style="display:none"></p>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="iemCn" th:text="#{comUssOlpQim.regist.iemCn}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <div class="textarea-wrap">
+                                                    <textarea class="krds-input" id="iemCn" maxlength="500" name="iemCn"
+                                                              th:field="*{iemCn}"
+                                                              th:placeholder="#{comUssOlpQim.regist.iemCn}+' '+#{input.input}"></textarea>
+                                                    <p class="textarea-count">
+                                                        <span class="text-primary" id="textCount">0</span>
+                                                        <span class="text-num">/500</span></p>
+                                                </div>
+                                            </div>
+                                            <p class="form-hint-invalid" id="iemCnError" style="display:none"></p>
+                                        </div>
+
+                                    </div>
+                                    <div class="page-btn-wrap">
+                                        <button class="krds-btn medium tertiary" th:onclick="qustnrItemList()"
+                                                th:text="#{button.list}"
+                                                type="button"></button>
+                                        <button class="krds-btn medium" th:onclick="qustnrItemUpdate()"
+                                                th:text="#{button.update}"
+                                                type="button"></button>
+                                    </div>
+                                </div>
+                            </form>
                         </div>
-                    </div>
-                    <p class="form-hint-invalid" id="iemCnError" style="display:none"></p>
-                </div>
 
-            </div>
-            <div class="page-btn-wrap">
-                <button type="button" class="krds-btn medium tertiary" th:text="#{button.list}" th:onclick="qustnrItemList()"></button>
-                <button type="button" class="krds-btn medium" th:text="#{button.update}" th:onclick="qustnrItemUpdate()"></button>
+                        <script defer th:inline="javascript">
+                            document.addEventListener('DOMContentLoaded', function () {
+                                qustnrItemDetail();
+
+                                const iemCn = document.getElementById('iemCn');
+                                const textCount = document.getElementById('textCount');
+                                iemCn.addEventListener('input', function () {
+                                    textCount.textContent = iemCn.value.length;
+                                });
+                            });
+
+                            function qustnrItemList() {
+                                window.location.href = '/uss/olp/qim/qusntrItemListView';
+                            }
+
+                            function qustnrItemDetail() {
+                                const updateForm = document.getElementById('updateForm');
+                                const formData = new FormData(updateForm);
+
+                                fetch('/uss/olp/qim/qustnrItemDetail', {
+                                    method: 'POST',
+                                    body: formData
+                                })
+                                    .then(response => response.json())
+                                    .then(response => {
+                                        if (response.status !== 'success') { // 오류·권한 없음 응답은 화면에 채우지 않는다
+                                            alert('[(#{fail.request.msg})]');
+                                            qustnrItemList();
+                                        } else {
+                                            document.getElementById('qustnrTmplatId').value = response.result.qustnrTmplatId;
+                                            document.getElementById('qestnrId').value = response.result.qestnrId;
+                                            document.getElementById('qustnrQesitmId').value = response.result.qustnrQesitmId;
+                                            document.getElementById('qustnrSj').value = response.result.qustnrSj;
+                                            document.getElementById('qestnCn').value = response.result.qestnCn;
+                                            document.getElementById('iemSn').value = response.result.iemSn;
+                                            const iemCn = document.getElementById('iemCn');
+                                            iemCn.value = response.result.iemCn;
+                                            document.getElementById('textCount').textContent = iemCn.value.length;
+                                        }
+                                    });
+                            }
+
+                            function qustnrItemUpdate() {
+                                if (confirm('[(#{common.update.msg})]')) {
+                                    const errors = ['iemSnError', 'iemCnError'];
+                                    errors.forEach(error => {
+                                        document.getElementById(error).textContent = '';
+                                        document.getElementById(error).style.display = "none";
+                                    });
+
+                                    const updateForm = document.getElementById('updateForm');
+                                    const formData = new FormData(updateForm);
+
+                                    fetch('/uss/olp/qim/qustnrItemUpdate', {
+                                        method: 'POST',
+                                        body: formData
+                                    })
+                                        .then(response => response.json())
+                                        .then(response => {
+                                            if (response.status === 'valid') {
+                                                Object.entries(response.errors).forEach(([key, value]) => {
+                                                    document.getElementById(`${key}Error`).textContent = value;
+                                                    document.getElementById(`${key}Error`).style.display = "block";
+                                                });
+                                            } else if (response.status !== 'success') { // 처리 실패(오류 응답 포함)는 성공으로 안내하지 않는다
+                                                alert('[(#{fail.common.update})]');
+                                                qustnrItemList();
+                                            } else {
+                                                alert('[(#{success.common.update})]');
+                                                qustnrItemList();
+                                            }
+                                        });
+                                }
+                            }
+                        </script>
+
+                    </div>
+                </div>
             </div>
         </div>
-
-    </form>
+    </main>
 </div>
-<script th:inline="javascript" defer>
-    document.addEventListener('DOMContentLoaded', function() {
-        qustnrItemDetail();
-
-        const iemCn = document.getElementById('iemCn');
-        const textCount = document.getElementById('textCount');
-        iemCn.addEventListener('input', function() {
-            textCount.textContent = iemCn.value.length;
-        });
-    });
-
-    function qustnrItemList() {
-        window.location.href = '/uss/olp/qim/qusntrItemListView';
-    }
-
-    function qustnrItemDetail() {
-        const updateForm = document.getElementById('updateForm');
-        const formData = new FormData(updateForm);
-
-        fetch('/uss/olp/qim/qustnrItemDetail', {
-            method: 'POST',
-            body: formData
-        })
-        .then(response => response.json())
-        .then(response => {
-            if (response.status === 'error') {
-                alert('[(#{fail.request.msg})]');
-                qustnrItemList();
-            } else {
-                document.getElementById('qustnrTmplatId').value = response.result.qustnrTmplatId;
-                document.getElementById('qestnrId').value = response.result.qestnrId;
-                document.getElementById('qustnrQesitmId').value = response.result.qustnrQesitmId;
-                document.getElementById('qustnrSj').value = response.result.qustnrSj;
-                document.getElementById('qestnCn').value = response.result.qestnCn;
-                document.getElementById('iemSn').value = response.result.iemSn;
-                const iemCn = document.getElementById('iemCn');
-                iemCn.value = response.result.iemCn;
-                document.getElementById('textCount').textContent = iemCn.value.length;
-            }
-        });
-    }
-
-    function qustnrItemUpdate() {
-        if (confirm('[(#{common.update.msg})]')) {
-            const errors = ['iemSnError', 'iemCnError'];
-            errors.forEach(error => {
-                document.getElementById(error).textContent = '';
-                document.getElementById(error).style.display="none";
-            });
-
-            const updateForm = document.getElementById('updateForm');
-            const formData = new FormData(updateForm);
-
-            fetch('/uss/olp/qim/qustnrItemUpdate', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(response => {
-                if (response.status === 'valid') {
-                    Object.entries(response.errors).forEach(([key, value]) => {
-                        document.getElementById(`${key}Error`).textContent = value;
-                        document.getElementById(`${key}Error`).style.display="block";
-                    });
-                } else if (response.status === 'error') {
-                    alert('[(#{fail.common.update})]');
-                    qustnrItemList();
-                } else {
-                    alert('[(#{success.common.update})]');
-                    qustnrItemList();
-                }
-            });
-        }
-    }
-</script>
-
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
 </body>
 </html>

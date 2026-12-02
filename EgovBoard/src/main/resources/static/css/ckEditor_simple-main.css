@@ -1,25 +1,20 @@
 @import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 
 @media print {
-	body {
-		margin: 0 !important;
-	}
+    body {
+        margin: 0 !important;
+    }
 }
 
-.main-container {
-	font-family: 'Lato';
-	width: fit-content;
-	margin-left: auto;
-	margin-right: auto;
-}
+/* CKEditor 샘플의 .main-container(width: fit-content) 규칙은 KRDS 레이아웃의 .main-container 와 충돌하여 제거 */
 
 .ck-content {
-	font-family: 'Lato';
-	line-height: 1.6;
-	word-break: break-word;
+    font-family: 'Lato';
+    line-height: 1.6;
+    word-break: break-word;
 }
 
 .editor-container_classic-editor .editor-container__editor {
-	min-width: 795px;
-	max-width: 795px;
+    min-width: 795px;
+    max-width: 795px;
 }

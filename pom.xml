@@ -1,24 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/maven-v4_0_0.xsd">
-	<modelVersion>4.0.0</modelVersion>
-	<groupId>egovframework</groupId>
-	<artifactId>ncc</artifactId>
-	<version>4.3.0</version>
-	<packaging>pom</packaging>
-	<name>ncc</name>
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
 
-	<modules>
-		<module>ConfigServer</module>
-		<module>EgovAuthor</module>
-		<module>EgovBoard</module>
-		<module>EgovCmmnCode</module>
-		<module>EgovLogin</module>
-		<module>EgovLoginPolicy</module>
-		<module>EgovMain</module>
-		<module>EgovQuestionnaire</module>
-		<module>EgovSearch</module>
-		<module>EurekaServer</module>
-		<module>GatewayServer</module>
-	</modules>
+    <!-- 일괄 빌드용 Aggregator (각 모듈은 org.egovframe.boot.starter.parent 4.3.2 상속) -->
+    <groupId>egovframework</groupId>
+    <artifactId>egovframe-msa-common-components</artifactId>
+    <version>4.3.0</version>
+    <packaging>pom</packaging>
+    <name>egovframe-msa-common-components</name>
+    <url>https://www.egovframe.go.kr</url>
+
+    <modules>
+        <module>ConfigServer</module>
+        <module>EurekaServer</module>
+        <module>GatewayServer</module>
+        <module>EgovMain</module>
+        <module>EgovLogin</module>
+        <module>EgovLoginPolicy</module>
+        <module>EgovAuthor</module>
+        <module>EgovBoard</module>
+        <module>EgovCmmnCode</module>
+        <module>EgovQuestionnaire</module>
+    </modules>
+
+    <profiles>
+        <!-- EgovSearch : opensearch-java 2.x(Java 11+ 클래스) 사용으로 4.3.x 참조 구현과 동일하게 Java 17 모듈.
+             JDK 8 전체 빌드에서는 제외되며 JDK 11 이상으로 빌드할 때만 포함된다. -->
+        <profile>
+            <id>egov-search</id>
+            <activation>
+                <jdk>[11,)</jdk>
+            </activation>
+            <modules>
+                <module>EgovSearch</module>
+            </modules>
+        </profile>
+    </profiles>
 
 </project>

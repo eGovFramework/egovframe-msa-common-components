@@ -1,12 +1,15 @@
 package egovframework.com.cop.bls.entity;
 
-import lombok.Getter;
-import lombok.Setter;
+import javax.persistence.Convert;
+import egovframework.com.config.TrimmedCharConverter;
 
 import javax.persistence.Column;
 import javax.persistence.EmbeddedId;
 import javax.persistence.Entity;
 import javax.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
 
 @Entity(name="blsBlogUser")
@@ -27,6 +30,7 @@ public class BlogUser {
     @Column(name="SBSCRB_DE")
     private LocalDateTime sbscrbDe;
 
+    @Convert(converter = TrimmedCharConverter.class)
     @Column(name="SECSN_DE")
     private String secsnDe;
 

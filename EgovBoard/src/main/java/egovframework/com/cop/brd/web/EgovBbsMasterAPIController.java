@@ -7,6 +7,7 @@ import egovframework.com.cop.brd.service.BbsMasterOptnPublicVO;
 import egovframework.com.cop.brd.service.BbsMasterOptnVO;
 import egovframework.com.cop.brd.service.BbsMasterVO;
 import egovframework.com.cop.brd.service.EgovBbsMasterService;
+import javax.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.egovframe.boot.crypto.service.impl.EgovEnvCryptoServiceImpl;
 import org.springframework.http.HttpStatus;
@@ -17,7 +18,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import javax.servlet.http.HttpServletRequest;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

@@ -1,9 +1,13 @@
 package egovframework.com.cop.cmy.web;
 
+import egovframework.com.security.ownership.OwnerCheck;
+
 import egovframework.com.cop.cmy.service.*;
-import egovframework.com.pagination.EgovPaginationFormat;
+import egovframework.com.pagination.EgovKrdsPaginationRenderer;
+import egovframework.com.security.GatewayUserContextResolver;
+import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.egovframe.boot.crypto.service.impl.EgovEnvCryptoServiceImpl;
 import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -16,8 +20,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,7 +37,8 @@ public class EgovBbsMasterAPIController {
 
     private final EgovBbsMasterService service;
     private final EgovCmmnDetailCodeService cmmnDetailCodeService;
-    private final EgovEnvCryptoServiceImpl egovEnvCryptoService;
+    private final GatewayUserContextResolver gatewayUserContextResolver;
+    private final EgovKrdsPaginationRenderer egovKrdsPaginationRenderer;
 
     @PostMapping(value="/bbsMasterList")
     public ResponseEntity<?> bbsMasterList(@ModelAttribute BbsMasterVO bbsMasterVO) {
@@ -51,13 +54,12 @@ public class EgovBbsMasterAPIController {
         Page<BbsMasterDTO> list = service.list(bbsMasterVO);
         paginationInfo.setTotalRecordCount((int) list.getTotalElements());
 
-        EgovPaginationFormat egovPaginationFormat = new EgovPaginationFormat();
-        String pagination = egovPaginationFormat.paginationFormat(paginationInfo, "linkPage");
+        String pagination = egovKrdsPaginationRenderer.renderPagination(paginationInfo, "linkPage");
 
         Map<String, Object> response = new HashMap<>();
         response.put("bbsMasterList", list.getContent());
         response.put("pagination", pagination);
-        response.put("lineNumber", (bbsMasterVO.getPageIndex()-1)*pageSize);
+        response.put("lineNumber", (paginationInfo.getCurrentPageNo() - 1) * paginationInfo.getRecordCountPerPage());
 
         return ResponseEntity.ok(response);
     }
@@ -92,7 +94,7 @@ public class EgovBbsMasterAPIController {
             return ResponseEntity.ok(response);
         }
 
-        Map<String, String> userInfo = extracted(request);
+        Map<String, String> userInfo = gatewayUserContextResolver.resolve(request);
         BbsMasterVO result = service.insert(bbsMasterVO, userInfo);
 
         Map<String, Object> response = new HashMap<>();
@@ -106,6 +108,7 @@ public class EgovBbsMasterAPIController {
     }
 
     @PostMapping(value="/bbsMasterUpdate")
+    @OwnerCheck("bbsMaster")
     public ResponseEntity<?> bbsMasterUpdate(@Valid @ModelAttribute BbsMasterVO bbsMasterVO, BindingResult bindingResult, HttpServletRequest request) {
         if (bindingResult.hasErrors()) {
             Map<String, String> errors = new HashMap<>();
@@ -118,7 +121,7 @@ public class EgovBbsMasterAPIController {
             return ResponseEntity.ok(response);
         }
 
-        Map<String, String> userInfo = extracted(request);
+        Map<String, String> userInfo = gatewayUserContextResolver.resolve(request);
         BbsMasterVO result = service.update(bbsMasterVO, userInfo);
 
         Map<String, Object> response = new HashMap<>();
@@ -129,20 +132,6 @@ public class EgovBbsMasterAPIController {
             response.put("status", "error");
             return ResponseEntity.ok(response);
         }
-    }
-
-    private Map<String, String> extracted(HttpServletRequest request) {
-        Map<String, String> userInfo = new HashMap<>();
-
-        String encryptUserId = request.getHeader("X-USER-ID");
-        String encryptUserNm = request.getHeader("X-USER-NM");
-        String encryptUniqId = request.getHeader("X-UNIQ-ID");
-
-        userInfo.put("userId", egovEnvCryptoService.decrypt(encryptUserId));
-        userInfo.put("userName", egovEnvCryptoService.decrypt(encryptUserNm));
-        userInfo.put("uniqId", egovEnvCryptoService.decrypt(encryptUniqId));
-
-        return userInfo;
     }
 
 }

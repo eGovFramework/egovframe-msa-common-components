@@ -1,12 +1,14 @@
 package egovframework.com.sec.rmt.entity;
 
-import lombok.Getter;
-import lombok.Setter;
+import javax.persistence.Convert;
+import egovframework.com.config.TrimmedCharConverter;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity(name="rmtRoleInfo")
 @Getter
@@ -33,6 +35,7 @@ public class RoleInfo {
     @Column(name="ROLE_SORT")
     private String roleSort;
 
+    @Convert(converter = TrimmedCharConverter.class)
     @Column(name="ROLE_CREAT_DE")
     private String roleCreatDe;
 

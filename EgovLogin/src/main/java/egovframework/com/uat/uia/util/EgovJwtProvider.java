@@ -4,23 +4,31 @@ import egovframework.com.uat.uia.service.LoginVO;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import javax.servlet.http.Cookie;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import lombok.Getter;
 import org.egovframe.boot.crypto.service.impl.EgovEnvCryptoServiceImpl;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.util.ObjectUtils;
 
 import javax.crypto.SecretKey;
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.util.Date;
 
 @Configuration
 @Getter
 public class EgovJwtProvider {
+
+    @Value("${org.egovframe.crypto.algorithm}")
+    private String cryptoAlgorithm;
 
     @Value("${token.accessSecret}")
     private String accessSecret;
@@ -33,6 +41,9 @@ public class EgovJwtProvider {
 
     @Value("${token.refreshExpiration}")
     private String refreshExpiration;
+
+    @Value("${token.cookieSecure:true}")
+    private boolean cookieSecure;
 
     private final EgovEnvCryptoServiceImpl egovEnvCryptoService;
 
@@ -74,10 +85,11 @@ public class EgovJwtProvider {
         try {
             accessExtractClaims(token);
             return 200;
-        } catch (MalformedJwtException | UnsupportedJwtException | IllegalArgumentException e) {
-            return 400;
         } catch (ExpiredJwtException e) {
             return 401;
+        } catch (JwtException | IllegalArgumentException e) {
+            // 서명 불일치(SignatureException) 포함 위·변조 토큰
+            return 400;
         }
     }
 
@@ -85,10 +97,11 @@ public class EgovJwtProvider {
         try {
             refreshExtractClaims(token);
             return 200;
-        } catch (MalformedJwtException | UnsupportedJwtException | IllegalArgumentException e) {
-            return 400;
         } catch (ExpiredJwtException e) {
             return 401;
+        } catch (JwtException | IllegalArgumentException e) {
+            // 서명 불일치(SignatureException) 포함 위·변조 토큰
+            return 400;
         }
     }
 
@@ -102,24 +115,25 @@ public class EgovJwtProvider {
         return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
     }
 
+    // refreshToken 의 사용자 ID (암호문)
     public String extractUserId(String token) {
-        return ObjectUtils.isEmpty(refreshExtractClaims(token).get("userId")) ?
-                "" : refreshExtractClaims(token).get("userId").toString();
+        Object value = refreshExtractClaims(token).get("userId");
+        return ObjectUtils.isEmpty(value) ? "" : value.toString();
     }
 
-    public String extractUserNm(String token) {
-        return ObjectUtils.isEmpty(refreshExtractClaims(token).get("userNm")) ?
-                "" : refreshExtractClaims(token).get("userNm").toString();
-    }
-
-    public String extractUniqId(String token) {
-        return ObjectUtils.isEmpty(refreshExtractClaims(token).get("uniqId")) ?
-                "" : refreshExtractClaims(token).get("uniqId").toString();
-    }
-
-    public String extractAuthId(String token) {
-        return ObjectUtils.isEmpty(refreshExtractClaims(token).get("authId")) ?
-                "" : refreshExtractClaims(token).get("authId").toString();
+    // refreshToken 클레임으로 새 accessToken 발급 (권한 목록 authLs 유지)
+    public String recreateAccessToken(String refreshToken) {
+        Claims refreshClaims = refreshExtractClaims(refreshToken);
+        long now = System.currentTimeMillis();
+        ClaimsBuilder builder = Jwts.claims()
+                .subject("Token")
+                .issuedAt(new Date(now))
+                .expiration(new Date(now + Long.parseLong(accessExpiration)));
+        for (String name : new String[]{"userId", "userNm", "uniqId", "authLs"}) {
+            Object value = refreshClaims.get(name);
+            builder.add(name, ObjectUtils.isEmpty(value) ? "" : value.toString());
+        }
+        return Jwts.builder().claims(builder.build()).signWith(getSigningKey(accessSecret)).compact();
     }
 
     public String encrypt(String s) {
@@ -130,10 +144,31 @@ public class EgovJwtProvider {
         return egovEnvCryptoService.decrypt(s);
     }
 
+    public String generateHash(String data) {
+        StringBuilder sb = new StringBuilder();
+        try {
+            MessageDigest messageDigest = MessageDigest.getInstance(cryptoAlgorithm);
+            messageDigest.update(generateSalt());
+            byte[] bytes = messageDigest.digest(data.getBytes(StandardCharsets.UTF_8));
+            for (byte b : bytes) {
+                sb.append(Integer.toString((b & 0xff) + 0x100, 16).substring(1));
+            }
+        } catch (NoSuchAlgorithmException e) {
+            sb.setLength(0);
+        }
+        return sb.toString();
+    }
+
+    private static byte[] generateSalt() {
+        byte[] salt = new byte[16];
+        new SecureRandom().nextBytes(salt);
+        return salt;
+    }
+
     public ResponseCookie createCookie(String tokenName, String tokenValue, long tokenMaxAge) {
         return ResponseCookie.from(tokenName, tokenValue)
                 .httpOnly(true)
-                .secure(false)
+                .secure(cookieSecure)
                 .path("/")
                 .maxAge(tokenMaxAge + 10)
                 .sameSite("Strict")
@@ -154,16 +189,8 @@ public class EgovJwtProvider {
     }
 
     public void deleteCookie(HttpServletRequest request, HttpServletResponse response, String cookieName) {
-        Cookie[] cookies = request.getCookies();
-        if (cookies != null) {
-            for (Cookie cookie : cookies) {
-                if (cookie.getName().equals(cookieName)) {
-                    cookie.setValue("");
-                    cookie.setPath("/");
-                    cookie.setMaxAge(0);
-                    response.addCookie(cookie);
-                }
-            }
+        if (!getCookie(request, cookieName).isEmpty()) {
+            response.addHeader(HttpHeaders.SET_COOKIE, createCookie(cookieName, "", -10).toString());
         }
     }
 

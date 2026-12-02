@@ -1,5 +1,7 @@
 package egovframework.com.cop.bbs.web;
 
+import egovframework.com.security.ownership.OwnerCheck;
+
 import egovframework.com.cop.bbs.service.BbsMasterVO;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -36,6 +38,7 @@ public class EgovBbsMasterController {
     }
 
     @PostMapping(value="/bbsMasterUpdateView")
+    @OwnerCheck("bbsMaster")
     public String bbsMasterUpdateView(BbsMasterVO bbsMasterVO, Model model) {
         model.addAttribute("bbsMasterVO", bbsMasterVO);
         return "cop/bbs/bbsMasterUpdate";

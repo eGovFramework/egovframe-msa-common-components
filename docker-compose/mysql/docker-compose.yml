@@ -1,0 +1,20 @@
+services:
+  mysql:
+    image: mysql:8.0.33
+    container_name: mysql
+    platform: linux/x86_64 # Apple Silicon 호환
+    environment:
+      MYSQL_DATABASE: com
+      MYSQL_USER: ${DB_USERNAME:-com}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-com01}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes" # root 빈 비밀번호 금지 (생성값은 컨테이너 로그 참고)
+      TZ: Asia/Seoul
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake # 클라이언트 문자셋 대신 서버 설정 사용
+      - --lower_case_table_names=1
+    volumes:
+      - "../../DATABASE/mysql/:/docker-entrypoint-initdb.d/" # DATABASE/mysql 의 DDL·DML 로 초기화
+    ports:
+      - "127.0.0.1:3306:3306" # 로컬에서만 접근

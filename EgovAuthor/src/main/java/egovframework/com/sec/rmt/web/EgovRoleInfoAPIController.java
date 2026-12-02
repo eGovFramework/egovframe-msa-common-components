@@ -1,8 +1,11 @@
 package egovframework.com.sec.rmt.web;
 
-import egovframework.com.pagination.EgovPaginationFormat;
+import egovframework.com.pagination.EgovKrdsPaginationRenderer;
 import egovframework.com.sec.rmt.service.*;
+import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.egovframe.boot.crypto.service.impl.EgovEnvCryptoServiceImpl;
 import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -15,7 +18,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import javax.validation.Valid;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +35,8 @@ public class EgovRoleInfoAPIController {
 
     private final EgovRoleInfoService service;
     private final EgovCmmnDetailCodeService cmmnDetailCodeService;
+    private final EgovKrdsPaginationRenderer egovKrdsPaginationRenderer;
+    private final EgovEnvCryptoServiceImpl egovEnvCryptoService;
 
     @PostMapping(value="/roleInfoList")
     public ResponseEntity<?> roleInfoList(@ModelAttribute RoleInfoVO roleInfoVO) {
@@ -48,20 +52,20 @@ public class EgovRoleInfoAPIController {
         Page<RoleInfoDTO> list = service.list(roleInfoVO);
         paginationInfo.setTotalRecordCount((int) list.getTotalElements());
 
-        EgovPaginationFormat egovPaginationFormat = new EgovPaginationFormat();
-        String pagination = egovPaginationFormat.paginationFormat(paginationInfo, "linkPage");
+        String pagination = egovKrdsPaginationRenderer.renderPagination(paginationInfo, "linkPage");
 
         Map<String, Object> response = new HashMap<>();
         response.put("roleInfoList", list.getContent());
         response.put("pagination", pagination);
-        response.put("lineNumber", (roleInfoVO.getPageIndex()-1)*pageSize);
+        response.put("lineNumber", (paginationInfo.getCurrentPageNo() - 1) * paginationInfo.getRecordCountPerPage());
 
         return ResponseEntity.ok(response);
     }
 
     @PostMapping(value="/roleInfoDetail")
-    public ResponseEntity<?> roleInfoDetail(@ModelAttribute RoleInfoVO roleInfoVO) {
-        RoleInfoVO result = service.detail(roleInfoVO);
+    public ResponseEntity<?> roleInfoDetail(@ModelAttribute RoleInfoVO roleInfoVO, HttpServletRequest request) {
+        Map<String, String> userInfo = extracted(request);
+        RoleInfoVO result = service.detail(roleInfoVO, userInfo);
         List<CmmnDetailCodeVO> list = cmmnDetailCodeService.list();
 
         Map<String, Object> response = new HashMap<>();
@@ -127,9 +131,21 @@ public class EgovRoleInfoAPIController {
     }
 
     @PostMapping(value="/roleInfoDelete")
-    public ResponseEntity<?> roleInfoDelete(@ModelAttribute RoleInfoVO roleInfoVO) {
-        service.delete(roleInfoVO);
+    public ResponseEntity<?> roleInfoDelete(@ModelAttribute RoleInfoVO roleInfoVO, HttpServletRequest request) {
+        Map<String, String> userInfo = extracted(request);
+        service.delete(roleInfoVO, userInfo);
         return ResponseEntity.ok("success");
+    }
+
+    private Map<String, String> extracted(HttpServletRequest request) {
+        Map<String, String> userInfo = new HashMap<>();
+        String encryptUserId = request.getHeader("X-USER-ID");
+        String encryptUserNm = request.getHeader("X-USER-NM");
+        String encryptUniqId = request.getHeader("X-UNIQ-ID");
+        userInfo.put("userId", egovEnvCryptoService.decrypt(encryptUserId));
+        userInfo.put("userName", egovEnvCryptoService.decrypt(encryptUserNm));
+        userInfo.put("uniqId", egovEnvCryptoService.decrypt(encryptUniqId));
+        return userInfo;
     }
 
 }

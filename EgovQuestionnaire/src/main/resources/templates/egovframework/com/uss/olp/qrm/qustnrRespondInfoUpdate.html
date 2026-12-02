@@ -1,167 +1,212 @@
-<!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comUssOlpQrm.title}+' '+#{title.update}"></title>
-    <div th:replace="uss/olp/qrm/fragement/linkFragment"></div>
+    <div th:replace="~{uss/olp/qrm/fragement/linkFragment}"></div>
 </head>
 
 <body>
-<div id="container">
-    <nav class="krds-breadcrumb-wrap" aria-label="브레드크럼" id="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="home"><a href="/" class="txt" th:text="#{comCmm.home.title}"></a></li>
-            <li th:text="#{comCmm.uss.title}"></li>
-        </ol>
-    </nav>
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
+</div>
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
 
-    <h2 class="heading-large"><span th:text="#{comUssOlpQrm.title}+' '+#{title.update}"></span></h2>
+                        <div id="container">
+                            <nav aria-label="브레드크럼" class="krds-breadcrumb-wrap" id="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="home"><a class="txt" href="/" th:text="#{comCmm.home.title}"></a></li>
+                                    <li th:text="#{comCmm.uss.title}"></li>
+                                </ol>
+                            </nav>
 
-    <form id="updateForm" name="updateForm" th:object="${qustnrRespondInfoVO}">
-    <input type="hidden" th:id="qustnrTmplatId" th:name="qustnrTmplatId"/>
-    <input type="hidden" th:id="qestnrId" th:name="qestnrId"/>
-    <input type="hidden" th:id="qustnrRespondId" th:name="qustnrRespondId" th:value="${qustnrRespondInfoVO.qustnrRespondId}"/>
+                            <h1 class="h-tit"><span th:text="#{comUssOlpQrm.title}+' '+#{title.update}"></span>
+                            </h1>
 
-        <div class="conts-wrap">
-            <div class="fieldset input-form">
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="qustnrSj" th:text="#{comUssOlpQrm.regist.qestnrCn}"></label>
-                    </div>
-                    <div class="form-conts" style="flex-direction: row">
-                        <input type="text" id="qustnrSj" name="qustnrSj" class="krds-input" readonly="readonly">
+                            <form id="updateForm" name="updateForm" th:object="${qustnrRespondInfoVO}">
+                                <input th:id="qustnrTmplatId" th:name="qustnrTmplatId" type="hidden"/>
+                                <input th:id="qestnrId" th:name="qestnrId" type="hidden"/>
+                                <input th:id="qustnrRespondId" th:name="qustnrRespondId"
+                                       th:value="${qustnrRespondInfoVO.qustnrRespondId}"
+                                       type="hidden"/>
+
+                                <div class="conts-wrap">
+                                    <div class="fieldset input-form">
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="qustnrSj" th:text="#{comUssOlpQrm.regist.qestnrCn}"></label>
+                                            </div>
+                                            <div class="form-conts" style="flex-direction: row">
+                                                <input class="krds-input" id="qustnrSj" name="qustnrSj"
+                                                       readonly="readonly"
+                                                       type="text">
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="sexdstnCode"
+                                                       th:text="#{comUssOlpQrm.regist.sexdstnCode}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <select class="krds-form-select" id="sexdstnCode" name="sexdstnCode"
+                                                        th:title="#{input.cSelect}"></select>
+                                            </div>
+                                            <p class="form-hint-invalid" id="sexdstnCodeError" style="display:none"></p>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="occpTyCode"
+                                                       th:text="#{comUssOlpQrm.regist.occpTyCode}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <select class="krds-form-select" id="occpTyCode" name="occpTyCode"
+                                                        th:title="#{input.cSelect}"></select>
+                                            </div>
+                                            <p class="form-hint-invalid" id="occpTyCodeError" style="display:none"></p>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="respondNm"
+                                                       th:text="#{comUssOlpQrm.regist.respondNm}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <input class="krds-input" id="respondNm" maxlength="100"
+                                                       name="respondNm"
+                                                       th:field="*{respondNm}" type="text">
+                                            </div>
+                                            <p class="form-hint-invalid" id="respondNmError" style="display:none"></p>
+                                        </div>
+                                    </div>
+                                    <div class="page-btn-wrap">
+                                        <button class="krds-btn medium tertiary" th:onclick="qustnrRespondInfoList()"
+                                                th:text="#{button.list}"
+                                                type="button"></button>
+                                        <button class="krds-btn medium" th:onclick="qustnrRespondInfoUpdate()"
+                                                th:text="#{button.update}"
+                                                type="button"></button>
+                                    </div>
+                                </div>
+
+                            </form>
+                        </div>
+
+                        <script defer th:inline="javascript">
+                            function escapeHtml(str) {
+                                if (str === null || str === undefined) return '';
+                                return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                            }
+
+                            document.addEventListener('DOMContentLoaded', function () {
+                                qustnrRespondInfoDetail();
+                            });
+
+                            function qustnrRespondInfoList() {
+                                window.location.href = '/uss/olp/qrm/qustnrRespondInfoListView';
+                            }
+
+                            function qustnrRespondInfoDetail() {
+                                const updateForm = document.getElementById('updateForm');
+                                const formData = new FormData(updateForm);
+
+                                fetch('/uss/olp/qrm/qustnrRespondInfoDetail', {
+                                    method: 'POST',
+                                    body: formData
+                                })
+                                    .then(response => response.json())
+                                    .then(response => {
+                                        if (response.status !== 'success') { // 오류·권한 없음 응답은 화면에 채우지 않는다
+                                            alert('[(#{fail.request.msg})]');
+                                            qustnrRespondInfoList();
+                                        } else {
+                                            document.getElementById('qustnrTmplatId').value = response.result.qustnrTmplatId;
+                                            document.getElementById('qestnrId').value = response.result.qestnrId;
+                                            document.getElementById('qustnrSj').value = response.result.qustnrSj;
+
+                                            const buttonText = '[(#{input.select})]';
+                                            const sexdstnCode = response.result.sexdstnCode;
+                                            const sexdstnList = response.sexdstnList;
+                                            let sexdstnHtml = '';
+                                            sexdstnHtml += '<option value="">' + buttonText + '</option>';
+                                            sexdstnList.forEach(function (sexdstn, index) {
+                                                if (sexdstnCode === sexdstn.code) {
+                                                    sexdstnHtml += '<option value="' + escapeHtml(sexdstn.code) + '" selected>' + escapeHtml(sexdstn.codeNm) + '</option>';
+                                                } else {
+                                                    sexdstnHtml += '<option value="' + escapeHtml(sexdstn.code) + '">' + escapeHtml(sexdstn.codeNm) + '</option>';
+                                                }
+                                            });
+                                            const occpTyCode = response.result.occpTyCode;
+                                            const occpTyList = response.occpTyList;
+                                            let occpTyHtml = '';
+                                            occpTyHtml += '<option value="">' + buttonText + '</option>';
+                                            occpTyList.forEach(function (occpTy, index) {
+                                                if (occpTyCode === occpTy.code) {
+                                                    occpTyHtml += '<option value="' + escapeHtml(occpTy.code) + '" selected>' + escapeHtml(occpTy.codeNm) + '</option>';
+                                                } else {
+                                                    occpTyHtml += '<option value="' + escapeHtml(occpTy.code) + '">' + escapeHtml(occpTy.codeNm) + '</option>';
+                                                }
+                                            });
+
+                                            document.getElementById('sexdstnCode').innerHTML = sexdstnHtml;
+                                            document.getElementById('occpTyCode').innerHTML = occpTyHtml;
+                                            document.getElementById('respondNm').value = response.result.respondNm;
+                                        }
+                                    });
+                            }
+
+                            function qustnrRespondInfoUpdate() {
+                                if (confirm('[(#{common.update.msg})]')) {
+                                    const errors = ['sexdstnCodeError', 'occpTyCodeError', 'respondNmError'];
+                                    errors.forEach(error => {
+                                        document.getElementById(error).textContent = '';
+                                        document.getElementById(error).style.display = 'none';
+                                    });
+
+                                    const updateForm = document.getElementById('updateForm');
+                                    const formData = new FormData(updateForm);
+
+                                    fetch('/uss/olp/qrm/qustnrRespondInfoUpdate', {
+                                        method: 'POST',
+                                        body: formData
+                                    })
+                                        .then(response => response.json())
+                                        .then(response => {
+                                            if (response.status === 'valid') {
+                                                Object.entries(response.errors).forEach(([key, value]) => {
+                                                    document.getElementById(`${key}Error`).textContent = value;
+                                                    document.getElementById(`${key}Error`).style.display = 'block';
+                                                });
+                                            } else if (response.status !== 'success') { // 처리 실패(오류 응답 포함)는 성공으로 안내하지 않는다
+                                                alert('[(#{fail.common.update})]');
+                                                qustnrRespondInfoList();
+                                            } else {
+                                                alert('[(#{success.common.update})]');
+                                                qustnrRespondInfoList();
+                                            }
+                                        });
+                                }
+                            }
+                        </script>
+
                     </div>
                 </div>
-
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="sexdstnCode" th:text="#{comUssOlpQrm.regist.sexdstnCode}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <select class="krds-form-select" id="sexdstnCode" name="sexdstnCode" th:title="#{input.cSelect}"></select>
-                    </div>
-                    <p class="form-hint-invalid" id="sexdstnCodeError" style="display:none"></p>
-                </div>
-
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="occpTyCode" th:text="#{comUssOlpQrm.regist.occpTyCode}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <select class="krds-form-select" id="occpTyCode" name="occpTyCode" th:title="#{input.cSelect}"></select>
-                    </div>
-                    <p class="form-hint-invalid" id="occpTyCodeError" style="display:none"></p>
-                </div>
-
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="respondNm" th:text="#{comUssOlpQrm.regist.respondNm}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <input type="text" id="respondNm" name="respondNm" class="krds-input" maxlength="100" th:field="*{respondNm}">
-                    </div>
-                    <p class="form-hint-invalid" id="respondNmError" style="display:none"></p>
-                </div>
-            </div>
-            <div class="page-btn-wrap">
-                <button type="button" class="krds-btn medium tertiary" th:text="#{button.list}" th:onclick="qustnrRespondInfoList()"></button>
-                <button type="button" class="krds-btn medium" th:text="#{button.update}" th:onclick="qustnrRespondInfoUpdate()"></button>
             </div>
         </div>
-    </form>
+    </main>
 </div>
-<script th:inline="javascript" defer>
-    document.addEventListener('DOMContentLoaded', function() {
-        qustnrRespondInfoDetail();
-    });
-
-    function qustnrRespondInfoList() {
-        window.location.href = '/uss/olp/qrm/qustnrRespondInfoListView';
-    }
-
-    function qustnrRespondInfoDetail() {
-        const updateForm = document.getElementById('updateForm');
-        const formData = new FormData(updateForm);
-
-        fetch('/uss/olp/qrm/qustnrRespondInfoDetail', {
-            method: 'POST',
-            body: formData
-        })
-        .then(response => response.json())
-        .then(response => {
-            if (response.status === 'error') {
-                alert('[(#{fail.request.msg})]');
-                qustnrRespondInfoList();
-            } else {
-                document.getElementById('qustnrTmplatId').value = response.result.qustnrTmplatId;
-                document.getElementById('qestnrId').value = response.result.qestnrId;
-                document.getElementById('qustnrSj').value = response.result.qustnrSj;
-
-                const buttonText = '[(#{input.select})]';
-                const sexdstnCode = response.result.sexdstnCode;
-                const sexdstnList = response.sexdstnList;
-                let sexdstnHtml = '';
-                sexdstnHtml += '<option value="">' + buttonText + '</option>';
-                sexdstnList.forEach(function(sexdstn, index) {
-                    if (sexdstnCode === sexdstn.code) {
-                        sexdstnHtml += '<option value="' + sexdstn.code + '" selected>' + sexdstn.codeNm + '</option>';
-                    } else {
-                        sexdstnHtml += '<option value="' + sexdstn.code + '">' + sexdstn.codeNm + '</option>';
-                    }
-                });
-                const occpTyCode = response.result.occpTyCode;
-                const occpTyList = response.occpTyList;
-                let occpTyHtml = '';
-                occpTyHtml += '<option value="">' + buttonText + '</option>';
-                occpTyList.forEach(function(occpTy, index) {
-                    if (occpTyCode === occpTy.code) {
-                        occpTyHtml += '<option value="' + occpTy.code + '" selected>' + occpTy.codeNm + '</option>';
-                    } else {
-                        occpTyHtml += '<option value="' + occpTy.code + '">' + occpTy.codeNm + '</option>';
-                    }
-                });
-
-                document.getElementById('sexdstnCode').innerHTML = sexdstnHtml;
-                document.getElementById('occpTyCode').innerHTML = occpTyHtml;
-                document.getElementById('respondNm').value = response.result.respondNm;
-            }
-        });
-    }
-
-    function qustnrRespondInfoUpdate() {
-        if (confirm('[(#{common.update.msg})]')) {
-            const errors = ['sexdstnCodeError', 'occpTyCodeError', 'respondNmError'];
-            errors.forEach(error => {
-                document.getElementById(error).textContent = '';
-                document.getElementById(error).style.display = 'none';
-            });
-
-            const updateForm = document.getElementById('updateForm');
-            const formData = new FormData(updateForm);
-
-            fetch('/uss/olp/qrm/qustnrRespondInfoUpdate', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(response => {
-                if (response.status === 'valid') {
-                    Object.entries(response.errors).forEach(([key, value]) => {
-                        document.getElementById(`${key}Error`).textContent = value;
-                        document.getElementById(`${key}Error`).style.display = 'block';
-                    });
-                } else if (response.status === 'error') {
-                    alert('[(#{fail.common.update})]');
-                    qustnrRespondInfoList();
-                } else {
-                    alert('[(#{success.common.update})]');
-                    qustnrRespondInfoList();
-                }
-            });
-        }
-    }
-</script>
-
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
 </body>
 </html>

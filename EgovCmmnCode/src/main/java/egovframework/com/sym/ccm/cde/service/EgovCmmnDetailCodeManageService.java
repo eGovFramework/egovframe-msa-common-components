@@ -16,4 +16,9 @@ public interface EgovCmmnDetailCodeManageService {
 
     CmmnDetailCodeVO delete(CmmnDetailCodeVO cmmnDetailCodeVO, Map<String, String> userInfo);
 
+    /**
+     * 등록 시 키 중복 확인 (기존 데이터를 덮어쓰지 않도록)
+     */
+    boolean exists(CmmnDetailCodeVO cmmnDetailCodeVO);
+
 }

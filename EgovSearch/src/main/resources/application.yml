@@ -1,23 +1,27 @@
 server:
-  port: 9992 # random port
-  tomcat:
-    connection:
-      timeout: -1
+  port: 9992
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
 
 spring:
   application:
     name: EgovSearch
-  main:
-    allow-bean-definition-overriding: true
   config:
-    import: optional:configserver:http://localhost:8888
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
   profiles:
     active: local
+  thymeleaf:
+    encoding: UTF-8
+    mode: HTML
+    cache: false
   datasource:
-    driver-class-name: ${datasource.driver-class-name:com.mysql.cj.jdbc.Driver}
-    url: ${datasource.url:jdbc:mysql://localhost:3306/com}
+    driver-class-name: ${datasource.driver-class-name:org.hsqldb.jdbc.JDBCDriver}
+    url: ${datasource.url:jdbc:hsqldb:hsql://localhost:9001/com}
     username: ${datasource.username:com}
-    password: ${datasource.password:com01}
+    password: ${datasource.password}
     hikari:
       maximum-pool-size: ${datasource.hikari.maximum-pool-size:20}
       connection-timeout: ${datasource.hikari.connection-timeout:20000}
@@ -28,16 +32,19 @@ spring:
     hibernate:
       ddl-auto: ${jpa.hibernate.ddl-auto:none}
     open-in-view: ${jpa.open-in-view:false}
-    show-sql: ${jpa.show-sql:true}
+    show-sql: ${jpa.show-sql:false}
     properties:
       hibernate:
-        format_sql: ${jpa.properties.hibernate.format_sql:true}
+        format_sql: ${jpa.properties.hibernate.format_sql:false}
   rabbitmq:
-    host: localhost
-    port: 5672
-    username: guest
-    password: guest
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
   cloud:
+    config:
+      username: ${CONFIG_SERVER_USERNAME:config}
+      password: ${CONFIG_SERVER_PASSWORD:config01} # ConfigServer Basic 인증, 운영 시 환경변수 지정
     stream:
       bindings:
         searchConsumer-in-0:
@@ -52,61 +59,52 @@ spring:
 
 logging:
   level:
-    org:
-      egovframe:
-        rte: debug
-      springframework:
-        boot:
-          autoconfigure: error
-        web: debug
-    egovframework:
-      com: debug
-      rte: debug
+    org.springframework.boot.autoconfigure: error
 
 eureka:
   client:
-    register-with-eureka: true # Eureka 등록 여부
-    fetch-registry: true # Eureka 조회 여부
-    registry-fetch-interval-seconds: 5 # 클라이어트 측에서 레지스트리를 캐싱하는 시간
-    serviceUrl:
-      defaultZone: http://localhost:8761/eureka/
-    instance:
-      lease-renewal-interval-in-seconds: 3  # 기본값 30초 → 3초로 변경 (더 자주 heartbeat 전송)
-      lease-expiration-duration-in-seconds: 10  # 기본값 90초 → 10초로 변경 (서비스 제거 시간 단축)
-      instance-id: ${spring.application.name}:${spring.application.instance_id:${random.value}}
+    registry-fetch-interval-seconds: 5 # 레지스트리 갱신 주기
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    lease-renewal-interval-in-seconds: 3 # heartbeat 주기 (기본 30초)
+    lease-expiration-duration-in-seconds: 10 # 미갱신 시 제거 (기본 90초)
+    instance-id: ${spring.application.name}:${spring.application.instance_id:${random.value}}
 
 management:
   endpoints:
     jmx:
       exposure:
-        exclude: "*" # JMX에서 모든 엔드포인트 비활성화
+        exclude: "*" # JMX 비노출
     web:
       exposure:
         include: health, info
 
 springdoc:
   version: v4.3.0
+  api-docs:
+    enabled: ${SPRINGDOC_ENABLED:false} # API 문서 노출 (운영 비활성)
+    path: /v3/api-docs
+    groups:
+      enabled: true
   packages-to-scan: egovframework
   swagger-ui:
     tags-sorter: alpha
     operations-sorter: alpha
     doc-expansion: none
-  api-docs:
-    path: /v3/api-docs
-    groups:
-      enabled: true
+    enabled: ${SPRINGDOC_ENABLED:false}
   cache:
     disabled: true
 
 opensearch:
   protocol: https
-  url: localhost
-  port: 9200
-  username: admin
-  password: yourStrongPassword123!
+  url: ${OPENSEARCH_HOST:localhost}
+  port: ${OPENSEARCH_PORT:9200}
+  username: ${OPENSEARCH_USERNAME:admin}
+  password: ${OPENSEARCH_PASSWORD:yourStrongPassword123!} # docker-compose/Opensearch 기본값, 운영 시 환경변수 지정
   keystore:
-    path: 
-    password: changeit
+    path: ${OPENSEARCH_TRUSTSTORE_PATH:}
+    password: ${OPENSEARCH_TRUSTSTORE_PASSWORD:changeit}
   text:
     indexname: text-bbs-index
   vector:

@@ -1,0 +1,225 @@
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
+    <title th:if="${loginPolicyVO.regYn == 'Y'}" th:text="#{comUatUap.loginPolicyUpdt.title}"></title>
+    <title th:text="#{comUatUap.loginPolicyRegist.title}" th:unless="${loginPolicyVO.regYn == 'Y'}"></title>
+    <div th:replace="~{uat/uap/fragment/linkFragment}"></div>
+</head>
+
+<body>
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
+</div>
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
+
+                        <div id="container" style="width:100%">
+                            <nav aria-label="브레드크럼" class="krds-breadcrumb-wrap" id="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="home"><a class="txt" href="/" th:text="#{comCmm.home.title}"></a></li>
+                                    <li th:text="#{comCmm.uat.title}"></li>
+                                </ol>
+                            </nav>
+
+                            <h2 class="sec-tit" th:if="${loginPolicyVO.regYn == 'Y'}"
+                                th:text="#{comUatUap.loginPolicyUpdt.pageTop.title}"></h2>
+                            <h2 class="sec-tit" th:text="#{comUatUap.loginPolicyRegist.pageTop.title}"
+                                th:unless="${loginPolicyVO.regYn == 'Y'}"></h2>
+
+                            <form id="updateForm" name="updateForm" th:object="${loginPolicyVO}">
+                                <input th:id="searchCondition" th:name="searchCondition"
+                                       th:value="${loginPolicyVO.searchCondition}"
+                                       type="hidden"/>
+                                <input th:id="searchKeyword" th:name="searchKeyword"
+                                       th:value="${loginPolicyVO.searchKeyword}"
+                                       type="hidden"/>
+                                <input th:id="dplctPermAt" th:name="dplctPermAt" th:value="Y" type="hidden"/>
+
+                                <div class="conts-wrap">
+                                    <div class="fieldset input-form">
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="employerId"
+                                                       th:text="#{comUatUap.loginPolicyUpdt.emplyrId}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <input class="krds-input" id="employerId" name="employerId"
+                                                       placeholder="사용자 ID"
+                                                       readonly="readonly" th:value="${loginPolicyVO.employerId}"
+                                                       type="text">
+                                            </div>
+                                            <p class="form-hint-invalid" id="employerIdError" style="display:none"></p>
+                                        </div>
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="userNm"
+                                                       th:text="#{comUatUap.loginPolicyUpdt.emplyrNm}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <input class="krds-input" id="userNm" name="userNm" placeholder="사용자명"
+                                                       readonly="readonly" th:value="${loginPolicyVO.userNm}"
+                                                       type="text">
+                                            </div>
+                                            <p class="userNmError" style="display:none"></p>
+                                        </div>
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="ipInfo"
+                                                       th:text="#{comUatUap.loginPolicyUpdt.ipInfo}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <input class="krds-input" id="ipInfo" name="ipInfo" placeholder="IP 정보"
+                                                       type="text">
+                                            </div>
+                                            <p class="ipInfoError" style="display:none"></p>
+                                        </div>
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="lmttAt"
+                                                       th:text="#{comUatUap.loginPolicyUpdt.lmttAt}"></label>
+                                            </div>
+                                            <select class="krds-form-select" id="lmttAt" name="lmttAt"
+                                                    th:title="#{comUatUap.loginPolicyUpdt.lmttAt}">
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-tit" for="regDate"
+                                                   th:text="#{comUatUap.loginPolicyUpdt.regDate}"></label>
+                                            <div class="form-conts">
+                                                <input class="krds-input" id="regDate" name="regDate"
+                                                       readonly="readonly"
+                                                       type="text">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="page-btn-wrap">
+                                        <button class="krds-btn medium tertiary" th:onclick="loginPolicyList()"
+                                                th:text="#{button.list}"
+                                                type="button"></button>
+                                        <div class="btn-wrap" th:if="${loginPolicyVO.regYn == 'Y'}">
+                                            <button class="krds-btn medium secondary" th:onclick="loginPolicyDelete()"
+                                                    th:text="#{button.delete}"
+                                                    type="button"></button>
+                                            <button class="krds-btn medium" th:onclick="loginPolicySave()"
+                                                    th:text="#{button.update}"
+                                                    type="button"></button>
+                                        </div>
+                                        <button class="krds-btn medium" th:if="${loginPolicyVO.regYn != 'Y'}"
+                                                th:onclick="loginPolicySave()" th:text="#{button.create}"
+                                                type="button"></button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <script defer th:inline="javascript">
+                            $(document).ready(function () {
+                                loginPolicyDetail();
+                            });
+
+                            function loginPolicyList() {
+                                $(location).attr('href', '/uat/uap/loginPolicyListView');
+                            }
+
+                            function loginPolicyDetail() {
+                                $.ajax({
+                                    url: '/uat/uap/loginPolicyDetail',
+                                    method: 'post',
+                                    data: $('#updateForm').serialize()
+                                }).done(function (response) {
+                                    if (response.status !== 'success') { // 오류·권한 없음 응답은 화면에 채우지 않는다
+                                        alert('[(#{fail.request.msg})]');
+                                        loginPolicyList();
+                                    } else {
+                                        $('#ipInfo').val(response.result.ipInfo);
+                                        let html = '';
+                                        if (response.result.lmttAt === 'Y') {
+                                            html += '<option value="Y" selected>[(#{input.yes})]</option>';
+                                            html += '<option value="N">[(#{input.no})]</option>';
+                                        } else if (response.result.lmttAt === 'N') {
+                                            html += '<option value="Y">[(#{input.yes})]</option>';
+                                            html += '<option value="N" selected>[(#{input.no})]</option>';
+                                        } else {
+                                            html += '<option value="Y">[(#{input.yes})]</option>';
+                                            html += '<option value="N">[(#{input.no})]</option>';
+                                        }
+                                        $('#lmttAt').html(html);
+                                        // 등록인 경우(신규) 서버가 내려주는 현재일자가 등록일자 기본값이 된다.
+                                        if (response.result.frstRegisterPnttm) {
+                                            $('#regDate').val(response.result.frstRegisterPnttm.substring(0, 10));
+                                        } else {
+                                            $('#regDate').val();
+                                        }
+                                    }
+                                }).fail(function (xhr) {
+                                    alert(xhr.responseText || '[(#{fail.request.msg})]');
+                                    loginPolicyList();
+                                });
+                            }
+
+                            function loginPolicySave() {
+                                $('#ipInfoNmError').text('');
+                                if (confirm('[(#{common.save.msg})]')) {
+                                    $.ajax({
+                                        url: '/uat/uap/loginPolicySave',
+                                        method: 'post',
+                                        data: $('#updateForm').serialize()
+                                    }).done(function (response) {
+                                        if (response.status === 'valid') {
+                                            $.each(response.errors, function (key, value) {
+                                                $('#' + key + 'Error').text(value);
+                                            });
+                                        } else if (response.status !== 'success') { // 처리 실패(오류 응답 포함)는 성공으로 안내하지 않는다
+                                            alert('[(#{fail.common.insert})]');
+                                            loginPolicyList();
+                                        } else {
+                                            alert('[(#{success.common.insert})]');
+                                            loginPolicyList();
+                                        }
+                                    }).fail(function (xhr) {
+                                        alert(xhr.responseText || '[(#{fail.common.insert})]');
+                                    });
+                                }
+                            }
+
+                            function loginPolicyDelete() {
+                                if (confirm('[(#{common.delete.msg})]')) {
+                                    $.ajax({
+                                        url: '/uat/uap/loginPolicyDelete',
+                                        method: 'post',
+                                        data: $('#updateForm').serialize()
+                                    }).done(function (response) {
+                                        if (response.status === 'error') {
+                                            alert('[(#{fail.common.delete})]');
+                                            loginPolicyList();
+                                        } else {
+                                            alert('[(#{success.common.delete})]');
+                                            loginPolicyList();
+                                        }
+                                    }).fail(function (xhr) {
+                                        alert(xhr.responseText || '[(#{fail.common.delete})]');
+                                    });
+                                }
+                            }
+                        </script>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
+</body>
+</html>

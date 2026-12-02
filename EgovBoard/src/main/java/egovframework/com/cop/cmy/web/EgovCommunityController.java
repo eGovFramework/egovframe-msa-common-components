@@ -1,5 +1,7 @@
 package egovframework.com.cop.cmy.web;
 
+import egovframework.com.security.ownership.OwnerCheck;
+
 import egovframework.com.cop.cmy.service.CommunityVO;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -36,6 +38,7 @@ public class EgovCommunityController {
     }
 
     @PostMapping(value="/communityUpdateView")
+    @OwnerCheck("community")
     public String communityUpdateView(CommunityVO communityVO, Model model) {
         model.addAttribute("communityVO", communityVO);
         return "cop/cmy/communityUpdate";

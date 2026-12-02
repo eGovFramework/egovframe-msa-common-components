@@ -1,6 +1,6 @@
 package egovframework.com.sym.ccm.cde.web;
 
-import egovframework.com.pagination.EgovPaginationFormat;
+import egovframework.com.pagination.EgovKrdsPaginationRenderer;
 import egovframework.com.sym.ccm.cde.service.CmmnDetailCodeVO;
 import egovframework.com.sym.ccm.cde.service.EgovCmmnDetailCodeManageService;
 import lombok.RequiredArgsConstructor;
@@ -37,6 +37,7 @@ public class EgovCmmnDetailCodeManageAPIController {
 
     private final EgovCmmnDetailCodeManageService service;
     private final EgovEnvCryptoServiceImpl egovEnvCryptoService;
+    private final EgovKrdsPaginationRenderer egovKrdsPaginationRenderer;
 
     @PostMapping(value = "/cmmnDetailCodeList")
     public ResponseEntity<?> cmmnDetailCodeList(@ModelAttribute CmmnDetailCodeVO cmmnDetailCodeVO) {
@@ -52,13 +53,12 @@ public class EgovCmmnDetailCodeManageAPIController {
         Page<CmmnDetailCodeVO> list = service.list(cmmnDetailCodeVO);
         paginationInfo.setTotalRecordCount((int) list.getTotalElements());
 
-        EgovPaginationFormat egovPaginationFormat = new EgovPaginationFormat();
-        String pagination = egovPaginationFormat.paginationFormat(paginationInfo, "linkPage");
+        String pagination = egovKrdsPaginationRenderer.renderPagination(paginationInfo, "linkPage");
 
         Map<String, Object> response = new HashMap<>();
         response.put("cmmnDetailCodeList", list.getContent());
         response.put("pagination", pagination);
-        response.put("lineNumber", (cmmnDetailCodeVO.getPageIndex() - 1) * pageSize);
+        response.put("lineNumber", (cmmnDetailCodeVO.getPageIndex() - 1) * pageUnit);
 
         return ResponseEntity.ok(response);
     }
@@ -80,6 +80,10 @@ public class EgovCmmnDetailCodeManageAPIController {
 
     @PostMapping(value = "/cmmnDetailCodeInsert")
     public ResponseEntity<?> cmmnDetailCodeInsert(@Valid @ModelAttribute CmmnDetailCodeVO cmmnDetailCodeVO, BindingResult bindingResult, HttpServletRequest request) {
+        // 이미 사용 중인 키로 등록하면 기존 데이터가 덮어써지므로 입력 오류로 처리
+        if (!bindingResult.hasFieldErrors("code") && service.exists(cmmnDetailCodeVO)) {
+            bindingResult.rejectValue("code", "duplicate", "이미 사용 중인 상세코드입니다.");
+        }
         if (bindingResult.hasErrors()) {
             Map<String, String> errors = new HashMap<>();
             for (FieldError error : bindingResult.getFieldErrors()) {

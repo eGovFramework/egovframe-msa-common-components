@@ -1,12 +1,14 @@
 package egovframework.com.sec.rgm.entity;
 
-import lombok.Getter;
-import lombok.Setter;
+import javax.persistence.Convert;
+import egovframework.com.config.TrimmedCharConverter;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity(name="rgmAuthorInfo")
 @Getter
@@ -24,6 +26,7 @@ public class AuthorInfo {
     @Column(name="AUTHOR_DC")
     private String authorDc;
 
+    @Convert(converter = TrimmedCharConverter.class)
     @Column(name="AUTHOR_CREAT_DE")
     private String authorCreatDe;
 

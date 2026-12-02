@@ -21,9 +21,6 @@ public interface EgovBoardService {
 
     BbsVO delete(BbsVO bbsVO, Map<String, String> userInfo);
 
-    /**
-     * 수정 화면 진입 및 수정 API에서 호출 — 등록자와 요청자 일치 여부 검증.
-     */
     void assertUpdateAuthorized(BbsVO bbsVO, Map<String, String> userInfo);
 
 }

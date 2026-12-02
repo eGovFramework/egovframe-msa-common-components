@@ -4,37 +4,36 @@ server:
 spring:
   application:
     name: GatewayServer
-  main:
-    web-application-type: reactive
-    allow-bean-definition-overriding: true
   config:
-    import: optional:configserver:http://localhost:8888
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
   profiles:
     active: local
-
   cloud:
+    config:
+      username: ${CONFIG_SERVER_USERNAME:config}
+      password: ${CONFIG_SERVER_PASSWORD:config01} # ConfigServer Basic 인증, 운영 시 환경변수 지정
     gateway:
       default-filters:
-        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials # 헤더 중복 제거
-
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials
+        - PreserveHostHeader # Thymeleaf URL 생성용 원본 Host 유지
       globalcors:
-        cors-configurations: # 모든 경로(/**)에 대해 CORS 정책을 적용
+        cors-configurations:
           '[/**]':
-            allowed-origins: # 해당 origin(도메인)에서 오는 요청을 허용
+            allowed-origins:
               - http://localhost
-            allowedMethods: # 허용할 HTTP 메서드 지정(GET, POST 만 허용)
+            allowed-methods:
               - GET
               - POST
-            allowedHeaders: "*" # 요청에서 어떤 헤더든 허용함
-            allowCredentials: true # 클라이언트가 쿠키, 인증 정보, Authorization 헤더 등을 포함한 요청을 보낼 수 있도록 허용
+            allowed-headers: "*"
+            allow-credentials: true
 
       routes:
         - id: RedirectToMain
-          uri: lb://GATEWAYSERVER
+          uri: no://op
           predicates:
-            - Path=/ # 루트 경로("/")로 접근할 때
+            - Path=/
           filters:
-            - RedirectTo=302, /main/ # 302 리다이렉트 수행
+            - RedirectTo=302, /main/
 
         - id: EgovMain
           uri: lb://EGOVMAIN
@@ -43,210 +42,172 @@ spring:
           filters:
             - RewritePath=/main/(?<segment>.*), /${segment}
 
+        # Gateway 내부 호출 전용 토큰 API 외부 차단
+        - id: BlockInternalTokenApi
+          uri: no://op
+          predicates:
+            - Path=/uat/uia/validateRefreshToken,/uat/uia/recreateAccessToken
+          filters:
+            - SetStatus=403
+
         - id: EgovLogin
           uri: lb://EGOVLOGIN
           predicates:
             - Path=/uat/uia/**
-          filters:
-            - RewritePath=/uat/uia/(?<segment>.*), /uat/uia/${segment}
 
         - id: EgovLoginPolicy
           uri: lb://EGOVLOGINPOLICY
           predicates:
             - Path=/uat/uap/**
           filters:
-            - RewritePath=/uat/uap/(?<segment>.*), /uat/uap/${segment}
-            - name: Auth
+            - Auth
 
         - id: EgovAuthorInfo
           uri: lb://EGOVAUTHOR
           predicates:
             - Path=/sec/ram/**
           filters:
-            - RewritePath=/sec/ram/(?<segment>.*), /sec/ram/${segment}
-            - name: Auth
+            - Auth
 
         - id: EgovAuthorGroup
           uri: lb://EGOVAUTHOR
           predicates:
             - Path=/sec/rgm/**
           filters:
-            - RewritePath=/sec/rgm/(?<segment>.*), /sec/rgm/${segment}
-            - name: Auth
+            - Auth
 
         - id: EgovAuthorGroupInfo
           uri: lb://EGOVAUTHOR
           predicates:
             - Path=/sec/gmt/**
           filters:
-            - RewritePath=/sec/gmt/(?<segment>.*), /sec/gmt/${segment}
-            - name: Auth
+            - Auth
 
         - id: EgovRoleInfo
           uri: lb://EGOVAUTHOR
           predicates:
             - Path=/sec/rmt/**
           filters:
-            - RewritePath=/sec/rmt/(?<segment>.*), /sec/rmt/${segment}
-            - name: Auth
+            - Auth
 
         - id: EgovBlog
           uri: lb://EGOVBOARD
           predicates:
             - Path=/cop/bls/**
           filters:
-            - RewritePath=/cop/bls/(?<segment>.*), /cop/bls/${segment}
-            - name: Auth
+            - Auth
 
         - id: EgovBbs
           uri: lb://EGOVBOARD
           predicates:
             - Path=/cop/bbs/**
           filters:
-            - RewritePath=/cop/bbs/(?<segment>.*), /cop/bbs/${segment}
-            - name: Auth
+            - Auth
 
         - id: EgovBoard
           uri: lb://EGOVBOARD
           predicates:
             - Path=/cop/brd/**
           filters:
-            - RewritePath=/cop/brd/(?<segment>.*), /cop/brd/${segment}
-            - name: Auth
+            - Auth
 
         - id: EgovCommunity
           uri: lb://EGOVBOARD
           predicates:
             - Path=/cop/cmy/**
           filters:
-            - RewritePath=/cop/cmy/(?<segment>.*), /cop/cmy/${segment}
-            - name: Auth
+            - Auth
 
-        - id: EgovTemplate
-          uri: lb://EGOVBOARD
-          predicates:
-            - Path=/cop/tpl/**
-          filters:
-            - RewritePath=/cop/tpl/(?<segment>.*), /cop/tpl/${segment}
-            - name: Auth
 
         - id: EgovQestnrInfo
           uri: lb://EGOVQUESTIONNAIRE
           predicates:
             - Path=/uss/olp/qmc/**
           filters:
-            - RewritePath=/uss/olp/qmc/(?<segment>.*), /uss/olp/qmc/${segment}
-            - name: Auth
+            - Auth
 
         - id: EgovQustnrRspnsResult
           uri: lb://EGOVQUESTIONNAIRE
           predicates:
             - Path=/uss/olp/qri/**
           filters:
-            - RewritePath=/uss/olp/qri/(?<segment>.*), /uss/olp/qri/${segment}
-            - name: Auth
+            - Auth
 
         - id: EgovQustnrTmplat
           uri: lb://EGOVQUESTIONNAIRE
           predicates:
             - Path=/uss/olp/qtm/**
           filters:
-            - RewritePath=/uss/olp/qtm/(?<segment>.*), /uss/olp/qtm/${segment}
-            - name: Auth
+            - Auth
 
         - id: EgovQustnrRespondInfo
           uri: lb://EGOVQUESTIONNAIRE
           predicates:
             - Path=/uss/olp/qrm/**
           filters:
-            - RewritePath=/uss/olp/qrm/(?<segment>.*), /uss/olp/qrm/${segment}
-            - name: Auth
+            - Auth
 
         - id: EgovQustnrQesitm
           uri: lb://EGOVQUESTIONNAIRE
           predicates:
             - Path=/uss/olp/qqm/**
           filters:
-            - RewritePath=/uss/olp/qqm/(?<segment>.*), /uss/olp/qqm/${segment}
-            - name: Auth
+            - Auth
 
         - id: EgovQusntrItem
           uri: lb://EGOVQUESTIONNAIRE
           predicates:
             - Path=/uss/olp/qim/**
           filters:
-            - RewritePath=/uss/olp/qim/(?<segment>.*), /uss/olp/qim/${segment}
-            - name: Auth
+            - Auth
 
         - id: EgovCmmnClCode
           uri: lb://EGOVCMMNCODE
           predicates:
             - Path=/sym/ccm/ccc/**
           filters:
-            - RewritePath=/sym/ccm/ccc/(?<segment>.*), /sym/ccm/ccc/${segment}
-            - name: Auth
+            - Auth
 
         - id: EgovCmmnDetailCode
           uri: lb://EGOVCMMNCODE
           predicates:
             - Path=/sym/ccm/cde/**
           filters:
-            - RewritePath=/sym/ccm/cde/(?<segment>.*), /sym/ccm/cde/${segment}
-            - name: Auth
+            - Auth
 
         - id: EgovCmmnCode
           uri: lb://EGOVCMMNCODE
           predicates:
             - Path=/sym/ccm/cca/**
           filters:
-            - RewritePath=/sym/ccm/cca/(?<segment>.*), /sym/ccm/cca/${segment}
-            - name: Auth
+            - Auth
 
         - id: EgovSearch
           uri: lb://EGOVSEARCH
           predicates:
             - Path=/ext/ops/**
           filters:
-            - RewritePath=/ext/ops/(?<segment>.*), /ext/ops/${segment}
-            - name: Auth
+            - Auth
 
 logging:
   level:
-    org:
-      egovframe:
-        rte: debug
-      springframework:
-        boot:
-          autoconfigure: error
-          web: debug
-    egovframework:
-      com: debug
-      rte: debug
+    org.springframework.boot.autoconfigure: error
 
 eureka:
   client:
-    register-with-eureka: true # Eureka 등록 여부
-    fetch-registry: true # Eureka 조회 여부
-    registry-fetch-interval-seconds: 5 # 클라이어트 측에서 레지스트리를 캐싱하는 시간
-    serviceUrl:
-      defaultZone: http://localhost:8761/eureka/
-    instance:
-      lease-renewal-interval-in-seconds: 3  # 기본값 30초 → 3초로 변경 (더 자주 heartbeat 전송)
-      lease-expiration-duration-in-seconds: 10  # 기본값 90초 → 10초로 변경 (서비스 제거 시간 단축)
-      instance-id: ${spring.application.name}:${spring.application.instance_id:${random.value}}
+    registry-fetch-interval-seconds: 5 # 레지스트리 갱신 주기
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    lease-renewal-interval-in-seconds: 3 # heartbeat 주기 (기본 30초)
+    lease-expiration-duration-in-seconds: 10 # 미갱신 시 제거 (기본 90초)
+    instance-id: ${spring.application.name}:${spring.application.instance_id:${random.value}}
 
 management:
   endpoints:
     jmx:
       exposure:
-        exclude: "*" # JMX에서 모든 엔드포인트 비활성화
+        exclude: "*" # JMX 비노출
     web:
       exposure:
         include: health, info
-
-org:
-  egovframe:
-    crypto:
-      algorithm: SHA-256
-      algorithmKey: egovframe
-      algorithmKeyHash: gdyYs/IZqY86VcWhT8emCYfqY1ahw2vtLG+/FzNqtrQ=

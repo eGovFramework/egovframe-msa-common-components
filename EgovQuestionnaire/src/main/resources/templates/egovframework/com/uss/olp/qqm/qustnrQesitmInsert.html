@@ -1,205 +1,272 @@
-<!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comUssOlpQqm.title}+' '+#{title.create}"></title>
-    <div th:replace="uss/olp/qqm/fragement/linkFragment"></div>
+    <div th:replace="~{uss/olp/qqm/fragement/linkFragment}"></div>
 </head>
 
 <body>
-<div id="container">
-    <nav class="krds-breadcrumb-wrap" aria-label="브레드크럼" id="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="home"><a href="/" class="txt" th:text="#{comCmm.home.title}"></a></li>
-            <li th:text="#{comCmm.uss.title}"></li>
-        </ol>
-    </nav>
-
-    <h2 class="heading-large"><span th:text="#{comUssOlpQqm.title}+' '+#{title.create}"></span></h2>
-
-    <form id="insertForm" name="insertForm" th:object="${qustnrQesitmVO}">
-    <input type="hidden" th:id="qustnrTmplatId" th:name="qustnrTmplatId"/>
-    <input type="hidden" th:id="qestnrId" th:name="qestnrId"/>
-    <input type="hidden" th:id="qustnrQesitmId" th:name="qustnrQesitmId"/>
-
-        <div class="conts-wrap">
-            <div class="fieldset input-form">
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="qustnrSj" th:text="#{comUssOlpQqm.regist.qestnrCn}"></label>
-                    </div>
-                    <div class="form-conts modal-wrap" style="flex-direction: row;">
-                        <input type="text" id="qustnrSj" name="qustnrSj" class="krds-input" readonly="readonly">
-                        <button type="button" class="krds-btn medium tertiary open-modal" data-target="qestnrInfoModal" id="qestnrInfoBtn" th:text="#{button.search}"></button>
-                    </div>
-                    <p class="form-hint-invalid" id="qestnrIdError" style="display:none"></p>
-                </div>
-
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="qestnSn" th:text="#{comUssOlpQqm.regist.qestnSn}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <input type="text" id="qestnSn" name="qestnSn" class="krds-input" maxlength="10"
-                               th:field="*{qestnSn}"
-                               th:placeholder="#{comUssOlpQqm.regist.qestnSn}+' '+#{input.input}">
-                    </div>
-                    <p class="form-hint-invalid" id="qestnSnError" style="display:none"></p>
-                </div>
-
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="qestnTyCode" th:text="#{comUssOlpQqm.regist.qestnTyCode}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <select class="krds-form-select" id="qestnTyCode" name="qestnTyCode" th:title="#{input.select}"></select>
-                    </div>
-                    <p class="form-hint-invalid" id="qestnTyCodeError" style="display:none"></p>
-                </div>
-
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="qestnCn" th:text="#{comUssOlpQqm.regist.qestnCn}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <div class="textarea-wrap">
-                            <textarea id="qestnCn" name="qestnCn" maxlength="2000" class="krds-input"
-                                      th:placeholder="#{comUssOlpQqm.regist.qestnCn}+' '+#{input.input}"></textarea>
-                            <p class="textarea-count">
-                                <span id="qestnCnCount" class="text-primary">0</span>
-                                <span class="text-num">/2000</span></p>
-                        </div>
-                    </div>
-                    <p class="form-hint-invalid" id="qestnCnError" style="display:none"></p>
-                </div>
-
-                <div class="form-group">
-                    <div class="form-tit">
-                        <label for="mxmmChoiseCo" th:text="#{comUssOlpQqm.regist.mxmmChoiseCo}"></label>
-                    </div>
-                    <div class="form-conts">
-                        <select class="krds-form-select" id="mxmmChoiseCo" name="mxmmChoiseCo" th:title="#{comUssOlpQqm.regist.mxmmChoiseCo}"></select>
-                    </div>
-                    <p class="form-hint-invalid" id="mxmmChoiseCoError" style="display:none"></p>
-                </div>
-            </div>
-            <div class="page-btn-wrap">
-                <button type="button" class="krds-btn medium tertiary" th:text="#{button.list}" th:onclick="qustnrQesitmList()"></button>
-                <button type="button" class="krds-btn medium" th:text="#{button.create}" th:onclick="qustnrQesitmInsert()"></button>
-            </div>
-        </div>
-    </form>
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
 </div>
-<!-- Modal Start -->
-<section id="qestnrInfoModal" class="krds-modal fade" aria-hidden="true" role="dialog" aria-labelledby="tit_qestnrInfoModal">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 id="tit_qestnrInfoModal" class="modal-title">
-                    <span th:text="#{comUssOlpQrm.comUssOlpQmc.title}+' '+#{title.list}"></span></h2>
-            </div>
-            <div class="modal-conts">
-                <div class="conts-area">
-                    <div th:insert="~{uss/olp/qqm/qestnrInfoListPopup::modalContents}"></div>
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
+
+                        <div id="container">
+                            <nav aria-label="브레드크럼" class="krds-breadcrumb-wrap" id="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="home"><a class="txt" href="/" th:text="#{comCmm.home.title}"></a></li>
+                                    <li th:text="#{comCmm.uss.title}"></li>
+                                </ol>
+                            </nav>
+
+                            <h1 class="h-tit"><span th:text="#{comUssOlpQqm.title}+' '+#{title.create}"></span>
+                            </h1>
+
+                            <form id="insertForm" name="insertForm" th:object="${qustnrQesitmVO}">
+                                <input th:id="qustnrTmplatId" th:name="qustnrTmplatId" type="hidden"/>
+                                <input th:id="qestnrId" th:name="qestnrId" type="hidden"/>
+                                <input th:id="qustnrQesitmId" th:name="qustnrQesitmId" type="hidden"/>
+
+                                <div class="conts-wrap">
+                                    <div class="fieldset input-form">
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="qustnrSj" th:text="#{comUssOlpQqm.regist.qestnrCn}"></label>
+                                            </div>
+                                            <div class="form-conts modal-wrap" style="flex-direction: row;">
+                                                <input class="krds-input" id="qustnrSj" name="qustnrSj"
+                                                       readonly="readonly"
+                                                       type="text">
+                                                <button class="krds-btn medium tertiary open-modal"
+                                                        data-target="qestnrInfoModal"
+                                                        id="qestnrInfoBtn" th:text="#{button.search}"
+                                                        type="button"></button>
+                                            </div>
+                                            <p class="form-hint-invalid" id="qestnrIdError" style="display:none"></p>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="qestnSn" th:text="#{comUssOlpQqm.regist.qestnSn}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <input class="krds-input" id="qestnSn" maxlength="10" name="qestnSn"
+                                                       th:field="*{qestnSn}"
+                                                       th:placeholder="#{comUssOlpQqm.regist.qestnSn}+' '+#{input.input}"
+                                                       type="text">
+                                            </div>
+                                            <p class="form-hint-invalid" id="qestnSnError" style="display:none"></p>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="qestnTyCode"
+                                                       th:text="#{comUssOlpQqm.regist.qestnTyCode}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <select class="krds-form-select" id="qestnTyCode" name="qestnTyCode"
+                                                        th:title="#{input.select}"></select>
+                                            </div>
+                                            <p class="form-hint-invalid" id="qestnTyCodeError" style="display:none"></p>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="qestnCn" th:text="#{comUssOlpQqm.regist.qestnCn}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <div class="textarea-wrap">
+                                                    <textarea class="krds-input" id="qestnCn" maxlength="2000"
+                                                              name="qestnCn"
+                                                              th:placeholder="#{comUssOlpQqm.regist.qestnCn}+' '+#{input.input}"></textarea>
+                                                    <p class="textarea-count">
+                                                        <span class="text-primary" id="qestnCnCount">0</span>
+                                                        <span class="text-num">/2000</span></p>
+                                                </div>
+                                            </div>
+                                            <p class="form-hint-invalid" id="qestnCnError" style="display:none"></p>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="form-tit">
+                                                <label for="mxmmChoiseCo"
+                                                       th:text="#{comUssOlpQqm.regist.mxmmChoiseCo}"></label>
+                                            </div>
+                                            <div class="form-conts">
+                                                <select class="krds-form-select" id="mxmmChoiseCo" name="mxmmChoiseCo"
+                                                        th:title="#{comUssOlpQqm.regist.mxmmChoiseCo}"></select>
+                                            </div>
+                                            <p class="form-hint-invalid" id="mxmmChoiseCoError"
+                                               style="display:none"></p>
+                                        </div>
+                                    </div>
+                                    <div class="page-btn-wrap">
+                                        <button class="krds-btn medium tertiary" th:onclick="qustnrQesitmList()"
+                                                th:text="#{button.list}"
+                                                type="button"></button>
+                                        <button class="krds-btn medium" th:onclick="qustnrQesitmInsert()"
+                                                th:text="#{button.create}"
+                                                type="button"></button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <section aria-hidden="true" aria-labelledby="tit_qestnrInfoModal" class="krds-modal fade"
+                                 id="qestnrInfoModal"
+                                 role="dialog">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h2 class="modal-title" id="tit_qestnrInfoModal">
+                                            <span th:text="#{comUssOlpQrm.comUssOlpQmc.title}+' '+#{title.list}"></span>
+                                        </h2>
+                                    </div>
+                                    <div class="modal-conts">
+                                        <div class="conts-area">
+                                            <div th:insert="~{uss/olp/qqm/qestnrInfoListPopup::modalContents}"></div>
+                                        </div>
+                                    </div>
+                                    <button class="krds-btn medium icon btn-close close-modal" type="button">
+                                        <span class="sr-only" th:text="#{button.close}"></span>
+                                        <i class="svg-icon ico-popup-close"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="modal-back"></div>
+                        </section>
+
+                        <script defer th:inline="javascript">
+                            function escapeHtml(str) {
+                                if (str === null || str === undefined) return '';
+                                return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                            }
+
+                            document.addEventListener('DOMContentLoaded', function () {
+                                const qestnCn = document.getElementById('qestnCn');
+                                const qestnCnCount = document.getElementById('qestnCnCount');
+
+                                qestnCn.addEventListener('input', function () {
+                                    qestnCnCount.textContent = qestnCn.value.length;
+                                });
+
+                                cmmnDetailCodeList();
+                                MaxNumberSelect();
+                            });
+
+                            function qustnrQesitmList() {
+                                window.location.href = '/uss/olp/qqm/qustnrQesitmListView';
+                            }
+
+                            function qustnrQesitmInsert() {
+                                if (confirm('[(#{common.save.msg})]')) {
+                                    const errors = ['qestnrIdError', 'qestnSnError', 'qestnTyCodeError', 'qestnCnError', 'mxmmChoiseCoError'];
+                                    errors.forEach(error => {
+                                        document.getElementById(error).textContent = '';
+                                        document.getElementById(error).style.display = 'none';
+                                    });
+
+                                    const insertForm = document.getElementById('insertForm');
+                                    const formData = new FormData(insertForm);
+
+                                    fetch('/uss/olp/qqm/qustnrQesitmInsert', {
+                                        method: 'POST',
+                                        body: formData
+                                    })
+                                        .then(response => response.json())
+                                        .then(response => {
+                                            if (response.status === 'valid') {
+                                                Object.entries(response.errors).forEach(([key, value]) => {
+                                                    document.getElementById(`${key}Error`).textContent = value;
+                                                    document.getElementById(`${key}Error`).style.display = 'block';
+                                                });
+                                            } else if (response.status === 'started') {
+                                                alert(response.message);
+                                            } else if (response.status !== 'success') { // 처리 실패(오류 응답 포함)는 성공으로 안내하지 않는다
+                                                alert('[(#{fail.common.insert})]');
+                                                qustnrQesitmList();
+                                            } else {
+                                                alert('[(#{success.common.insert})]');
+                                                qustnrQesitmList();
+                                            }
+                                        });
+                                }
+                            }
+
+                            function cmmnDetailCodeList() {
+                                fetch('/uss/olp/qqm/cmmnDetailCodeList', {
+                                    method: 'POST'
+                                })
+                                    .then(response => response.json())
+                                    .then(data => {
+                                        const cmmnDetailCodeList = data.cmmnDetailCodeList;
+                                        let html = '';
+                                        let buttonText = '[(#{comUssOlpQqm.value.view})]';
+                                        html += '<option value="">' + buttonText + '</option>';
+                                        cmmnDetailCodeList.forEach(function (cmmnDetailCode, index) {
+                                            html += '<option value="' + escapeHtml(cmmnDetailCode.code) + '">' + escapeHtml(cmmnDetailCode.codeNm) + '</option>';
+                                        });
+                                        document.getElementById('qestnTyCode').innerHTML = html;
+                                    });
+                            }
+
+                            function MaxNumberSelect() {
+                                let maxNumber = 0;
+                                let maxNumberSelectHtml = '';
+                                while (maxNumber < 10) {
+                                    maxNumber++;
+                                    maxNumberSelectHtml += '<option value="' + maxNumber + '">' + maxNumber + '</option>';
+                                }
+                                document.getElementById('mxmmChoiseCo').innerHTML = maxNumberSelectHtml;
+                            }
+
+                            // 시작된 설문은 문항·항목을 등록할 수 없으므로 선택하지 않는다.
+                            function qestnrInfoSelect(tid, id, sj) {
+                                const formData = new FormData();
+                                formData.append('qustnrTmplatId', tid);
+                                formData.append('qestnrId', id);
+                                fetch('/uss/olp/qqm/qestnrStartedCheck', {
+                                    method: 'POST',
+                                    body: formData
+                                })
+                                    .then(response => response.json())
+                                    .then(response => {
+                                        if (response.started) {
+                                            alert(response.message);
+                                            return;
+                                        }
+                                        applyQestnrInfoSelect(tid, id, sj);
+                                    });
+                            }
+
+                            function applyQestnrInfoSelect(tid, id, sj) {
+                                document.getElementById('qustnrTmplatId').value = tid;
+                                document.getElementById('qestnrId').value = id;
+                                document.getElementById('qustnrSj').value = sj;
+                                document.getElementById('qestnrIdError').textContent = '';
+                                document.getElementById('qestnrInfoModal').classList.remove('shown');
+                                document.querySelector("body").classList.remove("scroll-no");
+                            }
+                        </script>
+
+                    </div>
                 </div>
             </div>
-            <button type="button" class="krds-btn medium icon btn-close close-modal">
-                <span class="sr-only" th:text="#{button.close}"></span>
-                <i class="svg-icon ico-popup-close"></i>
-            </button>
         </div>
-    </div>
-    <div class="modal-back"></div>
-</section>
-<!-- Modal End -->
-
-<script th:inline="javascript" defer>
-    document.addEventListener('DOMContentLoaded', function() {
-        const qestnCn = document.getElementById('qestnCn');
-        const qestnCnCount = document.getElementById('qestnCnCount');
-
-        qestnCn.addEventListener('input', function() {
-            qestnCnCount.textContent = qestnCn.value.length;
-        });
-
-        cmmnDetailCodeList();
-        MaxNumberSelect();
-    });
-
-    function qustnrQesitmList() {
-        window.location.href = '/uss/olp/qqm/qustnrQesitmListView';
-    }
-
-    function qustnrQesitmInsert() {
-        if (confirm('[(#{common.save.msg})]')) {
-            const errors = ['qestnrIdError', 'qestnSnError', 'qestnTyCodeError', 'qestnCnError', 'mxmmChoiseCoError'];
-            errors.forEach(error => {
-                document.getElementById(error).textContent = '';
-                document.getElementById(error).style.display='none';
-            });
-
-            const insertForm = document.getElementById('insertForm');
-            const formData = new FormData(insertForm);
-
-            fetch('/uss/olp/qqm/qustnrQesitmInsert', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(response => {
-                if (response.status === 'valid') {
-                    Object.entries(response.errors).forEach(([key, value]) => {
-                        document.getElementById(`${key}Error`).textContent = value;
-                        document.getElementById(`${key}Error`).style.display='block';
-                    });
-                } else if (response.status === 'error') {
-                    alert('[(#{fail.common.insert})]');
-                    qustnrQesitmList();
-                } else {
-                    alert('[(#{success.common.insert})]');
-                    qustnrQesitmList();
-                }
-            });
-        }
-    }
-
-    function cmmnDetailCodeList() {
-        fetch('/uss/olp/qqm/cmmnDetailCodeList', {
-            method: 'POST'
-        })
-        .then(response => response.json())
-        .then(data => {
-            const cmmnDetailCodeList = data.cmmnDetailCodeList;
-            let html = '';
-            let buttonText = '[(#{comUssOlpQqm.value.view})]';
-            html += '<option value="">' + buttonText + '</option>';
-            cmmnDetailCodeList.forEach(function(cmmnDetailCode, index) {
-                html += '<option value="' + cmmnDetailCode.code + '">' + cmmnDetailCode.codeNm + '</option>';
-            });
-            document.getElementById('qestnTyCode').innerHTML = html;
-        });
-    }
-
-    function MaxNumberSelect() {
-        let maxNumber = 0;
-        let maxNumberSelectHtml = '';
-        while(maxNumber < 10) {
-            maxNumber++;
-            maxNumberSelectHtml += '<option value="'+maxNumber+'">'+maxNumber+'</option>';
-        }
-        document.getElementById('mxmmChoiseCo').innerHTML = maxNumberSelectHtml;
-    }
-
-    function qestnrInfoSelect(tid, id, sj) {
-        document.getElementById('qustnrTmplatId').value = tid;
-        document.getElementById('qestnrId').value = id;
-        document.getElementById('qustnrSj').value = sj;
-        document.getElementById('qestnrIdError').textContent = '';
-        document.getElementById('qestnrInfoModal').classList.remove('shown');
-        document.querySelector("body").classList.remove("scroll-no");
-    }
-</script>
-
+    </main>
+</div>
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
 </body>
 </html>

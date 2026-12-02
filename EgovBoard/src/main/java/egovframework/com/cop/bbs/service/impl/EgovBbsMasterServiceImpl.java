@@ -22,6 +22,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.ObjectUtils;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -83,8 +84,8 @@ public class EgovBbsMasterServiceImpl extends EgovAbstractServiceImpl implements
                 .on(bbsMaster.bbsTyCode.eq(cmmnDetailCode.cmmnDetailCodeId.code)
                         .and(cmmnDetailCode.useAt.eq("Y"))
                         .and(cmmnDetailCode.cmmnDetailCodeId.codeId.eq("COM101")))
-                .where(where.and(bbsMaster.blogId.isNull().or(bbsMaster.blogId.eq("")))
-                        .and(bbsMaster.cmmntyId.isNull().or(bbsMaster.cmmntyId.eq(""))))
+                // 게시판관리는 일반·블로그·커뮤니티 게시판을 모두 보여준다 (목록의 구분 칸에 표시)
+                .where(where)
                 .orderBy(bbsMaster.frstRegistPnttm.desc())
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
@@ -103,8 +104,7 @@ public class EgovBbsMasterServiceImpl extends EgovAbstractServiceImpl implements
                         .on(bbsMaster.bbsTyCode.eq(cmmnDetailCode.cmmnDetailCodeId.code)
                                 .and(cmmnDetailCode.useAt.eq("Y"))
                                 .and(cmmnDetailCode.cmmnDetailCodeId.codeId.eq("COM101")))
-                        .where(where.and(bbsMaster.blogId.isNull().or(bbsMaster.blogId.eq("")))
-                                .and(bbsMaster.cmmntyId.isNull().or(bbsMaster.cmmntyId.eq(""))))
+                        .where(where)
                         .fetchOne()
         ).orElse(0L);
         List<BbsMasterDTO> content = results.stream().map(tuple -> {
@@ -215,7 +215,7 @@ public class EgovBbsMasterServiceImpl extends EgovAbstractServiceImpl implements
     @Override
     public BbsMasterVO insert(BbsMasterVO bbsMasterVO, Map<String, String> userInfo) {
         try {
-            String bbsId = idgenService.getNextStringId() + RandomStringUtils.randomAlphabetic(10);
+            String bbsId = idgenService.getNextStringId() + RandomStringUtils.secure().nextAlphabetic(10);
 
             BbsMasterOptnVO bbsMasterOptnVO = getBbsMasterOptnVO(bbsMasterVO, bbsId, userInfo.get("uniqId"));
             if (!"1".equals(bbsMasterVO.getBbsOption())) {
@@ -230,7 +230,6 @@ public class EgovBbsMasterServiceImpl extends EgovAbstractServiceImpl implements
             BbsMaster bbsMaster = repository.save(EgovBbsMasterUtility.bbsMasterVOTOEntity(bbsMasterVO));
 
             return EgovBbsMasterUtility.bbsMasterEntityTOVO(bbsMaster);
-        //2026.02.28 KISA 보안취약점 조치
         } catch (FdlException ex) {
             leaveaTrace("fail.common.insert");
             return null;
@@ -240,6 +239,10 @@ public class EgovBbsMasterServiceImpl extends EgovAbstractServiceImpl implements
     @Transactional
     @Override
     public BbsMasterVO update(BbsMasterVO bbsMasterVO, Map<String, String> userInfo) {
+        String uniqId = userInfo != null ? userInfo.get("uniqId") : null;
+        if (ObjectUtils.isEmpty(uniqId)) {
+            throw new IllegalStateException("인증 정보가 없습니다.");
+        }
         if (!"1".equals(bbsMasterVO.getBbsOption())) {
             BbsMasterOptnVO bbsMasterOptnVO = getBbsMasterOptnVO(bbsMasterVO, bbsMasterVO.getBbsId(), userInfo.get("uniqId"));
             optionRepository.findById(bbsMasterOptnVO.getBbsId())
@@ -255,6 +258,10 @@ public class EgovBbsMasterServiceImpl extends EgovAbstractServiceImpl implements
 
         return repository.findById(bbsMasterVO.getBbsId())
                 .map(result -> {
+                    // 소유자만 수정 가능
+                    if (!Objects.equals(uniqId, result.getFrstRegisterId())) {
+                        throw new IllegalStateException("권한이 없습니다.");
+                    }
                     result.setBbsNm(bbsMasterVO.getBbsNm());
                     result.setBbsIntrcn(bbsMasterVO.getBbsIntrcn());
                     result.setBbsTyCode(bbsMasterVO.getBbsTyCode());

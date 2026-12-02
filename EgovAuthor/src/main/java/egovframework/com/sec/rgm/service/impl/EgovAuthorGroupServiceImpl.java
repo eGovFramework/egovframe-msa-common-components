@@ -21,8 +21,10 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.ObjectUtils;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -95,6 +97,7 @@ public class EgovAuthorGroupServiceImpl extends EgovAbstractServiceImpl implemen
                                 .and(code.cmmnDetailCodeId.codeId.eq("COM012"))
                                 .and(code.useAt.eq("Y"))
                 )
+                .where(where)
                 .fetchOne()
         ).orElse(0L);
 
@@ -159,9 +162,42 @@ public class EgovAuthorGroupServiceImpl extends EgovAbstractServiceImpl implemen
 
     @Transactional
     @Override
-    public void delete(AuthorGroupVO authorGroupVO) {
+    public void delete(AuthorGroupVO authorGroupVO, Map<String, String> userInfo) {
+        requireAuthenticated(userInfo);
         String scrtyDtrmnTrgetId = authorGroupVO.getScrtyDtrmnTrgetId();
         repository.deleteById(scrtyDtrmnTrgetId);
+    }
+
+    @Transactional
+    @Override
+    public void insertOrUpdateList(String[] userIds, String[] mberTyCodes, String[] authorCodes, String[] regYns, AuthorGroupVO authorGroupVO) {
+        for (int i = 0; i < userIds.length; i++) {
+            authorGroupVO.setScrtyDtrmnTrgetId(userIds[i]);
+            authorGroupVO.setMberTyCode(mberTyCodes[i]);
+            authorGroupVO.setAuthorCode(authorCodes[i]);
+
+            if ("N".equals(regYns[i])) {
+                this.insert(authorGroupVO);
+            } else {
+                this.update(authorGroupVO);
+            }
+        }
+    }
+
+    @Transactional
+    @Override
+    public void deleteList(String[] userIds, AuthorGroupVO authorGroupVO, Map<String, String> userInfo) {
+        for (String userId : userIds) {
+            authorGroupVO.setScrtyDtrmnTrgetId(userId);
+            this.delete(authorGroupVO, userInfo);
+        }
+    }
+
+    private void requireAuthenticated(Map<String, String> userInfo) {
+        if (userInfo == null || ObjectUtils.isEmpty(userInfo.get("uniqId"))) {
+            throw new IllegalStateException("인증 정보가 없습니다.");
+        }
+        // 권한 그룹 매핑은 인증된 사용자만 삭제
     }
 
 }

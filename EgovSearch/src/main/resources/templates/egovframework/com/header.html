@@ -1,0 +1,43 @@
+<!-- masthead -->
+<div id="krds-masthead">
+    <div class="toggle-wrap">
+        <div class="toggle-head">
+            <div class="inner">
+                <span class="nuri-txt">이 누리집은 대한민국 공식 전자정부 누리집입니다.</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<header id="krds-header">
+    <!-- 헤더 컨텐츠 영역  -->
+    <div class="header-in">
+        <!-- 헤더 상단 기타메뉴 -->
+        <div class="header-container">
+            <div class="inner">
+                <div class="header-branding">
+                    <h2 class="logo">
+                        <a href="/uat/uia/loginView"></a>
+                    </h2>
+                    <div class="left" style="margin-left:20px;"><h2><span th:text="#{comCmm.top.title}"></span></h2>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <a th:href="${#locale.language == 'ko'} ? '?language=en' : '?language=ko'">
+                        <button class="krds-btn small text" type="button">
+                            <i class="svg-icon ico-global"></i>&nbsp;<span
+                                th:text="${#locale.language == 'ko'} ? #{comCmm.top.langEn} : #{comCmm.top.langKo}"></span>
+                        </button>
+                    </a>
+                    <button aria-controls="krds-side-navigation" aria-expanded="false" class="btn-navi all"
+                            id="lnb-mobile-toggle" type="button">
+                        <span class="sr-only" th:text="#{comCmm.top.allMenu}"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- //헤더 상단 기타메뉴 -->
+    </div>
+    <div class="lnb-mobile-backdrop" id="lnb-mobile-backdrop"></div>
+    <!-- //헤더 컨텐츠 영역  -->
+</header>

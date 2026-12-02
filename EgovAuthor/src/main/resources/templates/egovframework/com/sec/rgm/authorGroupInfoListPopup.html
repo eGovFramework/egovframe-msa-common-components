@@ -1,55 +1,59 @@
-<!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comCopSecGmt.title}+' '+#{title.list}"></title>
-    <div th:replace="sec/rgm/fragment/linkFragment"></div>
+    <div th:replace="~{sec/rgm/fragment/linkFragment}"></div>
 </head>
 
 <body th:fragment="modalContents">
 <div id="container">
     <form id="authorGroupListForm" name="authorGroupListForm">
-    <input type="hidden" th:id="authorGroupSearchCondition" th:name="authorGroupSearchCondition" th:value="1"/>
-    <input type="hidden" th:id="authorGroupPageIndex" th:name="authorGroupPageIndex" th:value="1"/>
-    <div class="form-group">
-        <div class="search-wrap">
-            <h3 class="search-tit" th:text="#{comCopSecGmt.list.groupNm}"></h3>
-            <div class="form-conts btn-ico-wrap searchKeyword">
-                <input type="text" id="authorGroupSearchKeyword" name="authorGroupSearchKeyword" class="krds-input medium" th:placeholder="#{comCopSecGmt.list.groupNm} +' '+ #{select.placeholder}">
-                <button type="button" class="krds-btn medium icon"  th:onclick="authorGroupInfoSearch()">
-                    <span class="sr-only" th:text="#{button.search}"></span>
-                    <i class="svg-icon ico-sch"></i>
-                </button>
+        <input th:id="authorGroupSearchCondition" th:name="authorGroupSearchCondition" th:value="1" type="hidden"/>
+        <input th:id="authorGroupPageIndex" th:name="authorGroupPageIndex" th:value="1" type="hidden"/>
+        <div class="form-group">
+            <div class="search-wrap">
+                <h3 class="search-tit" th:text="#{comCopSecGmt.list.groupNm}"></h3>
+                <div class="form-conts btn-ico-wrap searchKeyword">
+                    <input class="krds-input medium" id="authorGroupSearchKeyword" name="authorGroupSearchKeyword"
+                           th:placeholder="#{comCopSecGmt.list.groupNm} +' '+ #{select.placeholder}"
+                           type="text">
+                    <button class="krds-btn medium icon" th:onclick="authorGroupInfoSearch()" type="button">
+                        <span class="sr-only" th:text="#{button.search}"></span>
+                        <i class="svg-icon ico-sch"></i>
+                    </button>
+                </div>
             </div>
         </div>
-    </div>
 
     </form>
 
-    <div class="krds-table-wrap">
-        <table class="tbl col data">
-<!--            <caption>시스템을 사용하는 목적별 사용자 그룹을 생성하여 그룹에 해당하는 사용자에게 권한을 일괄적으로 할당하기 위해 그룹을 정의하는 컴포넌트</caption>-->
-            <colgroup>
-                <col style="width: 10%;">
-                <col style="width: 45%;">
-                <col>
-            </colgroup>
-            <thead>
-            <tr>
-                <th scope="col" class="text-center"><span th:text="#{table.num}"></span></th>
-                <th scope="col" class="text-center"><span th:text="#{comCopSecGmt.list.groupId}"></span></th>
-                <th scope="col" class="text-center"><span th:text="#{comCopSecGmt.list.groupNm}"></span></th>
-            </tr>
-            </thead>
-            <tbody id="authorGroupInfo-list-container"></tbody>
-        </table>
+    <div class="krds-structured-list-table egov-list-table">
+        <div class="krds-table-wrap">
+            <table class="tbl col data">
+                <!--            <caption>시스템을 사용하는 목적별 사용자 그룹을 생성하여 그룹에 해당하는 사용자에게 권한을 일괄적으로 할당하기 위해 그룹을 정의하는 컴포넌트</caption>-->
+                <colgroup>
+                    <col style="width: 10%;">
+                    <col style="width: 45%;">
+                    <col>
+                </colgroup>
+                <thead>
+                <tr>
+                    <th class="text-center" scope="col"><span th:text="#{table.num}"></span></th>
+                    <th class="text-center" scope="col"><span th:text="#{comCopSecGmt.list.groupId}"></span></th>
+                    <th class="text-center" scope="col"><span th:text="#{comCopSecGmt.list.groupNm}"></span></th>
+                </tr>
+                </thead>
+                <tbody id="authorGroupInfo-list-container"></tbody>
+            </table>
+        </div>
     </div>
+    <ul class="krds-structured-list type-full egov-list"></ul>
 
-    <div id="authorGroupInfo-pagination-container" class="krds-pagination w-page"></div>
+    <div class="krds-pagination w-page" id="authorGroupInfo-pagination-container"></div>
 </div>
 
-<script th:inline="javascript" defer>
+<script defer th:inline="javascript">
     authorGroupInfoList();
 
     function authorGroupInfoSearch() {
@@ -60,31 +64,36 @@
         }
     }
 
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
     function authorGroupInfoList() {
         let condition = $('#authorGroupSearchCondition').val();
         let keyword = $('#authorGroupSearchKeyword').val();
         let page = $('#authorGroupPageIndex').val();
-        let param = {searchCondition:condition, searchKeyword:keyword, pageIndex:page};
+        let param = {searchCondition: condition, searchKeyword: keyword, pageIndex: page};
 
         $.ajax({
             url: '/sec/rgm/authorGroupInfoList',
             method: 'post',
             contentType: 'application/json',
             data: JSON.stringify(param)
-        }).done(function(response) {
+        }).done(function (response) {
             let authorGroupInfoList = response.authorGroupInfoList;
             let pagination = response.pagination;
             let lineNumber = response.lineNumber;
 
             let html = '';
-            authorGroupInfoList.forEach(function(authorGroupInfo, index) {
+            authorGroupInfoList.forEach(function (authorGroupInfo, index) {
                 let number = lineNumber + (index + 1);
                 html += '<tr>';
-                html += '<td class="text-center">'+number+'</td>';
-                html += '<td class="text-center">'+
-                    '<a class="btn btn-txt sm" onclick="authorGroupInfoSelect(\''+authorGroupInfo.groupId+'\')">'+
-                    authorGroupInfo.groupId+'</a></td>';
-                html += '<td class="text-center">'+authorGroupInfo.groupNm+'</td>';
+                html += '<td class="text-center">' + number + '</td>';
+                html += '<td class="text-center">' +
+                    '<a class="btn btn-txt sm" onclick="authorGroupInfoSelect(\'' + escapeHtml(authorGroupInfo.groupId) + '\')">' +
+                    escapeHtml(authorGroupInfo.groupId) + '</a></td>';
+                html += '<td class="text-center">' + escapeHtml(authorGroupInfo.groupNm) + '</td>';
                 html += '</tr>';
             });
 

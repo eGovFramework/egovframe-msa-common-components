@@ -1,12 +1,15 @@
 package egovframework.com.cop.brd.entity;
 
-import lombok.Getter;
-import lombok.Setter;
+import javax.persistence.Convert;
+import egovframework.com.config.TrimmedCharConverter;
 
 import javax.persistence.Column;
 import javax.persistence.EmbeddedId;
 import javax.persistence.Entity;
 import javax.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
 
 @Entity(name = "brdBbs")
@@ -45,9 +48,11 @@ public class Bbs {
     @Column(name = "USE_AT")
     private String useAt;
 
+    @Convert(converter = TrimmedCharConverter.class)
     @Column(name = "NTCE_BGNDE")
     private String ntceBgnde;
 
+    @Convert(converter = TrimmedCharConverter.class)
     @Column(name = "NTCE_ENDDE")
     private String ntceEndde;
 

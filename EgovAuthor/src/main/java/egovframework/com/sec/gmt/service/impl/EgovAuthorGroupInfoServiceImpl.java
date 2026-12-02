@@ -5,7 +5,9 @@ import egovframework.com.sec.gmt.repository.EgovAuthorGroupInfoRepository;
 import egovframework.com.sec.gmt.service.AuthorGroupInfoVO;
 import egovframework.com.sec.gmt.service.EgovAuthorGroupInfoService;
 import egovframework.com.sec.gmt.util.EgovAuthorGroupInfoUtility;
+import lombok.extern.slf4j.Slf4j;
 import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
+import org.egovframe.rte.fdl.cmmn.exception.FdlException;
 import org.egovframe.rte.fdl.idgnr.EgovIdGnrService;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
@@ -19,6 +21,7 @@ import org.springframework.util.ObjectUtils;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Map;
 
 @Service("gmtEgovAuthorGroupInfoService")
 public class EgovAuthorGroupInfoServiceImpl extends EgovAbstractServiceImpl implements EgovAuthorGroupInfoService {
@@ -63,7 +66,7 @@ public class EgovAuthorGroupInfoServiceImpl extends EgovAbstractServiceImpl impl
             authorGroupInfo.setGroupId(idgenService.getNextStringId());
             authorGroupInfo.setGroupCreatDe(LocalDateTime.now().format(formatter));
             return EgovAuthorGroupInfoUtility.entityToVO(repository.save(authorGroupInfo));
-        } catch (Exception ex) {
+        } catch (FdlException ex) {
             leaveaTrace("fail.common.insert");
             return null;
         }
@@ -85,10 +88,18 @@ public class EgovAuthorGroupInfoServiceImpl extends EgovAbstractServiceImpl impl
 
     @Transactional
     @Override
-    public boolean delete(AuthorGroupInfoVO authorGroupInfoVO) {
+    public boolean delete(AuthorGroupInfoVO authorGroupInfoVO, Map<String, String> userInfo) {
+        requireAuthenticated(userInfo);
         String groupId = authorGroupInfoVO.getGroupId();
         repository.deleteById(groupId);
         return !repository.existsById(groupId);
+    }
+
+    private void requireAuthenticated(Map<String, String> userInfo) {
+        if (userInfo == null || ObjectUtils.isEmpty(userInfo.get("uniqId"))) {
+            throw new IllegalStateException("인증 정보가 없습니다.");
+        }
+        // 그룹 마스터 데이터는 인증된 사용자만 삭제
     }
 
 }

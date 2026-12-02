@@ -1,12 +1,22 @@
 package egovframework.com.cop.brd.web;
 
+import java.util.Collections;
+import egovframework.com.cop.brd.util.EgovFileUtility;
+
+import egovframework.com.security.ownership.OwnerCheck;
+
+import egovframework.com.cop.brd.util.EgovBoardContentSanitizer;
+
 import egovframework.com.cop.brd.service.BbsVO;
 import egovframework.com.cop.brd.service.BoardDTO;
 import egovframework.com.cop.brd.service.EgovBoardService;
-import egovframework.com.pagination.EgovPaginationFormat;
+import egovframework.com.pagination.EgovKrdsPaginationRenderer;
+import egovframework.com.security.GatewayUserContextResolver;
+import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.egovframe.boot.crypto.service.impl.EgovEnvCryptoServiceImpl;
 import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,11 +32,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
-import org.jsoup.Jsoup;
-import org.jsoup.safety.Safelist;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +50,10 @@ public class EgovBoardAPIController {
     private int pageSize;
 
     private final EgovBoardService service;
+    private final GatewayUserContextResolver gatewayUserContextResolver;
+    private final EgovFileUtility egovFileUtility;
     private final EgovEnvCryptoServiceImpl egovEnvCryptoService;
+    private final EgovKrdsPaginationRenderer egovKrdsPaginationRenderer;
 
     @PostMapping(value = "/boardList")
     public ResponseEntity<?> boardList(@ModelAttribute BbsVO bbsVO, HttpServletRequest request) {
@@ -59,7 +68,7 @@ public class EgovBoardAPIController {
             bbsVO.setPageUnit(pageUnit - noticeCnt);
         }
 
-        Map<String, String> userInfo = extracted(request);
+        Map<String, String> userInfo = gatewayUserContextResolver.resolve(request);
         Map<String, Object> response = service.list(bbsVO);
 
         PaginationInfo paginationInfo = new PaginationInfo();
@@ -68,8 +77,7 @@ public class EgovBoardAPIController {
         paginationInfo.setPageSize(pageSize);
         paginationInfo.setTotalRecordCount(((Long) response.get("totalElements")).intValue());
 
-        EgovPaginationFormat egovPaginationFormat = new EgovPaginationFormat();
-        String pagination = egovPaginationFormat.paginationFormat(paginationInfo, "linkPage");
+        String pagination = egovKrdsPaginationRenderer.renderPagination(paginationInfo, "linkPage");
 
         response.put("noticeList", noticeList);
         response.put("pagination", pagination);
@@ -80,29 +88,28 @@ public class EgovBoardAPIController {
 
     @PostMapping(value = "/boardDetail")
     public ResponseEntity<?> boardDetail(@ModelAttribute BbsVO bbsVO, HttpServletRequest request) {
-        Map<String, String> userInfo = extracted(request);
+        Map<String, String> userInfo = gatewayUserContextResolver.resolve(request);
         BoardDTO result = service.detail(bbsVO, userInfo);
 
-        if (!ObjectUtils.isEmpty(result)) {
-            if (StringUtils.isNotBlank(result.getNttCn())) {
-                result.setNttCn(Jsoup.clean(result.getNttCn(), Safelist.relaxed()));
-            }
-            String uniqKey = userInfo.get("uniqId");
-            if (!ObjectUtils.isEmpty(result.getAtchFileId()) && StringUtils.isNotBlank(uniqKey)) {
-                result.setAtchFileId(egovEnvCryptoService.encrypt(result.getAtchFileId() + "|" + uniqKey));
-            }
-        }
-
         Map<String, Object> response = new HashMap<>();
-        if (!ObjectUtils.isEmpty(result)) {
-            response.put("status", "success");
-            response.put("result", result);
-            response.put("userId", userInfo.get("uniqId"));
-            return ResponseEntity.ok(response);
-        } else {
+        if (ObjectUtils.isEmpty(result)) {
             response.put("status", "error");
             return ResponseEntity.ok(response);
         }
+
+        if (StringUtils.isNotBlank(result.getNttCn())) {
+            // 내용은 화면에서 HTML 로 표시하므로 허용 태그만 남긴다
+            result.setNttCn(EgovBoardContentSanitizer.sanitize(result.getNttCn()));
+        }
+        String uniqKey = userInfo.get("uniqId");
+        if (!ObjectUtils.isEmpty(result.getAtchFileId()) && StringUtils.isNotBlank(uniqKey)) {
+            result.setAtchFileId(egovEnvCryptoService.encrypt(result.getAtchFileId() + "|" + uniqKey));
+        }
+
+        response.put("status", "success");
+        response.put("result", result);
+        response.put("userId", userInfo.get("uniqId"));
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping(value = "/boardInsert")
@@ -126,7 +133,16 @@ public class EgovBoardAPIController {
         List<MultipartFile> files = multiRequest.getFiles("fileList");
         log.debug("##### boardInsert >>> {}", files.size());
 
-        Map<String, String> userInfo = extracted(request);
+        // 첨부할 수 없는 파일은 조용히 빼지 않고 입력 오류로 안내한다
+        String rejectedFileMessage = egovFileUtility.findRejectedFileMessage(files);
+        if (rejectedFileMessage != null) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("status", "valid");
+            response.put("errors", Collections.singletonMap("fileList", rejectedFileMessage));
+            return ResponseEntity.ok(response);
+        }
+
+        Map<String, String> userInfo = gatewayUserContextResolver.resolve(request);
         BbsVO result = service.insert(bbsVO, files, userInfo);
 
         Map<String, Object> response = new HashMap<>();
@@ -140,6 +156,7 @@ public class EgovBoardAPIController {
     }
 
     @PostMapping(value = "/boardUpdate")
+    @OwnerCheck("board")
     public ResponseEntity<?> boardUpdate(
             @Valid @ModelAttribute BbsVO bbsVO,
             MultipartHttpServletRequest multiRequest,
@@ -160,7 +177,16 @@ public class EgovBoardAPIController {
         List<MultipartFile> files = multiRequest.getFiles("fileList");
         log.debug("##### boardInsert >>> {}", files.size());
 
-        Map<String, String> userInfo = extracted(request);
+        // 첨부할 수 없는 파일은 조용히 빼지 않고 입력 오류로 안내한다
+        String rejectedFileMessage = egovFileUtility.findRejectedFileMessage(files);
+        if (rejectedFileMessage != null) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("status", "valid");
+            response.put("errors", Collections.singletonMap("fileList", rejectedFileMessage));
+            return ResponseEntity.ok(response);
+        }
+
+        Map<String, String> userInfo = gatewayUserContextResolver.resolve(request);
 
         // 첨부 없음·히든 미전송 시 빈 문자열이면 decrypt 시 ARIA 패딩 예외(ArrayIndexOutOfBoundsException) 발생
         if (StringUtils.isNotBlank(bbsVO.getAtchFileId())) {
@@ -186,17 +212,11 @@ public class EgovBoardAPIController {
         }
     }
 
+    // JSON 본문 요청이라 @OwnerCheck(요청 파라미터 기반) 대신 서비스에서 작성자 본인 여부를 확인한다 (assertDeleteAuthorized)
     @PostMapping(value = "/deleteBoard")
-    public ResponseEntity<?> deleteBoard(@RequestBody BbsVO bbsVO, BindingResult bindingResult, HttpServletRequest request) {
-        if (bindingResult.hasErrors()) {
-            Map<String, String> errors = new HashMap<>();
-            for (FieldError error : bindingResult.getFieldErrors()) {
-                errors.put(error.getField(), error.getDefaultMessage());
-            }
-            return ResponseEntity.badRequest().body(errors);
-        }
+    public ResponseEntity<?> deleteBoard(@RequestBody BbsVO bbsVO, HttpServletRequest request) {
 
-        Map<String, String> userInfo = extracted(request);
+        Map<String, String> userInfo = gatewayUserContextResolver.resolve(request);
         try {
             service.delete(bbsVO, userInfo);
             return ResponseEntity.ok().body("게시글이 삭제되었습니다.");
@@ -221,19 +241,5 @@ public class EgovBoardAPIController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(msg);
         }
         throw e;
-    }
-
-    private Map<String, String> extracted(HttpServletRequest request) {
-        Map<String, String> userInfo = new HashMap<>();
-
-        String encryptUserId = request.getHeader("X-USER-ID");
-        String encryptUserNm = request.getHeader("X-USER-NM");
-        String encryptUniqId = request.getHeader("X-UNIQ-ID");
-
-        userInfo.put("userId", egovEnvCryptoService.decrypt(encryptUserId));
-        userInfo.put("userName", egovEnvCryptoService.decrypt(encryptUserNm));
-        userInfo.put("uniqId", egovEnvCryptoService.decrypt(encryptUniqId));
-
-        return userInfo;
     }
 }

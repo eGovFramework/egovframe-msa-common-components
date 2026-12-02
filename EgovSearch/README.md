@@ -6,7 +6,18 @@
 ![swagger](https://img.shields.io/badge/swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black) 
 ![opensearch](https://img.shields.io/badge/opensearch-005EB8?style=for-the-badge&logo=OPENSEARCH&logoColor=white)
 ![rabbitmq](https://img.shields.io/badge/rabbitmq-ff6600?style=for-the-badge&logo=RABBITMQ&logoColor=white)
-![workflow](https://github.com/eGovFramework/egovframe-template-simple-backend/actions/workflows/maven.yml/badge.svg)
+
+## 서비스 상태 (현재 모듈 기준)
+
+| 항목 | 내용 |
+|------|------|
+| **역할** | OpenSearch 연동 **통합·벡터 검색**, 게시판 이벤트(RabbitMQ) 인덱싱, Springdoc API |
+| **애플리케이션명** | `EgovSearch` → Eureka `EGOVSEARCH` |
+| **포트** | **`9992` 고정** — Swagger 예: `http://localhost:9992/swagger-ui/index.html` (`SPRINGDOC_ENABLED=true` 일 때만, 기본 비활성) |
+| **Config Server** | 사용 |
+| **Eureka** | 등록 |
+| **브라우저(포털) 접근** | **Gateway** `http://localhost:9000/ext/ops/...` |
+| **선행 인프라** | ConfigServer 공통 DB(기본 내장 HSQLDB, MySQL 선택), OpenSearch(`EgovSearch/docker-compose/Opensearch`), RabbitMQ(`EgovSearch/docker-compose/RabbitMQ`), `EgovSearch-Config` 설정 파일·모델 |
 
 ## 기본 환경
 
@@ -14,12 +25,17 @@
 
 | 프로그램 명 | 버전 명   |
 | :----- | :----- |
-| Java   | 11 이상 |
-| Spring Boot | 2.7.18 |
+| Java   | 17 이상 (본 모듈 `pom.xml` 의 `java.version`. 다른 모듈은 1.8) |
+| Spring Boot | 2.7.18 (`org.egovframe.boot.starter.parent` 4.3.2) |
 | Spring Cloud | 2021.0.9 |
 | Docker Desktop | 4.39.0 |
 | Open Search | 2.15.0 |
 | Python | 3.11.5 (Embedding 용 Model export 시 사용) |
+
+## 빌드
+
+- opensearch-java 2.x(Java 11+ 클래스) 사용으로 이 모듈만 JDK 17 이 필요하다. 루트 `pom.xml` 에서는 JDK 11 이상으로 빌드할 때만 프로파일 `egov-search` 로 포함되며, JDK 8 로 전체 빌드하는 경우에는 `EgovSearch` 디렉터리에서 JDK 17 로 따로 빌드한다.
+- 주요 라이브러리 : opensearch-java 2.8.1, httpclient5/httpcore5 5.2.1, langchain4j 0.35.0, springdoc-openapi-ui 1.7.0
 
 ## Open Search 설정
 
@@ -28,7 +44,7 @@
 - 기본적으로 opensearch-node1, opensearch-node2, opensearch-dashboard 의 3개 서비스로 구성되어 있다.
 - Java heap size는 `OPENSEARCH_JAVA_OPTS` 에서 설정 가능하며 ram의 50%까지는 설정하는 것을 추천한다.
 - Open Search DashBoard의 관리자 Password는 기본적으로 `yourStrongPassword123!`으로 설정되어 있으며 단순 문자열은 실행 시 오류가 발생하므로 대소문자 및 특문을 반드시 넣어 설정하여 주도록 한다.
-- `docker-compose.yml` 에서 설정된 Password는 프로젝트 `/src/main/resources` 내 `application.yml`의 `opensearch.password` 속성과 일치되어야 한다.
+- `docker-compose.yml` 에서 설정된 Password는 프로젝트 `/src/main/resources` 내 `application.yml`의 `opensearch.password` 속성(`OPENSEARCH_PASSWORD`, 기본 `yourStrongPassword123!`)과 일치되어야 한다.
 
 ### Docker Compose 실행
 
@@ -52,6 +68,9 @@ docker-compose up
 
 ### SSL 환경 KeyStore 설정
 
+> **주의**: `opensearch.protocol`이 `https`인 경우 이 절차는 **필수**. KeyStore 경로(`opensearch.keystore.path`)를 설정하지 않으면 JVM 기본 TrustStore를 사용하게 되어, OpenSearch의 자체 서명 인증서를 신뢰하지 못해 **연결 오류가 발생**.
+
+
 - 클라이언트 측, 즉 개발자가 본인 PC의 KeyStore에 SSL인증서를 등록해야 한다.
 - usr/share/opensearch/config 내의 root-ca.pem을 서버로부터 `jdk 내부 lib > security`에 복사한다.
 ![capture03](https://github.com/user-attachments/assets/e01eaae9-7e5b-4a09-8898-541786a564b4)
@@ -74,7 +93,7 @@ opensearch, 2024. 4. 19., trustedCertEntry
 
 ```
 
-- 완료된 설정 경로를 프로젝트 내 `application.yml`의 `opensearch.keystore.path` 에 지정하여 주도록 한다.
+- 완료된 설정 경로를 프로젝트 내 `application.yml`의 `opensearch.keystore.path`(`OPENSEARCH_TRUSTSTORE_PATH`)에, 패스워드를 `opensearch.keystore.password`(`OPENSEARCH_TRUSTSTORE_PASSWORD`, 기본 `changeit`)에 지정하여 주도록 한다.
 
 ### 한국어 분석기 설치
 
@@ -106,9 +125,9 @@ ls
 
 ### 기타 파일 설정
 
-- `EgovSearch-Config`에는 Open Search의 연동 및 Embedding에 필요한 파일 경로 설정 등이 포함되어 있다.
+- `EgovSearch-Config`(MSA 공통컴포넌트 루트의 `EgovSearch-Config` 디렉터리)에는 Open Search의 연동 및 Embedding에 필요한 파일 경로 설정 등이 포함되어 있다.
 - `EgovSearch-Config` 는 최초 설정 기준으로 `사용자 계정/EgovSearch-Config`에 복사한다.
-- 또한 해당 경로는 `application.yml`의 `app.search-config-path` 속성에도 동일하게 설정하여 준다
+- `application.yml`의 `app.search-config-path` 속성에는 설정 파일 `searchConfig.json` 의 경로를 지정한다 (예: `${user.home}/EgovSearch-Config/config/searchConfig.json`). 기본값이 비어 있으므로 반드시 지정해야 한다
 
 - example 디렉토리 내에 위치한 파일은 Open Search의 검색 옵션에 관련된 내용이 기재되어 있다. 필요에 따라 임의로 설정하여 주면 된다.
 
@@ -123,21 +142,23 @@ ls
 - `해물`이라는 단어를 분해 금지 설정한 경우, 분해되지 않는 것을 확인 가능하다   
 ![capture09](https://github.com/user-attachments/assets/94ca5f5f-c7bf-4df1-929e-24c30ff17534)   
 
-- config 디렉토리 내에 위치한 `searchConfig.json` 에는 상기한 파일 및 Embedding 작업에 필요한 모델의 경로가 기재되어 있다. 기본적으로 `사용자 계정/EgovSearch-Config` 로 설정되어 있으므로 `EgovSearch-Config` 폴더를 `사용자 계정/EgovSearch-Config`에 복사한 후 `application.yml` 의 `app.search-config-path` 속성과 일치 여부를 확인 후 설정을 진행하면 된다.
+- config 디렉토리 내에 위치한 `searchConfig.json` 에는 상기한 파일 및 Embedding 작업에 필요한 모델(`model/model.onnx`, `model/tokenizer.json`)의 경로가 기재되어 있다. 기본적으로 `${HOME}/EgovSearch-Config` 로 설정되어 있으므로(`${HOME}` 은 실행 시 사용자 홈 경로로 변환) `EgovSearch-Config` 폴더를 `사용자 계정/EgovSearch-Config`에 복사한 후 `application.yml` 의 `app.search-config-path` 속성과 일치 여부를 확인 후 설정을 진행하면 된다.
+- `model` 디렉토리는 저장소에 포함되어 있지 않으므로 [Onnx 모델 익스포트](#onnx-모델-익스포트) 절차로 생성한 파일을 넣는다.
 
 - model 디렉토리 내에는 문자열을 Vector 값으로 변환하는 역할을 담당하는 Embedding Model에 관련된 파일들이 위치하며, 상세한 설명은 [사용 모델 소개](#사용-모델-소개) 항목을 참조한다.
 
 ## RabbitMQ 설정
 
 - 게시판 애플리케이션에서 작성된 데이터를 Open Search Index에 반영하기 위해 `spring-cloud-stream-binder-rabbit`을 이용한 메시지 기반 연동을 수행하고 있다.
-- 루트 경로의 `docker-compose\RabbitMQ` 내의 `docker-compose.yml`에는 `RabbitMQ`를 Docker Container에서 실행하기 위한 설정이 기재되어 있다. 
-- 관리자 페이지는 초기 설정 기준으로 `http://localhost:15672/` 에서 접속 가능하며 초기 id 와 password는 `guest/guest`이다.
+- `EgovSearch/docker-compose/RabbitMQ` 내의 `docker-compose.yml`에는 `RabbitMQ`(`rabbitmq:3-management`, 컨테이너명 `bbs_rabbitmq`)를 Docker Container에서 실행하기 위한 설정이 기재되어 있다. 
+- 관리자 페이지는 초기 설정 기준으로 `http://localhost:15672/` 에서 접속 가능하며 초기 id 와 password는 `guest/guest`이다 (`RABBITMQ_HOST`·`RABBITMQ_PORT`·`RABBITMQ_USERNAME`·`RABBITMQ_PASSWORD` 로 변경).
+- EgovBoard 는 `opensearch.synclog.enabled: true` 일 때만 이벤트를 발행한다 (EgovBoard README 참조).
 - `Queue` 및 `Binder` 설정은 `application.yml`에서 확인 가능하다.
 
-## MySql 구성
+## DB 구성
 
 - 게시판 애플리케이션에서 작성된 데이터 로그 관리 및 API 호출을 통한 수동 연동을 위해서는 `COMTNBBSSYNCLOG`(이력 관리) 테이블이 구성되어야 한다.
-- 기존 공통 컴포넌트의 데이터베이스에는 포함되어 있지 않으므로 `script - ddl` 및 `script - dml`을 참고하여 구성한다.
+- `COMTNBBSSYNCLOG` 는 루트 `DATABASE/{db}/com_DDL_{db}.sql` 에 포함되어 있으므로 기본 DB(ConfigServer 내장 HSQLDB) 또는 `DATABASE` 스크립트로 초기화한 DB 를 그대로 사용하면 된다.
 
 ## Onnx 모델 익스포트
 
@@ -178,30 +199,32 @@ optimum-cli export onnx -m jhgan/ko-sroberta-multitask .
 ## Open Search 관련 API 설명
 
 - 기능 확인 및 테스트 편의를 위해, Open Search의 Index 생성 및 삭제, 초기 데이터 입력을 수행하는 API를 Springdoc (구 Swagger)로 제공한다.
-- 초기 설정 기준으로 `http://localhost:9992/swagger-ui/index.html#/` 에서 확인 및 실행이 가능하다.
+- API 문서는 기본 비활성(`SPRINGDOC_ENABLED=false`)이므로 환경변수 `SPRINGDOC_ENABLED=true` 로 기동한 경우 `http://localhost:9992/swagger-ui/index.html#/` 에서 확인 및 실행이 가능하다.
+- 모든 API 경로는 `/ext/ops` 하위이며(예: `POST /ext/ops/createTextIndex`), Gateway(`http://localhost:9000/ext/ops/...`)를 통해 호출하면 `Auth` 필터가 적용된다.
 
 ![capture10](https://github.com/user-attachments/assets/6345f923-fbc0-4e20-9a82-c850d692d599)
 
-1. `/createVectorIndex` : Vector 필드가 포함된 Index 를 생성한다. Index 자체만 생성하므로 실행 완료 시점에서는 Index 내 문서 데이터는 존재하지 않는다. 인덱스 명은 `application.yml` 파일에 정의된 `opensearch.vector.indexname` 값을 따른다.
-2. `/createTextIndex` : 텍스트 필드만 존재하는 Index 를 생성한다. 초기 설정 기준으로 두 Index를 모두 만들어 줘야 한다. 인덱스 명은 `application.yml` 파일에 정의된 `opensearch.text.indexname` 값을 따른다.
-3. `/insertVectorData` : mysql의 `COMTNBBS`(게시판 데이터) 테이블 전체 데이터 및 내용을 Vector로 변환한 값을 Index에 넣는다. Vector Index 생성 및 `Onnx` 모델의 익스포트 작업이 선행되어야 한다.
-4. `/insertTextData` : mysql의 `COMTNBBS`(게시판 데이터) 테이블 의 전체 데이터를 Index에 넣는다. Index 생성이 선행되어야 한다.
-5. `/deleteIndex/{indexName}` : 만들어진 Index를 삭제한다.
-6. `/reprocess/{syncSttusCode}` : `COMTNBBSSYNCLOG`(이력 관리) 테이블에서 `P (Pending, 미처리)`, `F (Fail, 실패)` 값을 코드로 가지는 데이터를 Open Search Index에 넣고 값을 `C (Complete, 완료)` 로 업데이트한다. 애플리케이션 간 통신 장애 또는 오류로 인한 상황에서 사용 가능하며 parameter로 넣은 데이터들을 일괄 처리한다.
+1. `POST /createVectorIndex` : Vector 필드가 포함된 Index 를 생성한다. Index 자체만 생성하므로 실행 완료 시점에서는 Index 내 문서 데이터는 존재하지 않는다. 인덱스 명은 `application.yml` 파일에 정의된 `opensearch.vector.indexname` 값을 따른다.
+2. `POST /createTextIndex` : 텍스트 필드만 존재하는 Index 를 생성한다. 초기 설정 기준으로 두 Index를 모두 만들어 줘야 한다. 인덱스 명은 `application.yml` 파일에 정의된 `opensearch.text.indexname` 값을 따른다.
+3. `POST /insertVectorData` : DB의 `COMTNBBS`(게시판 데이터) 테이블 전체 데이터 및 내용을 Vector로 변환한 값을 Index에 넣는다. Vector Index 생성 및 `Onnx` 모델의 익스포트 작업이 선행되어야 한다.
+4. `POST /insertTextData` : DB의 `COMTNBBS`(게시판 데이터) 테이블 의 전체 데이터를 Index에 넣는다. Index 생성이 선행되어야 한다.
+5. `POST /deleteIndex/{indexName}` : 만들어진 Index를 삭제한다.
+6. `POST /reprocess/{syncSttusCode}` : `COMTNBBSSYNCLOG`(이력 관리) 테이블에서 `P (Pending, 미처리)`, `F (Fail, 실패)` 값을 코드로 가지는 데이터를 Open Search Index에 넣고 값을 `C (Complete, 완료)` 로 업데이트한다. 애플리케이션 간 통신 장애 또는 오류로 인한 상황에서 사용 가능하며 parameter로 넣은 데이터들을 일괄 처리한다.
 
 ## Application.yml
 
 ### 기본 설정
 
-- `server.port` : 포트 번호
-- `server.tomcat.connection-timeout` : Tomcat 서버의 연결 타임아웃 설정. -1 이면 비활성화
+- `server.port` : 포트 번호 (9992)
+- `server.servlet.encoding.*` : 요청·응답 인코딩(UTF-8) 강제
 - `spring.application.name` : 애플리케이션 명
-- `spring.main.allow-bean-definition-overriding` : 수동 bean 이 자동 bean을 overriding 하도록 설정
+- `spring.config.import` : ConfigServer 주소 (`CONFIG_SERVER_URL`, Basic 인증 `spring.cloud.config.username`/`password`)
 
 ### Data Source 설정
 
+- `spring.datasource.*` 값은 ConfigServer `config/application-local.yml` 의 `datasource.*` 를 참조한다 (기본 `jdbc:hsqldb:hsql://localhost:9001/com`, `DB_DRIVER`·`DB_URL`·`DB_USERNAME`·`DB_PASSWORD` 로 변경)
 - `spring.datasource.driver-class-name` : 데이터베이스 Driver Class명
-- `spring.datasource.url` : 데이터베이스 Driver Class Url
+- `spring.datasource.url` : 데이터베이스 접속 Url
 - `spring.datasource.username` : 유저명
 - `spring.datasource.password` : 패스워드
 
@@ -222,9 +245,7 @@ optimum-cli export onnx -m jhgan/ko-sroberta-multitask .
 ### 로그 설정
 
 - `logging.level.org.springframework.boot.autoconfigure` : Spring Boot의 자동 구성 관련 로그 설정
-- `logging.level.org.springframework.web` : Spring Web 모듈의 로그 설정
-- `logging.level.egovframework.rte` : 표준프레임워크의 런타임 환경 로그 설정
-- `logging.level.egovframework.com` : 표준프레임워크의 공통 모듈 로그 설정
+- `logging.level.org.egovframe.rte`, `logging.level.egovframework.com` : 표준프레임워크 실행환경·공통 모듈 로그 설정 (ConfigServer `application-local.yml`, 기본 debug)
 
 ### Springdoc (구 Swagger) 설정
 
@@ -233,30 +254,32 @@ optimum-cli export onnx -m jhgan/ko-sroberta-multitask .
 - `springdoc.swagger-ui.tags-sorter` : API 그룹 정렬 방식. `alpha`면 알파벳 순으로 정렬되게 된다
 - `springdoc.swagger-ui.operations-sorter` : API 정렬 방식. `alpha`면 알파벳 순으로 정렬되게 된다
 - `springdoc.swagger-ui.doc-expansion` : API 문서의 초기 확장 상태 설정. `none` 이면 최초에 모든 API가 접혀 있는 상태로 표시된다.
-- `springdoc.api-docs.path` : OpenAPI 문서의 json 엔드포인트 경로를 명시
+- `springdoc.api-docs.enabled`, `springdoc.swagger-ui.enabled` : API 문서·Swagger UI 노출 여부. `SPRINGDOC_ENABLED`(기본 `false`)로 지정
+- `springdoc.api-docs.path` : OpenAPI 문서의 json 엔드포인트 경로를 명시 (`/v3/api-docs`)
 - `springdoc.api-docs.groups.enabled` : API 문서의 그룹별 분류 여부
 - `springdoc.cache.disabled` : API 문서의 캐싱을 설정. `true`라면 매 요청마다 최신 API 문서가 생성된다.
 
 ### Open Search 관련 설정
 
 - `opensearch.protocol` : Open Search 서버와의 통신 프로토콜 설정. 기본적으로 `https`로 지정되어 있다.
-- `opensearch.url` : Open Search 서버의 호스트 주소
-- `opensearch.port` : Open Search 서버가 리스닝하고 있는 포트 번호. 기본 설정은 9200 이다.
-- `opensearch.username` : Open Search 유저명. 기본 설정은 `admin`
-- `opensearch.password` : Open Search 패스워드. `docker-compose.yml`에서 최초 설정한 비번을 설정한다.
-- `opensearch.keystore.path` : SSL/TLS 연결에 사용할 키스토어 파일의 경로. 사용자가 직접 설정하도록 한다.   
+- `opensearch.url` : Open Search 서버의 호스트 주소 (`OPENSEARCH_HOST`, 기본 `localhost`)
+- `opensearch.port` : Open Search 서버가 리스닝하고 있는 포트 번호 (`OPENSEARCH_PORT`). 기본 설정은 9200 이다.
+- `opensearch.username` : Open Search 유저명 (`OPENSEARCH_USERNAME`). 기본 설정은 `admin`
+- `opensearch.password` : Open Search 패스워드 (`OPENSEARCH_PASSWORD`). `docker-compose.yml`에서 최초 설정한 비번을 설정한다.
+- `opensearch.keystore.path` : SSL/TLS 연결에 사용할 키스토어 파일의 경로 (`OPENSEARCH_TRUSTSTORE_PATH`). 사용자가 직접 설정하도록 한다.   
    (예시 : `C:\jdk\lib\security\cacerts`)
-- `opensearch.keystore.password` : 키스토어 파일에 접근하기 위한 패스워드
+- `opensearch.keystore.password` : 키스토어 파일에 접근하기 위한 패스워드 (`OPENSEARCH_TRUSTSTORE_PASSWORD`, 기본 `changeit`)
 
 ### 기타 설정
 
-- `opensearch.text.indexname` :  API로 OpenSearch Index를 생성했을 경우 디폴트 인덱스 명
-- `opensearch.vector.indexname` :  API로 Embedding 필드가 포함된 OpenSearch Index를 생성했을 경우 디폴트 인덱스 명
-- `index.batch.size`: API로 mySql의 데이터를 OpenSearch Index에 넣는 작업 수행 시, 분할 처리할 데이터 수
+- `opensearch.text.indexname` :  API로 OpenSearch Index를 생성했을 경우 디폴트 인덱스 명 (`text-bbs-index`)
+- `opensearch.vector.indexname` :  API로 Embedding 필드가 포함된 OpenSearch Index를 생성했을 경우 디폴트 인덱스 명 (`vector-bbs-index`)
+- `index.batch.size`: API로 DB의 데이터를 OpenSearch Index에 넣는 작업 수행 시, 분할 처리할 데이터 수 (1000)
 - `egov.textsearch.count` : 통합 검색 시, 제공할 결과의 전체 데이터 수
 - `egov.textsearch.page.size` : 통합 검색 시, 한 페이지에 보여 줄 데이터 수
 - `egov.vectorsearch.count` : 벡터 검색 시, 제공할 결과의 전체 데이터 수
 - `egov.vectorsearch.page.size` : 벡터 검색 시, 한 페이지에 보여 줄 데이터 수
+- `app.search-config-path` : `searchConfig.json` 파일 경로 (기본값 없음, [기타 파일 설정](#기타-파일-설정) 참조)
 
 ## Open Search DashBoard
 

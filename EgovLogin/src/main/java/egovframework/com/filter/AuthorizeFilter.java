@@ -1,33 +1,39 @@
 package egovframework.com.filter;
 
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
-import org.springframework.util.ObjectUtils;
-import org.springframework.web.filter.OncePerRequestFilter;
-
+import egovframework.com.security.GatewayInternalAuthVerifier;
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.io.IOException;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
 
+import java.io.IOException;
+import java.util.regex.Pattern;
+
+/**
+ * Gateway 서명 검증 필터 (서명 없는 직접 호출 차단)
+ */
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class AuthorizeFilter extends OncePerRequestFilter {
+
+    // 정적 리소스 디렉터리 하위 파일만 검증 제외 (로그인 경로 /uat/uia/** 는 인증 전 단계로 제외)
+    private static final Pattern STATIC_RESOURCE = Pattern.compile(
+            "^/(?:[\\w-]+/)*(?:css|js|img|images|fonts|error|ckeditor5_simple)/[\\w./-]+"
+                    + "\\.(?:css|js|map|json|png|jpe?g|gif|svg|webp|woff2?|ttf|otf|eot|ico|html)$");
+
+    private final GatewayInternalAuthVerifier gatewayInternalAuthVerifier;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        String secretCodeId = request.getHeader("X-CODE-ID");
-
-        if (!request.getRequestURI().contains("/uat/uia")) {
-            String secretCode = "-WzAnecnlNewSEQwDgJ2BQ";
-            if (ObjectUtils.isEmpty(secretCodeId) || !secretCode.equals(secretCodeId)) {
-                log.warn("##### Access Denied: Unauthorized Access Attempt");
-                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                String errorPage = "/error/403.html";
-                response.sendRedirect(request.getContextPath() + errorPage);
-                return;
-            }
+        if (!gatewayInternalAuthVerifier.verify(request)) {
+            log.warn("Access denied: invalid or missing gateway signature");
+            response.sendRedirect(request.getContextPath() + "/error/403.html");
+            return;
         }
 
         filterChain.doFilter(request, response);
@@ -35,8 +41,9 @@ public class AuthorizeFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getRequestURI();
-        return path.matches(".*\\.(css|js|png|jpg|jpeg|gif|svg|woff|woff2|ttf|otf|eot|ico|html)$");
+        // servletPath: 경로 파라미터(;) 제거·디코딩·정규화된 경로 (getRequestURI 기반 우회 방지)
+        String path = request.getServletPath();
+        return !path.contains("..") && (STATIC_RESOURCE.matcher(path).matches() || path.startsWith("/uat/uia/"));
     }
 
 }

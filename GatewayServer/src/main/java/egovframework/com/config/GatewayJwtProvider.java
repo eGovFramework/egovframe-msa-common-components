@@ -1,5 +1,6 @@
 package egovframework.com.config;
 
+import egovframework.com.security.GatewayInternalAuthSupport;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -11,7 +12,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpCookie;
 import org.springframework.http.server.reactive.ServerHttpRequest;
-import org.springframework.util.MultiValueMap;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.server.ServerWebExchange;
 
@@ -34,6 +34,12 @@ public class GatewayJwtProvider {
     @Value("${token.refreshExpiration}")
     private String refreshExpiration;
 
+    @Value("${gateway.internalSecret}")
+    private String internalSecret;
+
+    @Value("${token.cookieSecure:true}")
+    private boolean cookieSecure;
+
     private final EgovEnvCryptoServiceImpl egovEnvCryptoService;
 
     public GatewayJwtProvider(@Qualifier("egovEnvCryptoService") EgovEnvCryptoServiceImpl egovEnvCryptoService) {
@@ -49,10 +55,11 @@ public class GatewayJwtProvider {
         try {
             accessExtractClaims(token);
             return 200;
-        } catch (MalformedJwtException | UnsupportedJwtException | IllegalArgumentException e) {
-            return 400;
         } catch (ExpiredJwtException e) {
             return 401;
+        } catch (JwtException | IllegalArgumentException e) {
+            // 서명 불일치(SignatureException) 포함 위·변조 토큰
+            return 400;
         }
     }
 
@@ -60,10 +67,11 @@ public class GatewayJwtProvider {
         try {
             refreshExtractClaims(token);
             return 200;
-        } catch (MalformedJwtException | UnsupportedJwtException | IllegalArgumentException e) {
-            return 400;
         } catch (ExpiredJwtException e) {
             return 401;
+        } catch (JwtException | IllegalArgumentException e) {
+            // 서명 불일치(SignatureException) 포함 위·변조 토큰
+            return 400;
         }
     }
 
@@ -77,43 +85,57 @@ public class GatewayJwtProvider {
         return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
     }
 
-    public String getCookie(ServerHttpRequest request, String coookieName) {
-        String cookieValue = "";
-        MultiValueMap<String, HttpCookie> cookies = request.getCookies();
-        HttpCookie sessionIdCookie = cookies.getFirst(coookieName);
-        if (sessionIdCookie != null) {
-            cookieValue = sessionIdCookie.getValue();
-        }
-        return cookieValue;
+    public String getCookie(ServerHttpRequest request, String cookieName) {
+        HttpCookie cookie = request.getCookies().getFirst(cookieName);
+        return cookie == null ? "" : cookie.getValue();
     }
 
     public String extractUserId(String token) {
-        return ObjectUtils.isEmpty(accessExtractClaims(token).get("userId")) ?
-                "" : accessExtractClaims(token).get("userId").toString();
+        return claimAsString(token, "userId");
     }
 
     public String extractUserNm(String token) {
-        return ObjectUtils.isEmpty(accessExtractClaims(token).get("userNm")) ?
-                "" : accessExtractClaims(token).get("userNm").toString();
+        return claimAsString(token, "userNm");
     }
 
     public String extractUniqId(String token) {
-        return ObjectUtils.isEmpty(accessExtractClaims(token).get("uniqId")) ?
-                "" : accessExtractClaims(token).get("uniqId").toString();
+        return claimAsString(token, "uniqId");
     }
 
     public String extractAuthLs(String token) {
-        return ObjectUtils.isEmpty(accessExtractClaims(token).get("authLs")) ?
-                "" : decrypt(accessExtractClaims(token).get("authLs").toString());
+        String authLs = claimAsString(token, "authLs");
+        return authLs.isEmpty() ? "" : decrypt(authLs);
+    }
+
+    private String claimAsString(String token, String name) {
+        Object value = accessExtractClaims(token).get(name);
+        return ObjectUtils.isEmpty(value) ? "" : value.toString();
     }
 
     public ServerHttpRequest headerSetting(ServerWebExchange exchange, String accessToken) {
+        String path = exchange.getRequest().getURI().getPath();
+        String userId = extractUserId(accessToken);
+        String userNm = extractUserNm(accessToken);
+        String uniqId = extractUniqId(accessToken);
+        String timestamp = Long.toString(System.currentTimeMillis());
+        String signature;
+
+        try {
+            String payload = GatewayInternalAuthSupport.buildPayload(timestamp, userId, uniqId, path);
+            signature = GatewayInternalAuthSupport.sign(internalSecret, payload);
+        } catch (Exception e) {
+            log.error("Failed to create gateway internal signature", e);
+            throw new IllegalStateException("Gateway internal signature creation failed", e);
+        }
+
         return exchange.getRequest().mutate()
                 .headers(httpHeaders -> {
-                    httpHeaders.set("X-CODE-ID", encrypt("eGovFramework"));
-                    httpHeaders.set("X-USER-ID", extractUserId(accessToken));
-                    httpHeaders.set("X-USER-NM", extractUserNm(accessToken));
-                    httpHeaders.set("X-UNIQ-ID", extractUniqId(accessToken));
+                    GatewayInternalAuthSupport.stripTrustHeaders(httpHeaders);
+                    httpHeaders.set("X-USER-ID", userId);
+                    httpHeaders.set("X-USER-NM", userNm);
+                    httpHeaders.set("X-UNIQ-ID", uniqId);
+                    httpHeaders.set(GatewayInternalAuthSupport.HEADER_TIMESTAMP, timestamp);
+                    httpHeaders.set(GatewayInternalAuthSupport.HEADER_SIGNATURE, signature);
                 })
                 .build();
     }

@@ -16,7 +16,11 @@ public class EgovMainWeb implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/main/**").addResourceLocations("classpath:/static/");
+        // 정적 리소스만 구체적으로 지정 (API 호출은 컨트롤러로 라우팅되도록)
+        registry.addResourceHandler("/main/css/**").addResourceLocations("classpath:/static/css/");
+        registry.addResourceHandler("/main/js/**").addResourceLocations("classpath:/static/js/");
+        registry.addResourceHandler("/main/img/**").addResourceLocations("classpath:/static/img/");
+        registry.addResourceHandler("/main/fonts/**").addResourceLocations("classpath:/static/fonts/");
     }
 
     @Override
@@ -25,14 +29,14 @@ public class EgovMainWeb implements WebMvcConfigurer {
     }
 
     @Bean
-    public LocaleChangeInterceptor localeChangeInterceptor() {
+    LocaleChangeInterceptor localeChangeInterceptor() {
         LocaleChangeInterceptor interceptor = new LocaleChangeInterceptor();
         interceptor.setParamName("language");
         return interceptor;
     }
 
     @Bean
-    public SpringResourceTemplateResolver templateResolver() {
+    SpringResourceTemplateResolver templateResolver() {
         SpringResourceTemplateResolver templateResolver = new SpringResourceTemplateResolver();
         templateResolver.setPrefix("classpath:/templates/egovframework/com/");
         templateResolver.setSuffix(".html");
@@ -42,7 +46,7 @@ public class EgovMainWeb implements WebMvcConfigurer {
     }
 
     @Bean
-    public SpringTemplateEngine templateEngine() {
+    SpringTemplateEngine templateEngine() {
         SpringTemplateEngine templateEngine = new SpringTemplateEngine();
         templateEngine.setTemplateResolver(templateResolver());
         templateEngine.setEnableSpringELCompiler(true);
@@ -50,7 +54,7 @@ public class EgovMainWeb implements WebMvcConfigurer {
     }
 
     @Bean
-    public ThymeleafViewResolver thymeleafViewResolver() {
+    ThymeleafViewResolver thymeleafViewResolver() {
         ThymeleafViewResolver viewResolver = new ThymeleafViewResolver();
         viewResolver.setCharacterEncoding("UTF-8");
         viewResolver.setTemplateEngine(templateEngine());

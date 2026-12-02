@@ -27,7 +27,7 @@ public class BoardEventListener {
     private final EgovOpenSearchService egovOpenSearchService;
     
     @Bean
-    public Consumer<BoardEvent> searchConsumer() {
+    Consumer<BoardEvent> searchConsumer() {
         return this::handleBoardEvent;
     }
     
@@ -81,7 +81,6 @@ public class BoardEventListener {
                 
                 log.error("Board not found with id: {}, marked {} logs as failed", event.getNttId(), allPendingLogs.size());
             }
-        //2026.02.28 KISA 보안취약점 조치
     	} catch (DataAccessException | BeansException e) {
     		log.error("Failed to process board event: " + event.getNttId(), e);
     		

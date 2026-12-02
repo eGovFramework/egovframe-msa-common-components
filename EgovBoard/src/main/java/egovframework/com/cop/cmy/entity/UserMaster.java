@@ -1,18 +1,17 @@
 package egovframework.com.cop.cmy.entity;
 
-import lombok.Getter;
-import lombok.Setter;
-import org.springframework.data.annotation.Immutable;
-
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.data.annotation.Immutable;
 
 @Entity(name="cmyUserMaster")
 @Getter
 @Setter
-@Table(name="COMVNUSERMASTER")
+@Table(name="MSATNUSERINFO")
 @Immutable
 public class UserMaster {
 

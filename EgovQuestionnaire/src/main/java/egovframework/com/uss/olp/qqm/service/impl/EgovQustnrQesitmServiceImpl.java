@@ -11,6 +11,7 @@ import egovframework.com.uss.olp.qqm.service.QustnrQesitmDTO;
 import egovframework.com.uss.olp.qqm.service.QustnrQesitmVO;
 import egovframework.com.uss.olp.qqm.util.EgovQustnrQesitmUtility;
 import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
+import org.egovframe.rte.fdl.cmmn.exception.FdlException;
 import org.egovframe.rte.fdl.idgnr.EgovIdGnrService;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
@@ -19,6 +20,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.ObjectUtils;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -119,7 +121,11 @@ public class EgovQustnrQesitmServiceImpl extends EgovAbstractServiceImpl impleme
     }
 
     @Override
-    public QustnrQesitmDTO detail(QustnrQesitmVO qustnrQesitmVO) {
+    public QustnrQesitmDTO detail(QustnrQesitmVO qustnrQesitmVO, Map<String, String> userInfo) {
+        // 목록 화면은 문항ID 만 전달하므로 문항ID 로 조회한다. 상세 조회·수정·삭제는 등록자만 가능하다(assertOwner).
+        if (userInfo == null || ObjectUtils.isEmpty(userInfo.get("uniqId"))) {
+            throw new IllegalStateException("인증 정보가 없습니다.");
+        }
 
         QQustnrQesitm qustnrQesitm = QQustnrQesitm.qustnrQesitm;
         QQestnrInfo qestnrInfo = QQestnrInfo.qestnrInfo;
@@ -127,8 +133,12 @@ public class EgovQustnrQesitmServiceImpl extends EgovAbstractServiceImpl impleme
         QCmmnDetailCode cmmnDetailCode = QCmmnDetailCode.cmmnDetailCode;
 
         Tuple tuple = qustnrQesitmQuery().where(qustnrQesitm.qustnrQesitmId.qustnrQesitmId.eq(qustnrQesitmVO.getQustnrQesitmId())).fetchOne();
+        if (tuple == null) {
+            return null;
+        }
 
         QustnrQesitm qqm = tuple.get(qustnrQesitm);
+        assertOwner(Objects.requireNonNull(qqm).getFrstRegisterId(), userInfo);
         QestnrInfo qe = tuple.get(qestnrInfo);
         UserMaster user = tuple.get(userMaster);
         CmmnDetailCode code = tuple.get(cmmnDetailCode);
@@ -169,7 +179,7 @@ public class EgovQustnrQesitmServiceImpl extends EgovAbstractServiceImpl impleme
             qustnrQesitm.setLastUpdusrId(userInfo.get("uniqId"));
 
             return EgovQustnrQesitmUtility.qustnrQesitmEntityToVO(repository.save(qustnrQesitm));
-        } catch (Exception ex) {
+        } catch (FdlException ex) {
             leaveaTrace("fail.common.insert");
             return null;
         }
@@ -184,7 +194,10 @@ public class EgovQustnrQesitmServiceImpl extends EgovAbstractServiceImpl impleme
         qustnrQesitmId.setQustnrQesitmId(qustnrQesitmVO.getQustnrQesitmId());
 
         return repository.findById(qustnrQesitmId)
-                .map(item -> updateItem(item, qustnrQesitmVO, userInfo.get("uniqId")))
+                .map(item -> {
+                    assertOwner(item.getFrstRegisterId(), userInfo);
+                    return updateItem(item, qustnrQesitmVO, userInfo.get("uniqId"));
+                })
                 .map(repository::save)
                 .map(EgovQustnrQesitmUtility::qustnrQesitmEntityToVO)
                 .orElse(null);
@@ -192,7 +205,7 @@ public class EgovQustnrQesitmServiceImpl extends EgovAbstractServiceImpl impleme
 
     @Transactional
     @Override
-    public boolean delete(QustnrQesitmVO qustnrQesitmVO) {
+    public boolean delete(QustnrQesitmVO qustnrQesitmVO, Map<String, String> userInfo) {
         QustnrQesitmId qustnrQesitmId = new QustnrQesitmId();
         qustnrQesitmId.setQustnrTmplatId(qustnrQesitmVO.getQustnrTmplatId());
         qustnrQesitmId.setQestnrId(qustnrQesitmVO.getQestnrId());
@@ -200,6 +213,7 @@ public class EgovQustnrQesitmServiceImpl extends EgovAbstractServiceImpl impleme
 
         return repository.findById(qustnrQesitmId)
                 .map(result -> {
+                    assertOwner(result.getFrstRegisterId(), userInfo);
                     repository.delete(result);
                     return true;
                 })
@@ -281,6 +295,16 @@ public class EgovQustnrQesitmServiceImpl extends EgovAbstractServiceImpl impleme
                 .leftJoin(cmmnDetailCode)
                 .on(qustnrQesitm.qestnTyCode.eq(cmmnDetailCode.cmmnDetailCodeId.code)
                         .and(cmmnDetailCode.cmmnDetailCodeId.codeId.eq("COM018")));
+    }
+
+    private void assertOwner(String frstRegisterId, Map<String, String> userInfo) {
+        String uniqId = userInfo != null ? userInfo.get("uniqId") : null;
+        if (ObjectUtils.isEmpty(uniqId)) {
+            throw new IllegalStateException("인증 정보가 없습니다.");
+        }
+        if (!Objects.equals(uniqId, frstRegisterId)) {
+            throw new IllegalStateException("권한이 없습니다.");
+        }
     }
 
 }

@@ -11,14 +11,17 @@ import egovframework.com.uss.olp.qim.service.QustnrIemDTO;
 import egovframework.com.uss.olp.qim.service.QustnrIemVO;
 import egovframework.com.uss.olp.qim.util.EgovQusntrItemUtility;
 import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
+import org.egovframe.rte.fdl.cmmn.exception.FdlException;
 import org.egovframe.rte.fdl.idgnr.EgovIdGnrService;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.ObjectUtils;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -125,7 +128,11 @@ public class EgovQustnrItemServiceImpl extends EgovAbstractServiceImpl implement
     }
 
     @Override
-    public QustnrIemDTO detail(QustnrIemVO qustnrIemVO) {
+    public QustnrIemDTO detail(QustnrIemVO qustnrIemVO, Map<String, String> userInfo) {
+        // 목록 화면은 항목ID 만 전달하므로 항목ID 로 조회한다. 상세 조회·수정·삭제는 등록자만 가능하다(assertOwner).
+        if (userInfo == null || ObjectUtils.isEmpty(userInfo.get("uniqId"))) {
+            throw new IllegalStateException("인증 정보가 없습니다.");
+        }
 
         QQustnrIem qustnrIem = QQustnrIem.qustnrIem;
         QUserMaster userMaster = QUserMaster.userMaster;
@@ -147,6 +154,7 @@ public class EgovQustnrItemServiceImpl extends EgovAbstractServiceImpl implement
         if (query == null) return null;
 
         QustnrIem qim = query.get(qustnrIem);
+        assertOwner(Objects.requireNonNull(qim).getFrstRegisterId(), userInfo);
         UserMaster user = query.get(userMaster);
         QustnrQesitm qqm = query.get(qustnrQesitm);
         QestnrInfo qi = query.get(qestnrInfo);
@@ -185,7 +193,7 @@ public class EgovQustnrItemServiceImpl extends EgovAbstractServiceImpl implement
             qustnrIem.setLastUpdtPnttm(LocalDateTime.now());
             qustnrIem.setLastUpdusrId(userInfo.get("uniqId"));
             return EgovQusntrItemUtility.qustnrIemEntityToVO(repository.save(qustnrIem));
-        } catch (Exception ex) {
+        } catch (FdlException ex){
             leaveaTrace("fail.common.insert");
             return null;
         }
@@ -201,7 +209,10 @@ public class EgovQustnrItemServiceImpl extends EgovAbstractServiceImpl implement
         qustnrIemId.setQustnrIemId(qustnrIemVO.getQustnrIemId());
 
         return repository.findById(qustnrIemId)
-                .map(existingItem -> updateExistingItem(existingItem, qustnrIemVO, userInfo.get("uniqId")))
+                .map(existingItem -> {
+                    assertOwner(existingItem.getFrstRegisterId(), userInfo);
+                    return updateExistingItem(existingItem, qustnrIemVO, userInfo.get("uniqId"));
+                })
                 .map(repository::save)
                 .map(EgovQusntrItemUtility::qustnrIemEntityToVO)
                 .orElse(null);
@@ -209,7 +220,7 @@ public class EgovQustnrItemServiceImpl extends EgovAbstractServiceImpl implement
 
     @Transactional
     @Override
-    public boolean delete(QustnrIemVO qustnrIemVO) {
+    public boolean delete(QustnrIemVO qustnrIemVO, Map<String, String> userInfo) {
         QustnrIemId qustnrIemId = new QustnrIemId();
         qustnrIemId.setQustnrTmplatId(qustnrIemVO.getQustnrTmplatId());
         qustnrIemId.setQestnrId(qustnrIemVO.getQestnrId());
@@ -218,10 +229,21 @@ public class EgovQustnrItemServiceImpl extends EgovAbstractServiceImpl implement
 
         return repository.findById(qustnrIemId)
                 .map(result -> {
+                    assertOwner(result.getFrstRegisterId(), userInfo);
                     repository.delete(result);
                     return true;
                 })
                 .orElse(false);
+    }
+
+    private void assertOwner(String frstRegisterId, Map<String, String> userInfo) {
+        String uniqId = userInfo != null ? userInfo.get("uniqId") : null;
+        if (ObjectUtils.isEmpty(uniqId)) {
+            throw new IllegalStateException("인증 정보가 없습니다.");
+        }
+        if (!Objects.equals(uniqId, frstRegisterId)) {
+            throw new IllegalStateException("권한이 없습니다.");
+        }
     }
 
     private QustnrIem updateExistingItem(QustnrIem existingItem, QustnrIemVO qustnrIemVO, String uniqId) {

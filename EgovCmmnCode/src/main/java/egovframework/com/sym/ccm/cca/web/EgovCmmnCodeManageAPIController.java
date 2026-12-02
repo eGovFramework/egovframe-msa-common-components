@@ -1,6 +1,6 @@
 package egovframework.com.sym.ccm.cca.web;
 
-import egovframework.com.pagination.EgovPaginationFormat;
+import egovframework.com.pagination.EgovKrdsPaginationRenderer;
 import egovframework.com.sym.ccm.cca.service.CmmnCodeVO;
 import egovframework.com.sym.ccm.cca.service.EgovCmmnCodeManageService;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +35,7 @@ public class EgovCmmnCodeManageAPIController {
 
     private final EgovCmmnCodeManageService service;
     private final EgovEnvCryptoServiceImpl egovEnvCryptoService;
+    private final EgovKrdsPaginationRenderer egovKrdsPaginationRenderer;
 
     @PostMapping(value = "/cmmnCodeList")
     public ResponseEntity<?> cmmnCodeList(@ModelAttribute CmmnCodeVO cmmnCodeVO) {
@@ -50,13 +51,12 @@ public class EgovCmmnCodeManageAPIController {
         Page<CmmnCodeVO> list = service.list(cmmnCodeVO);
         paginationInfo.setTotalRecordCount((int) list.getTotalElements());
 
-        EgovPaginationFormat egovPaginationFormat = new EgovPaginationFormat();
-        String pagination = egovPaginationFormat.paginationFormat(paginationInfo, "linkPage");
+        String pagination = egovKrdsPaginationRenderer.renderPagination(paginationInfo, "linkPage");
 
         Map<String, Object> response = new HashMap<>();
         response.put("cmmnCodeList", list.getContent());
         response.put("pagination", pagination);
-        response.put("lineNumber", (cmmnCodeVO.getPageIndex() - 1) * pageSize);
+        response.put("lineNumber", (cmmnCodeVO.getPageIndex() - 1) * pageUnit);
 
         return ResponseEntity.ok(response);
     }
@@ -78,6 +78,10 @@ public class EgovCmmnCodeManageAPIController {
 
     @PostMapping(value = "/cmmnCodeInsert")
     public ResponseEntity<?> cmmnCodeInsert(@Valid @ModelAttribute CmmnCodeVO cmmnCodeVO, BindingResult bindingResult, HttpServletRequest request) {
+        // 이미 사용 중인 키로 등록하면 기존 데이터가 덮어써지므로 입력 오류로 처리
+        if (!bindingResult.hasFieldErrors("codeId") && service.exists(cmmnCodeVO)) {
+            bindingResult.rejectValue("codeId", "duplicate", "이미 사용 중인 코드ID입니다.");
+        }
         if (bindingResult.hasErrors()) {
             Map<String, String> errors = new HashMap<>();
             for (FieldError error : bindingResult.getFieldErrors()) {

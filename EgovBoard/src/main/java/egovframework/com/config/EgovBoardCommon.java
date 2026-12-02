@@ -1,5 +1,7 @@
 package egovframework.com.config;
 
+import org.springframework.boot.web.servlet.server.CookieSameSiteSupplier;
+import javax.validation.Validator;
 import org.egovframe.rte.fdl.cmmn.trace.LeaveaTrace;
 import org.egovframe.rte.fdl.cmmn.trace.handler.DefaultTraceHandler;
 import org.egovframe.rte.fdl.cmmn.trace.handler.TraceHandler;
@@ -11,24 +13,22 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
 import org.springframework.util.AntPathMatcher;
-import org.springframework.web.servlet.i18n.SessionLocaleResolver;
-
-import javax.validation.Validator;
+import org.springframework.web.servlet.i18n.CookieLocaleResolver;
 
 @Configuration
 public class EgovBoardCommon {
 
     @Bean
-    public ReloadableResourceBundleMessageSource messageSource() {
+    ReloadableResourceBundleMessageSource messageSource() {
         ReloadableResourceBundleMessageSource messageSource = new ReloadableResourceBundleMessageSource();
         messageSource.setBasenames(
                 "classpath:/messages/egovframework/com/message-common",
+                "classpath:/messages/egovframework/com/cmm/message",
                 "classpath:/messages/egovframework/com/cop/bbs/message",
                 "classpath:/messages/egovframework/com/cop/bls/message",
                 "classpath:/messages/egovframework/com/cop/brd/message",
                 "classpath:/messages/egovframework/com/cop/cmy/message",
-                "classpath:/org/egovframe/rte/fdl/idgnr/messages/idgnr",
-                "classpath:/org/egovframe/rte/fdl/property/messages/properties"
+                "classpath:/org/egovframe/rte/fdl/idgnr/messages/idgnr"
         );
         messageSource.setDefaultEncoding("UTF-8");
         messageSource.setCacheSeconds(60);
@@ -36,20 +36,30 @@ public class EgovBoardCommon {
     }
 
     @Bean
-    public MessageSourceAccessor messageSourceAccessor() {
+    MessageSourceAccessor messageSourceAccessor() {
         return new MessageSourceAccessor(messageSource());
     }
 
     @Bean
-    public SessionLocaleResolver localeResolver() {
-        return new SessionLocaleResolver();
+    CookieSameSiteSupplier egovLangCookieSameSiteSupplier() {
+        // 언어 쿠키 SameSite=Strict (Spring 5.3 CookieLocaleResolver 는 SameSite 미지원 → 서블릿 컨테이너 레벨 지정)
+        return CookieSameSiteSupplier.ofStrict().whenHasName("EGOV_LANG");
     }
 
     @Bean
-    public EgovValidation egovValidation(Validator validator) { return new EgovValidation(validator); }
+    CookieLocaleResolver localeResolver() {
+        // 서비스 간 세션을 공유하지 않으므로 언어 선택은 Gateway 동일 출처 쿠키로 유지 (헤더 ?language=)
+        CookieLocaleResolver localeResolver = new CookieLocaleResolver();
+        localeResolver.setCookieName("EGOV_LANG");
+        localeResolver.setCookieHttpOnly(true);
+        return localeResolver;
+    }
 
     @Bean
-    public DefaultTraceHandleManager traceHandlerService() {
+    EgovValidation egovValidation(Validator validator) { return new EgovValidation(validator); }
+
+    @Bean
+    DefaultTraceHandleManager traceHandlerService() {
         DefaultTraceHandleManager defaultTraceHandleManager = new DefaultTraceHandleManager();
         defaultTraceHandleManager.setReqExpMatcher(antPathMatcher());
         defaultTraceHandleManager.setPatterns(new String[]{"*"});
@@ -58,19 +68,19 @@ public class EgovBoardCommon {
     }
 
     @Bean
-    public LeaveaTrace leaveaTrace() {
+    LeaveaTrace leaveaTrace() {
         LeaveaTrace leaveaTrace = new LeaveaTrace();
         leaveaTrace.setTraceHandlerServices(new TraceHandlerService[]{traceHandlerService()});
         return leaveaTrace;
     }
 
     @Bean
-    public AntPathMatcher antPathMatcher() {
+    AntPathMatcher antPathMatcher() {
         return new AntPathMatcher();
     }
 
     @Bean
-    public DefaultTraceHandler defaultTraceHandler() {
+    DefaultTraceHandler defaultTraceHandler() {
         return new DefaultTraceHandler();
     }
 

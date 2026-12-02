@@ -1,5 +1,7 @@
 package egovframework.com.uss.olp.qqm.web;
 
+import egovframework.com.security.ownership.OwnerCheck;
+
 import egovframework.com.uss.olp.qqm.service.QustnrQesitmVO;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -36,6 +38,7 @@ public class EgovQustnrQesitmController {
     }
 
     @PostMapping(value="/qustnrQesitmUpdateView")
+    @OwnerCheck("qustnrQesitm")
     public String qustnrQesitmUpdateView(QustnrQesitmVO qustnrQesitmVO, Model model) {
         model.addAttribute("qustnrQesitmVO", qustnrQesitmVO);
         return "uss/olp/qqm/qustnrQesitmUpdate";

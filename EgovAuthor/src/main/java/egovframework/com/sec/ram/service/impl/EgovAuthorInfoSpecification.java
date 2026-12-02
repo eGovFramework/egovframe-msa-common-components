@@ -1,13 +1,12 @@
 package egovframework.com.sec.ram.service.impl;
 
 import egovframework.com.sec.ram.entity.AuthorInfo;
-import lombok.experimental.UtilityClass;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.util.ObjectUtils;
-
 import javax.persistence.criteria.CriteriaBuilder;
 import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.Root;
+import lombok.experimental.UtilityClass;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.util.ObjectUtils;
 
 @UtilityClass
 public class EgovAuthorInfoSpecification {

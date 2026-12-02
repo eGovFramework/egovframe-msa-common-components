@@ -1,5 +1,6 @@
 package egovframework.com.config;
 
+import egovframework.com.pagination.EgovKrdsPaginationRenderer;
 import egovframework.com.pagination.EgovPaginationDialect;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.context.annotation.Bean;
@@ -19,10 +20,15 @@ public class EgovAuthorWeb implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/sec/gmt/**").addResourceLocations("classpath:/static/");
-        registry.addResourceHandler("/sec/ram/**").addResourceLocations("classpath:/static/");
-        registry.addResourceHandler("/sec/rgm/**").addResourceLocations("classpath:/static/");
-        registry.addResourceHandler("/sec/rmt/**").addResourceLocations("classpath:/static/");
+        // 정적 리소스만 구체적으로 지정 (API 호출은 컨트롤러로 라우팅되도록)
+        registry.addResourceHandler("/sec/gmt/css/**", "/sec/ram/css/**", "/sec/rgm/css/**", "/sec/rmt/css/**")
+                .addResourceLocations("classpath:/static/css/");
+        registry.addResourceHandler("/sec/gmt/js/**", "/sec/ram/js/**", "/sec/rgm/js/**", "/sec/rmt/js/**")
+                .addResourceLocations("classpath:/static/js/");
+        registry.addResourceHandler("/sec/gmt/img/**", "/sec/ram/img/**", "/sec/rgm/img/**", "/sec/rmt/img/**")
+                .addResourceLocations("classpath:/static/img/");
+        registry.addResourceHandler("/sec/gmt/fonts/**", "/sec/ram/fonts/**", "/sec/rgm/fonts/**", "/sec/rmt/fonts/**")
+                .addResourceLocations("classpath:/static/fonts/");
     }
 
     @Override
@@ -31,14 +37,14 @@ public class EgovAuthorWeb implements WebMvcConfigurer {
     }
 
     @Bean
-    public LocaleChangeInterceptor localeChangeInterceptor() {
+    LocaleChangeInterceptor localeChangeInterceptor() {
         LocaleChangeInterceptor interceptor = new LocaleChangeInterceptor();
         interceptor.setParamName("language");
         return interceptor;
     }
 
     @Bean
-    public SpringResourceTemplateResolver templateResolver() {
+    SpringResourceTemplateResolver templateResolver() {
         SpringResourceTemplateResolver templateResolver = new SpringResourceTemplateResolver();
         templateResolver.setPrefix("classpath:/templates/egovframework/com/");
         templateResolver.setSuffix(".html");
@@ -48,25 +54,25 @@ public class EgovAuthorWeb implements WebMvcConfigurer {
     }
 
     @Bean
-    public SpringTemplateEngine templateEngine() {
+    SpringTemplateEngine templateEngine(EgovKrdsPaginationRenderer egovKrdsPaginationRenderer) {
         SpringTemplateEngine templateEngine = new SpringTemplateEngine();
         templateEngine.setTemplateResolver(templateResolver());
         templateEngine.setEnableSpringELCompiler(true);
-        templateEngine.addDialect(new EgovPaginationDialect());
+        templateEngine.addDialect(new EgovPaginationDialect(egovKrdsPaginationRenderer));
         return templateEngine;
     }
 
     @Bean
-    public ThymeleafViewResolver thymeleafViewResolver() {
+    ThymeleafViewResolver thymeleafViewResolver(EgovKrdsPaginationRenderer egovKrdsPaginationRenderer) {
         ThymeleafViewResolver viewResolver = new ThymeleafViewResolver();
         viewResolver.setCharacterEncoding("UTF-8");
-        viewResolver.setTemplateEngine(templateEngine());
+        viewResolver.setTemplateEngine(templateEngine(egovKrdsPaginationRenderer));
         return viewResolver;
     }
 
     @Bean
     @LoadBalanced
-    public WebClient.Builder webClientBuilder() {
+    WebClient.Builder webClientBuilder() {
         return WebClient.builder();
     }
 

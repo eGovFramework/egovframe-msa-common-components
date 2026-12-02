@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 게시판 옵션 조회 API 응답용 — 등록·수정 메타데이터(PII) 제외.
+ * 게시판 옵션 조회 API 응답용 — 감사 메타데이터(등록·수정자, 시각) 제외.
  */
 @Getter
 @AllArgsConstructor

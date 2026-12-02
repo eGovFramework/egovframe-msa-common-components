@@ -5,19 +5,33 @@ spring:
   application:
     name: ConfigServer
   profiles:
-    active: native # 로컬 파일시스템 기반 저장소 사용
+    active: native # 로컬 파일 저장소
   cloud:
     config:
       server:
         native:
-          search-locations: classpath:/config # 설정 파일 경로 (jar 내부 또는 src/main/resources/config)
+          search-locations: classpath:/config
+  security:
+    user: # 설정(비밀값 포함) 조회용 Basic 인증, 운영 시 환경변수 지정
+      name: ${CONFIG_SERVER_USERNAME:config}
+      password: ${CONFIG_SERVER_PASSWORD:config01}
+
+# 전 서비스 공유 HSQLDB 서버 (EgovHsqlServer, 각 서비스는 jdbc:hsqldb:hsql://localhost:9001/com 으로 접속)
+# 메모리 DB 이므로 ConfigServer 를 기동할 때마다 DATABASE/hsql 스크립트로 다시 초기화된다.
+# MySQL 등 외부 DB 를 사용하면 hsql.enabled: false (HSQL_ENABLED=false) 로 내장 서버를 끈다.
+hsql:
+  enabled: ${HSQL_ENABLED:true}
+  address: ${HSQL_ADDRESS:127.0.0.1} # 로컬에서만 접근 (컨테이너 등 외부 공개 시 환경변수 지정)
+  port: ${HSQL_PORT:9001}
+  database: com
+  username: ${DB_USERNAME:com}
+  password: ${DB_PASSWORD:com01} # 운영 시 환경변수 지정
 
 management:
   endpoints:
     jmx:
       exposure:
-        exclude: "*" # JMX에서 모든 엔드포인트 비활성화
+        exclude: "*" # JMX 비노출
     web:
       exposure:
         include: health, info
-

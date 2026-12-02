@@ -11,6 +11,7 @@ import egovframework.com.uss.olp.qrm.service.QustnrRespondInfoDTO;
 import egovframework.com.uss.olp.qrm.service.QustnrRespondInfoVO;
 import egovframework.com.uss.olp.qrm.util.EgovQustnrRespondInfoUtility;
 import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
+import org.egovframe.rte.fdl.cmmn.exception.FdlException;
 import org.egovframe.rte.fdl.idgnr.EgovIdGnrService;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
@@ -19,10 +20,12 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.ObjectUtils;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -52,8 +55,8 @@ public class EgovQustnrRespondInfoServiceImpl extends EgovAbstractServiceImpl im
         QQustnrRespondInfo qustnrRespondInfo = QQustnrRespondInfo.qustnrRespondInfo;
         QUserMaster userMaster = QUserMaster.userMaster;
         QQestnrInfo qestnrInfo = QQestnrInfo.qestnrInfo;
-        QCmmnDetailCode sexCode = QCmmnDetailCode.cmmnDetailCode;
-        QCmmnDetailCode tyCode = QCmmnDetailCode.cmmnDetailCode;
+        QCmmnDetailCode sexCode = new QCmmnDetailCode("sexCode");
+        QCmmnDetailCode tyCode = new QCmmnDetailCode("tyCode");
 
         BooleanBuilder where = new BooleanBuilder();
         if ("1".equals(searchCondition) && searchKeyword != null && !searchKeyword.isEmpty()) {
@@ -62,7 +65,7 @@ public class EgovQustnrRespondInfoServiceImpl extends EgovAbstractServiceImpl im
             where.and(userMaster.userNm.contains(searchKeyword));
         }
 
-        List<Tuple> results = qustnrRespondInfoQuery()
+        List<Tuple> results = qustnrRespondInfoQuery(sexCode, tyCode)
                 .where(where)
                 .orderBy(qustnrRespondInfo.frstRegistPnttm.desc())
                 .offset(pageable.getOffset())
@@ -120,15 +123,25 @@ public class EgovQustnrRespondInfoServiceImpl extends EgovAbstractServiceImpl im
     }
 
     @Override
-    public QustnrRespondInfoDTO detail(QustnrRespondInfoVO qustnrRespondInfoVO) {
+    public QustnrRespondInfoDTO detail(QustnrRespondInfoVO qustnrRespondInfoVO, Map<String, String> userInfo) {
+        // 목록 화면은 응답자ID 만 전달하므로(설문템플릿ID·설문지ID 는 상세 조회 결과로 채움) 응답자ID 로 조회한다.
+        QustnrRespondInfo respondent = queryFactory
+                .selectFrom(QQustnrRespondInfo.qustnrRespondInfo)
+                .where(QQustnrRespondInfo.qustnrRespondInfo.qustnrRespondInfoId.qustnrRespondId.eq(qustnrRespondInfoVO.getQustnrRespondId()))
+                .fetchFirst();
+        if (respondent == null) {
+            return null;
+        }
+        // 응답자 상세(개인정보 포함)는 등록자만 조회할 수 있다.
+        assertOwner(respondent.getFrstRegisterId(), userInfo);
 
         QQustnrRespondInfo qustnrRespondInfo = QQustnrRespondInfo.qustnrRespondInfo;
         QUserMaster userMaster = QUserMaster.userMaster;
         QQestnrInfo qestnrInfo = QQestnrInfo.qestnrInfo;
-        QCmmnDetailCode sexCode = QCmmnDetailCode.cmmnDetailCode;
-        QCmmnDetailCode tyCode = QCmmnDetailCode.cmmnDetailCode;
+        QCmmnDetailCode sexCode = new QCmmnDetailCode("sexCode");
+        QCmmnDetailCode tyCode = new QCmmnDetailCode("tyCode");
 
-        Tuple tuple = qustnrRespondInfoQuery()
+        Tuple tuple = qustnrRespondInfoQuery(sexCode, tyCode)
                 .where(qustnrRespondInfo.qustnrRespondInfoId.qustnrRespondId.eq(qustnrRespondInfoVO.getQustnrRespondId()))
                 .fetchOne();
 
@@ -174,7 +187,8 @@ public class EgovQustnrRespondInfoServiceImpl extends EgovAbstractServiceImpl im
             qustnrRespondInfo.setLastUpdtPnttm(LocalDateTime.now());
 
             return EgovQustnrRespondInfoUtility.qustnrRespondInfoEntityToVO(repository.save(qustnrRespondInfo));
-        } catch (Exception ex) {
+
+        } catch (FdlException ex) {
             leaveaTrace("fail.common.insert");
             return null;
         }
@@ -182,14 +196,17 @@ public class EgovQustnrRespondInfoServiceImpl extends EgovAbstractServiceImpl im
 
     @Transactional
     @Override
-    public QustnrRespondInfoVO update(QustnrRespondInfoVO qustnrRespondInfoVO) {
+    public QustnrRespondInfoVO update(QustnrRespondInfoVO qustnrRespondInfoVO, Map<String, String> userInfo) {
         QustnrRespondInfoId qustnrRespondInfoId = new QustnrRespondInfoId();
         qustnrRespondInfoId.setQustnrTmplatId(qustnrRespondInfoVO.getQustnrTmplatId());
         qustnrRespondInfoId.setQestnrId(qustnrRespondInfoVO.getQestnrId());
         qustnrRespondInfoId.setQustnrRespondId(qustnrRespondInfoVO.getQustnrRespondId());
 
         return repository.findById(qustnrRespondInfoId)
-                .map(item -> updateItem(item, qustnrRespondInfoVO))
+                .map(item -> {
+                    assertOwner(item.getFrstRegisterId(), userInfo);
+                    return updateItem(item, qustnrRespondInfoVO, userInfo.get("uniqId"));
+                })
                 .map(repository::save)
                 .map(EgovQustnrRespondInfoUtility::qustnrRespondInfoEntityToVO)
                 .orElse(null);
@@ -197,7 +214,7 @@ public class EgovQustnrRespondInfoServiceImpl extends EgovAbstractServiceImpl im
 
     @Transactional
     @Override
-    public boolean delete(QustnrRespondInfoVO qustnrRespondInfoVO) {
+    public boolean delete(QustnrRespondInfoVO qustnrRespondInfoVO, Map<String, String> userInfo) {
         QustnrRespondInfoId qustnrRespondInfoId = new QustnrRespondInfoId();
         qustnrRespondInfoId.setQustnrTmplatId(qustnrRespondInfoVO.getQustnrTmplatId());
         qustnrRespondInfoId.setQestnrId(qustnrRespondInfoVO.getQestnrId());
@@ -205,27 +222,36 @@ public class EgovQustnrRespondInfoServiceImpl extends EgovAbstractServiceImpl im
 
         return repository.findById(qustnrRespondInfoId)
                 .map(result -> {
+                    assertOwner(result.getFrstRegisterId(), userInfo);
                     repository.delete(result);
                     return true;
                 })
                 .orElse(false);
     }
 
-    private QustnrRespondInfo updateItem(QustnrRespondInfo qustnrRespondInfo, QustnrRespondInfoVO qustnrRespondInfoVO) {
+    private QustnrRespondInfo updateItem(QustnrRespondInfo qustnrRespondInfo, QustnrRespondInfoVO qustnrRespondInfoVO, String uniqId) {
         qustnrRespondInfo.setSexdstnCode(qustnrRespondInfoVO.getSexdstnCode());
         qustnrRespondInfo.setOccpTyCode(qustnrRespondInfoVO.getOccpTyCode());
         qustnrRespondInfo.setRespondNm(qustnrRespondInfoVO.getRespondNm());
         qustnrRespondInfo.setLastUpdtPnttm(LocalDateTime.now());
-        qustnrRespondInfo.setLastUpdusrId(qustnrRespondInfoVO.getLastUpdusrId());
+        qustnrRespondInfo.setLastUpdusrId(uniqId);
         return qustnrRespondInfo;
     }
 
-    private JPAQuery<Tuple> qustnrRespondInfoQuery(){
+    private void assertOwner(String frstRegisterId, Map<String, String> userInfo) {
+        String uniqId = userInfo != null ? userInfo.get("uniqId") : null;
+        if (ObjectUtils.isEmpty(uniqId)) {
+            throw new IllegalStateException("인증 정보가 없습니다.");
+        }
+        if (!Objects.equals(uniqId, frstRegisterId)) {
+            throw new IllegalStateException("권한이 없습니다.");
+        }
+    }
+
+    private JPAQuery<Tuple> qustnrRespondInfoQuery(QCmmnDetailCode sexCode, QCmmnDetailCode tyCode){
         QQustnrRespondInfo qustnrRespondInfo = QQustnrRespondInfo.qustnrRespondInfo;
         QUserMaster userMaster = QUserMaster.userMaster;
         QQestnrInfo qestnrInfo = QQestnrInfo.qestnrInfo;
-        QCmmnDetailCode sexCode = QCmmnDetailCode.cmmnDetailCode;
-        QCmmnDetailCode tyCode = QCmmnDetailCode.cmmnDetailCode;
 
         return queryFactory
                 .select(qustnrRespondInfo,userMaster,qestnrInfo,sexCode,tyCode)

@@ -89,4 +89,9 @@ public class EgovCmmnClCodeManageServiceImpl extends EgovAbstractServiceImpl imp
                 .map(EgovCmmnClCodeUtility::cmmnClCodeEntityToVO).orElse(null);
     }
 
+    @Override
+    public boolean exists(CmmnClCodeVO cmmnClCodeVO) {
+        return repository.existsById(cmmnClCodeVO.getClCode());
+    }
+
 }

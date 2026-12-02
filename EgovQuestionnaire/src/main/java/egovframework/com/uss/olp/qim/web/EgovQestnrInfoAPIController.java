@@ -1,6 +1,6 @@
 package egovframework.com.uss.olp.qim.web;
 
-import egovframework.com.pagination.EgovPaginationFormat;
+import egovframework.com.pagination.EgovKrdsPaginationRenderer;
 import egovframework.com.uss.olp.qim.service.EgovQestnrInfoService;
 import egovframework.com.uss.olp.qim.service.QestnrInfoDTO;
 import egovframework.com.uss.olp.qim.service.QestnrInfoVO;
@@ -22,6 +22,7 @@ import java.util.Map;
 public class EgovQestnrInfoAPIController {
 
     private final EgovQestnrInfoService service;
+    private final EgovKrdsPaginationRenderer egovKrdsPaginationRenderer;
 
     @PostMapping(value="/qestnrInfoList")
     public ResponseEntity<?> qestnrInfoList(@RequestBody QestnrInfoVO qestnrInfoVO) {
@@ -40,13 +41,12 @@ public class EgovQestnrInfoAPIController {
         Page<QestnrInfoDTO> list = service.list(qestnrInfoVO);
         paginationInfo.setTotalRecordCount((int) list.getTotalElements());
 
-        EgovPaginationFormat egovPaginationFormat = new EgovPaginationFormat();
-        String pagination = egovPaginationFormat.paginationFormat(paginationInfo, "qestnrInfoListLinkPage");
+        String pagination = egovKrdsPaginationRenderer.renderPagination(paginationInfo, "qestnrInfoListLinkPage");
 
         Map<String, Object> response = new HashMap<>();
         response.put("qestnrInfoList", list.getContent());
         response.put("pagination", pagination);
-        response.put("lineNumber", (qestnrInfoVO.getPageIndex()-1)*pageSize);
+        response.put("lineNumber", (paginationInfo.getCurrentPageNo() - 1) * paginationInfo.getRecordCountPerPage());
 
         return ResponseEntity.ok(response);
     }

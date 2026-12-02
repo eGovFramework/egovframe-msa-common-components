@@ -1,6 +1,12 @@
 package egovframework.com.uss.olp.qim.web;
 
-import egovframework.com.pagination.EgovPaginationFormat;
+import egovframework.com.uss.olp.EgovQestnrPeriodChecker;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+
+import egovframework.com.security.ownership.OwnerCheck;
+
+import egovframework.com.pagination.EgovKrdsPaginationRenderer;
 import egovframework.com.uss.olp.qim.service.EgovQustnrItemService;
 import egovframework.com.uss.olp.qim.service.QustnrIemDTO;
 import egovframework.com.uss.olp.qim.service.QustnrIemVO;
@@ -36,6 +42,9 @@ public class EgovQustnrItemAPIController {
 
     private final EgovQustnrItemService service;
     private final EgovEnvCryptoServiceImpl egovEnvCryptoService;
+    private final EgovKrdsPaginationRenderer egovKrdsPaginationRenderer;
+    private final EgovQestnrPeriodChecker periodChecker;
+    private final MessageSource messageSource;
 
     @PostMapping("/qustnrItemList")
     public ResponseEntity<?> qustnrItemList(@ModelAttribute QustnrIemVO qustnrIemVO) {
@@ -51,20 +60,20 @@ public class EgovQustnrItemAPIController {
         Page<QustnrIemDTO> list = service.list(qustnrIemVO);
         paginationInfo.setTotalRecordCount((int) list.getTotalElements());
 
-        EgovPaginationFormat egovPaginationFormat = new EgovPaginationFormat();
-        String pagination = egovPaginationFormat.paginationFormat(paginationInfo, "linkPage");
+        String pagination = egovKrdsPaginationRenderer.renderPagination(paginationInfo, "linkPage");
 
         Map<String, Object> response = new HashMap<>();
         response.put("qustnrItemList", list.getContent());
         response.put("pagination", pagination);
-        response.put("lineNumber", (qustnrIemVO.getPageIndex()-1)*pageSize);
+        response.put("lineNumber", (paginationInfo.getCurrentPageNo() - 1) * paginationInfo.getRecordCountPerPage());
 
         return ResponseEntity.ok(response);
     }
 
     @PostMapping(value="/qustnrItemDetail")
-    public ResponseEntity<?> qustnrItemDetail(@ModelAttribute QustnrIemVO qustnrIemVO) {
-        QustnrIemDTO result = service.detail(qustnrIemVO);
+    public ResponseEntity<?> qustnrItemDetail(@ModelAttribute QustnrIemVO qustnrIemVO, HttpServletRequest request) {
+        Map<String, String> userInfo = extracted(request);
+        QustnrIemDTO result = service.detail(qustnrIemVO, userInfo);
 
         Map<String, Object> response = new HashMap<>();
         if (!ObjectUtils.isEmpty(result)) {
@@ -77,6 +86,20 @@ public class EgovQustnrItemAPIController {
         }
     }
 
+    /**
+     * 등록 화면에서 설문 선택 시 시작된 설문인지 확인. 시작된 설문이면 안내메시지를 돌려준다.
+     */
+    @PostMapping("/qestnrStartedCheck")
+    public ResponseEntity<?> qestnrStartedCheck(@ModelAttribute QustnrIemVO qustnrIemVO) {
+        boolean started = periodChecker.isStarted(qustnrIemVO.getQustnrTmplatId(), qustnrIemVO.getQestnrId());
+        Map<String, Object> response = new HashMap<>();
+        response.put("started", started);
+        if (started) {
+            response.put("message", messageSource.getMessage("fail.qustnrStarted.msg", null, LocaleContextHolder.getLocale()));
+        }
+        return ResponseEntity.ok(response);
+    }
+
     @PostMapping(value="/qustnrItemInsert")
     public ResponseEntity<?> qustnrItemInsert(@Valid @ModelAttribute QustnrIemVO qustnrIemVO, BindingResult bindingResult, HttpServletRequest request) {
         if (bindingResult.hasErrors()) {
@@ -87,6 +110,13 @@ public class EgovQustnrItemAPIController {
             Map<String, Object> response = new HashMap<>();
             response.put("status", "valid");
             response.put("errors", errors);
+            return ResponseEntity.ok(response);
+        }
+
+        if (periodChecker.isStarted(qustnrIemVO.getQustnrTmplatId(), qustnrIemVO.getQestnrId())) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("status", "started");
+            response.put("message", messageSource.getMessage("fail.qustnrStarted.msg", null, LocaleContextHolder.getLocale()));
             return ResponseEntity.ok(response);
         }
 
@@ -104,6 +134,7 @@ public class EgovQustnrItemAPIController {
     }
 
     @PostMapping(value="/qustnrItemUpdate")
+    @OwnerCheck("qustnrIem")
     public ResponseEntity<?> qustnrItemUpdate(@Valid @ModelAttribute QustnrIemVO qustnrIemVO, BindingResult bindingResult, HttpServletRequest request) {
         if (bindingResult.hasErrors()) {
             Map<String, String> errors = new HashMap<>();
@@ -130,8 +161,10 @@ public class EgovQustnrItemAPIController {
     }
 
     @PostMapping(value="/qustnrItemDelete")
-    public ResponseEntity<?> qustnrItemDelete(@ModelAttribute QustnrIemVO qustnrIemVO) {
-        boolean result = service.delete(qustnrIemVO);
+    @OwnerCheck("qustnrIem")
+    public ResponseEntity<?> qustnrItemDelete(@ModelAttribute QustnrIemVO qustnrIemVO, HttpServletRequest request) {
+        Map<String, String> userInfo = extracted(request);
+        boolean result = service.delete(qustnrIemVO, userInfo);
 
         Map<String, Object> response = new HashMap<>();
         if (result) {

@@ -1,5 +1,16 @@
 # 보안 - 권한관리
 
+## 서비스 상태 (현재 모듈 기준)
+
+| 항목 | 내용 |
+|------|------|
+| **역할** | 권한·권한그룹·그룹·롤 관리(Spring Security 연동) |
+| **애플리케이션명** | `EgovAuthor` → Eureka `EGOVAUTHOR` |
+| **포트** | `0`(랜덤). **Gateway** `http://localhost:9000/sec/...` |
+| **Config Server** | 사용 (`application-local.yml` 등) |
+| **Eureka** | 등록 |
+| **DB** | JPA·QueryDSL (Config Server 의 datasource 설정, 기본 내장 HSQLDB, MySQL 선택) |
+
 ## 프로젝트 소개
 
 시스템 구축시 스프링의 보안 메커니즘을 적용하기 위해 Spring Security 에서 관리하는 권한(Authority)을 정의하는 컴포넌트
@@ -19,6 +30,7 @@
     │   │       │  ├ ram
     │   │       │  ├ rgm
     │   │       │  └ rmt
+    │   │       ├ security
     │   │       └ EgovAuthorApplication
     │   │
     │   └ resources
@@ -33,10 +45,12 @@
     └ pom.xml
 ```
 
-- 그룹 관리(`/com/sec/gmt`) : 권한을 부여할 사용자 그룹 등록 및 관리
-- 권한 관리(`/com/sec/ram`) : 사용자에게 부여할 권한 등록 및 관리
-- 권한그룹 관리(`/com/sec/rgm`) : 사용자에게 '권한관리'에서 등록한 권한을 부여하는 기능 제공
-- 롤 관리(`/com/sec/rmt`) : 패턴에 따른 접근 제한 롤 등록 및 관리
+- 그룹 관리(`/sec/gmt`) : 권한을 부여할 사용자 그룹 등록 및 관리
+- 권한 관리(`/sec/ram`) : 사용자에게 부여할 권한 등록 및 관리
+- 권한그룹 관리(`/sec/rgm`) : 사용자에게 '권한관리'에서 등록한 권한을 부여하는 기능 제공
+- 롤 관리(`/sec/rmt`) : 패턴에 따른 접근 제한 롤 등록 및 관리 (롤 패턴은 `MSATNROLEINFO.ROLE_PTTRN`, 정규식 `\A...\Z` 형식)
+
+※ 권한·롤 매핑이나 사용자별 권한을 바꾸면 **다음 로그인부터** 반영된다 (`EgovLogin` 이 토큰 발급 시 DB 에서 다시 읽어 JWT 에 넣고, Gateway 가 그 패턴으로 접근을 판단).
 
 ## 화면 구성
 
@@ -74,5 +88,7 @@
 - 권한관리 때와 동일하게 수정 후 체크박스 체크 후 → 등록을 눌러야 저장이 됨   
 
 ## 유의사항
+
+- 본 모듈 `pom.xml` 기준 **Java 1.8** (parent `org.egovframe.boot.starter.parent` 4.3.2).
 
 ## 참조

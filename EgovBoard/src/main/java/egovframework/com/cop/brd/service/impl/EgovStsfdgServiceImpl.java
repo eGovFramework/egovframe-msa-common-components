@@ -47,14 +47,11 @@ public class EgovStsfdgServiceImpl extends EgovAbstractServiceImpl implements Eg
         List<StsfdgVO> cntList = egovStsfdgRepository.findAllByBbsIdAndNttIdAndUseAt(stsfdgVO.getBbsId(), stsfdgVO.getNttId(), "Y").stream().map(EgovBoardUtility::stsfdgEntiyToVO).collect(Collectors.toList());
 
         // 만족도 평균값
-        double stsfdgAverage = 0;
-        if (!cntList.isEmpty()) {
-            double cnts = 0;
-            for (StsfdgVO vo : cntList) {
-                cnts += vo.getStsfdg();
-            }
-            stsfdgAverage = (double) Math.round((cnts / cntList.size()) * 10) / 10;
+        double cnts = 0;
+        for (StsfdgVO vo : cntList) {
+            cnts += vo.getStsfdg();
         }
+        double stsfdgAverage = (double) Math.round((cnts / cntList.size()) * 10) / 10;
 
         log.debug("총점 >> " + stsfdgAverage);
 
@@ -98,7 +95,7 @@ public class EgovStsfdgServiceImpl extends EgovAbstractServiceImpl implements Eg
 
         Optional<Stsfdg> optionalStsfdg = egovStsfdgRepository.findById(stsfdgNo);
         if (!optionalStsfdg.isPresent()) {
-            return 0;
+            throw new IllegalStateException("만족도를 찾을 수 없습니다.");
         }
 
         Stsfdg stsfdg = optionalStsfdg.get();

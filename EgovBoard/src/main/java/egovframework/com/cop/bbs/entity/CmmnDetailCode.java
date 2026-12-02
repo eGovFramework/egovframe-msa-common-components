@@ -1,10 +1,10 @@
 package egovframework.com.cop.bbs.entity;
 
+import javax.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.data.annotation.Immutable;
 
-import javax.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity(name="bbsCmmnDetailCode")

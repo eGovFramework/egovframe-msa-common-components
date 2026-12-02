@@ -1,6 +1,6 @@
 package egovframework.com.sym.ccm.ccc.web;
 
-import egovframework.com.pagination.EgovPaginationFormat;
+import egovframework.com.pagination.EgovKrdsPaginationRenderer;
 import egovframework.com.sym.ccm.ccc.service.CmmnClCodeVO;
 import egovframework.com.sym.ccm.ccc.service.EgovCmmnClCodeManageService;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +35,7 @@ public class EgovCmmnClCodeManageAPIController {
 
     private final EgovCmmnClCodeManageService service;
     private final EgovEnvCryptoServiceImpl egovEnvCryptoService;
+    private final EgovKrdsPaginationRenderer egovKrdsPaginationRenderer;
 
     @PostMapping(value = "/cmmnClCodeList")
     public ResponseEntity<?> cmmnClCodeList(@ModelAttribute CmmnClCodeVO cmmnClCodeVO) {
@@ -50,13 +51,12 @@ public class EgovCmmnClCodeManageAPIController {
         Page<CmmnClCodeVO> list = service.list(cmmnClCodeVO);
         paginationInfo.setTotalRecordCount((int) list.getTotalElements());
 
-        EgovPaginationFormat egovPaginationFormat = new EgovPaginationFormat();
-        String pagination = egovPaginationFormat.paginationFormat(paginationInfo, "linkPage");
+        String pagination = egovKrdsPaginationRenderer.renderPagination(paginationInfo, "linkPage");
 
         Map<String, Object> response = new HashMap<>();
         response.put("cmmnClCodeList", list.getContent());
         response.put("pagination", pagination);
-        response.put("lineNumber", (cmmnClCodeVO.getPageIndex() - 1) * pageSize);
+        response.put("lineNumber", (cmmnClCodeVO.getPageIndex() - 1) * pageUnit);
 
         return ResponseEntity.ok(response);
     }
@@ -78,6 +78,10 @@ public class EgovCmmnClCodeManageAPIController {
 
     @PostMapping(value = "/cmmnClCodeInsert")
     public ResponseEntity<?> cmmnClCodeInsert(@Valid @ModelAttribute CmmnClCodeVO cmmnClCodeVO, BindingResult bindingResult, HttpServletRequest request) {
+        // 이미 사용 중인 키로 등록하면 기존 데이터가 덮어써지므로 입력 오류로 처리
+        if (!bindingResult.hasFieldErrors("clCode") && service.exists(cmmnClCodeVO)) {
+            bindingResult.rejectValue("clCode", "duplicate", "이미 사용 중인 분류코드입니다.");
+        }
         if (bindingResult.hasErrors()) {
             Map<String, String> errors = new HashMap<>();
             for (FieldError error : bindingResult.getFieldErrors()) {

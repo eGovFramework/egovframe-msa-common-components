@@ -68,7 +68,6 @@ public class ConfigUtils {
             log.debug("최종 dictionaryRulesPath: {}", config.getDictionaryRulesPath());
             
             return config;
-        //2026.02.28 KISA 보안취약점 조치
         } catch (IOException e) {
             log.error("Failed to load search config: {}", e.getMessage(), e);
             return null;
@@ -141,7 +140,6 @@ public class ConfigUtils {
         // 경로 정규화
         try {
             normalized = Paths.get(normalized).normalize().toString();
-        //2026.02.28 KISA 보안취약점 조치
         } catch (InvalidPathException e) {
             log.warn("경로 정규화 중 유효하지 않은 경로입니다. path={}", normalized, e);
         } catch (SecurityException e) {

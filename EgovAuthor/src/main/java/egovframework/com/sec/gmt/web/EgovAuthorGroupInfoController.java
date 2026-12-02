@@ -25,6 +25,12 @@ public class EgovAuthorGroupInfoController {
     @PostMapping(value="/authorGroupInfoDetailView")
     public String authorGroupInfoDetailView(AuthorGroupInfoVO authorGroupInfoVO, Model model) {
         model.addAttribute("authorGroupInfoVO", authorGroupInfoVO);
+        return "sec/gmt/authorGroupInfoDetail";
+    }
+
+    @PostMapping(value="/authorGroupInfoUpdateView")
+    public String authorGroupInfoUpdateView(AuthorGroupInfoVO authorGroupInfoVO, Model model) {
+        model.addAttribute("authorGroupInfoVO", authorGroupInfoVO);
         return "sec/gmt/authorGroupInfoUpdate";
     }
 

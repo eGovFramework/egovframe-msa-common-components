@@ -10,14 +10,17 @@ import egovframework.com.uss.olp.qmc.service.QestnrInfoDTO;
 import egovframework.com.uss.olp.qmc.service.QestnrInfoVO;
 import egovframework.com.uss.olp.qmc.util.EgovQestnrInfoUtility;
 import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
+import org.egovframe.rte.fdl.cmmn.exception.FdlException;
 import org.egovframe.rte.fdl.idgnr.EgovIdGnrService;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.ObjectUtils;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -153,7 +156,6 @@ public class EgovQestnrInfoServiceImpl extends EgovAbstractServiceImpl implement
         QUserMaster userMaster = QUserMaster.userMaster;
         QQustnrTmplat qustnrTmplat = QQustnrTmplat.qustnrTmplat;
         QCmmnDetailCode cmmnDetailCode = QCmmnDetailCode.cmmnDetailCode;
-
         Tuple query = queryFactory.select(qestnrInfo,userMaster,qustnrTmplat,cmmnDetailCode)
                 .from(qestnrInfo)
                 .leftJoin(userMaster)
@@ -209,7 +211,7 @@ public class EgovQestnrInfoServiceImpl extends EgovAbstractServiceImpl implement
             qestnrInfo.setLastUpdtPnttm(LocalDateTime.now());
             qestnrInfo.setLastUpdusrId(userInfo.get("uniqId"));
             return EgovQestnrInfoUtility.quesnrInfoEntityToVO(repository.save(qestnrInfo));
-        } catch (Exception ex) {
+        } catch (FdlException ex) {
             leaveaTrace("fail.common.insert");
             return null;
         }
@@ -218,12 +220,23 @@ public class EgovQestnrInfoServiceImpl extends EgovAbstractServiceImpl implement
     @Transactional
     @Override
     public QestnrInfoVO update(QestnrInfoVO qestnrInfoVO, Map<String, String> userInfo) {
+        String uniqId = userInfo != null ? userInfo.get("uniqId") : null;
+        if (ObjectUtils.isEmpty(uniqId)) {
+            throw new IllegalStateException("인증 정보가 없습니다.");
+        }
+
         QestnrInfoId qestnrInfoId = new QestnrInfoId();
         qestnrInfoId.setQustnrTmplatId(qestnrInfoVO.getQustnrTmplatId());
         qestnrInfoId.setQestnrId(qestnrInfoVO.getQestnrId());
 
         return repository.findById(qestnrInfoId)
-                .map(item -> updateItem(item, qestnrInfoVO, userInfo.get("uniqId")))
+                .map(item -> {
+                    // IDOR 방지 (KVE-2026-1926)
+                    if (!Objects.equals(uniqId, item.getFrstRegisterId())) {
+                        throw new IllegalStateException("권한이 없습니다.");
+                    }
+                    return updateItem(item, qestnrInfoVO, uniqId);
+                })
                 .map(repository::save)
                 .map(EgovQestnrInfoUtility::quesnrInfoEntityToVO)
                 .orElse(null);
@@ -231,7 +244,12 @@ public class EgovQestnrInfoServiceImpl extends EgovAbstractServiceImpl implement
 
     @Transactional
     @Override
-    public boolean delete(QestnrInfoVO qestnrInfoVO) {
+    public boolean delete(QestnrInfoVO qestnrInfoVO, Map<String, String> userInfo) {
+        String uniqId = userInfo != null ? userInfo.get("uniqId") : null;
+        if (ObjectUtils.isEmpty(uniqId)) {
+            throw new IllegalStateException("인증 정보가 없습니다.");
+        }
+
         String qustnrTmplatId = qestnrInfoVO.getQustnrTmplatId();
         String qestnrId = qestnrInfoVO.getQestnrId();
 
@@ -241,6 +259,9 @@ public class EgovQestnrInfoServiceImpl extends EgovAbstractServiceImpl implement
 
         return repository.findById(qestnrInfoId)
                 .map(result -> {
+                    if (!Objects.equals(uniqId, result.getFrstRegisterId())) {
+                        throw new IllegalStateException("권한이 없습니다.");
+                    }
                     qustnrRespondInfoRepository.deleteByQustnrRespondInfoIdQustnrTmplatIdAndQustnrRespondInfoIdQestnrId(qustnrTmplatId, qestnrId);
                     qustnrRspnsResultRepository.deleteByQustnrRspnsResultIdQustnrTmplatIdAndQustnrRspnsResultIdQestnrId(qustnrTmplatId, qestnrId);
                     qustnrIemRepository.deleteByQustnrIemIdQustnrTmplatIdAndQustnrIemIdQestnrId(qustnrTmplatId, qestnrId);
@@ -256,8 +277,8 @@ public class EgovQestnrInfoServiceImpl extends EgovAbstractServiceImpl implement
         qestnrInfo.setQustnrPurps(qestnrInfoVO.getQustnrPurps());
         qestnrInfo.setQustnrWritingGuidanceCn(qestnrInfoVO.getQustnrWritingGuidanceCn());
         qestnrInfo.setQustnrTrget(qestnrInfoVO.getQustnrTrget());
-        qestnrInfo.setQustnrBgnde(qestnrInfoVO.getQustnrBgnde());
-        qestnrInfo.setQustnrEndde(qestnrInfoVO.getQustnrEndde());
+        qestnrInfo.setQustnrBgnde(qestnrInfoVO.getQustnrBgnde().replace("-", ""));
+        qestnrInfo.setQustnrEndde(qestnrInfoVO.getQustnrEndde().replace("-", ""));
         qestnrInfo.setLastUpdtPnttm(LocalDateTime.now());
         qestnrInfo.setLastUpdusrId(uniqId);
         return qestnrInfo;

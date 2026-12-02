@@ -1,144 +1,194 @@
-<!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
     <title th:text="#{comUatUia.title}"></title>
-    <div th:replace="uat/uia/fragment/linkFragment"></div>
+    <div th:replace="~{uat/uia/fragment/linkFragment}"></div>
 </head>
 
 <body>
-<div id="container">
-<nav class="krds-breadcrumb-wrap" aria-label="브레드크럼" id="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="home"><a href="/" class="txt" th:text="#{comCmm.home.title}"></a></li>
-        <li th:text="#{comCmm.uat.title}"></li>
-    </ol>
-</nav>
+<!-- 건너뛰기 링크 -->
+<div id="krds-skip-link">
+    <a href="#container">본문 바로가기</a>
+</div>
+<!-- //건너뛰기 링크 -->
+<div class="wrapper">
+    <header id="krds-header" th:replace="~{header.html}"></header>
+    <main id="wrap">
+        <div class="main-container">
+            <div class="inner in-between layout">
+                <nav class="krds-side-navigation" id="krds-side-navigation">
+                    <div th:replace="~{menu.html}"></div>
+                </nav>
+                <div class="contents">
+                    <div class="conts-area">
 
-<h2 class="heading-large" style="margin-bottom: 2rem;"><span th:text="#{comUatUia.title}"></span></h2>
+                        <div id="container" style="width:100%">
+                            <nav aria-label="브레드크럼" class="krds-breadcrumb-wrap" id="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="home"><a class="txt" href="/" th:text="#{comCmm.home.title}"></a></li>
+                                    <li th:text="#{comCmm.uat.title}"></li>
+                                </ol>
+                            </nav>
 
-<form id="loginForm" name="loginForm" th:object="${loginVO}">
-    <div class="inner narrow">
-        <div class="conts-area login-type-tab">
-            <div class="krds-tab-area layer">
-                <!-- tab list -->
-                <div class="tab fill full">
-                    <ul role="tablist">
-                        <li role="tab" aria-selected="true" aria-controls="panel_login_01" class="tab-btn active">
-                            <button type="button" class="btn-tab" value="GNR" th:text="#{comUatUia.loginForm.GNR}"><i class="sr-only created"> 선택됨</i></button>
-                        </li>
-                        <li class="tab-btn" role="tab" aria-selected="true" aria-controls="panel_login_01">
-                            <button type="button" class="btn-tab" value="ENT" th:text="#{comUatUia.loginForm.ENT}"></button>
-                        </li>
-                        <li class="tab-btn" role="tab" aria-selected="true" aria-controls="panel_login_01">
-                            <button type="button" class="btn-tab" value="USR" th:text="#{comUatUia.loginForm.USR}"></button>
-                        </li>
-                    </ul>
-                </div>
-                <div class="tab-conts-wrap">
-                    <section id="panel_login_01" aria-labelledby="tab_login_01" class="tab-conts active" data-quick-nav="false">
-                        <div class="login-form-area type-tab">
-                            <div class="login-wrap">
-                                <fieldset>
-                                    <legend>로그인 폼</legend>
-                                    <div class="fieldset">
-                                        <div class="form-group">
-                                            <div class="form-tit">
-                                                <label for="userId">[(#{comUatUia.loginForm.id})]</label>
-                                            </div>
-                                            <div class="form-conts">
-                                                <input type="text" id="userId" name="userId" class="krds-input" autocomplete="on" maxlength="30" th:placeholder="#{comUatUia.validate.idCheck}">
-                                            </div>
+                            <h1 class="h-tit"><span th:text="#{comUatUia.title}"></span></h1>
+
+                            <!-- 로그인은 JSON API(/uat/uia/actionLogin)로 처리하고 토큰은 HttpOnly 쿠키로 받는다 (MSA Gateway JWT) -->
+                            <form id="loginForm" name="loginForm">
+                                <input id="userSe" name="userSe" type="hidden" value="GNR"/>
+                                <input id="username" name="username" type="hidden"/>
+                                <div class="inner narrow">
+                                    <div class="conts-area">
+                                        <div class="krds-alert danger" role="alert" style="margin-bottom: 1.6rem;"
+                                             th:if="${loginError}">
+                                            <span th:text="${userSeMismatch} ? #{fail.common.login.userSe} : #{fail.common.login}"></span>
                                         </div>
-                                        <div class="form-group">
-                                            <div class="form-tit">
-                                                <label for="userPw">[(#{comUatUia.loginForm.pw})]</label>
+                                        <div class="login-form-area" style="width:100%">
+                                            <div class="login-wrap">
+                                                <fieldset>
+                                                    <legend>로그인 폼</legend>
+                                                    <div class="krds-tab-area" style="margin-bottom: 2.4rem;">
+                                                        <div class="tab fill full" id="userSeTab">
+                                                            <ul role="tablist">
+                                                                <li aria-selected="true" class="active"
+                                                                    data-user-se="GNR" role="tab">
+                                                                    <button class="btn-tab"
+                                                                            th:text="#{comUatUia.loginForm.GNR}"
+                                                                            type="button"></button>
+                                                                </li>
+                                                                <li aria-selected="false" data-user-se="ENT" role="tab">
+                                                                    <button class="btn-tab"
+                                                                            th:text="#{comUatUia.loginForm.ENT}"
+                                                                            type="button"></button>
+                                                                </li>
+                                                                <li aria-selected="false" data-user-se="USR" role="tab">
+                                                                    <button class="btn-tab"
+                                                                            th:text="#{comUatUia.loginForm.USR}"
+                                                                            type="button"></button>
+                                                                </li>
+                                                            </ul>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="fieldset">
+                                                        <div class="form-group">
+                                                            <div class="form-tit">
+                                                                <label for="id">[(#{comUatUia.loginForm.id})]</label>
+                                                            </div>
+                                                            <div class="form-conts">
+                                                                <input autocomplete="id" class="krds-input"
+                                                                       id="id"
+                                                                       maxlength="30" name="id"
+                                                                       th:placeholder="#{comUatUia.validate.idCheck}"
+                                                                       type="text">
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <div class="form-tit">
+                                                                <label for="password">[(#{comUatUia.loginForm.pw})]</label>
+                                                            </div>
+                                                            <div class="form-conts btn-ico-wrap">
+                                                                <input autocomplete="current-password"
+                                                                       class="krds-input" id="password"
+                                                                       maxlength="20" name="password"
+                                                                       th:placeholder="#{comUatUia.validate.passCheck}"
+                                                                       type="password">
+                                                                <span class="sr-only"
+                                                                      th:text="#{comUatUia.idPw.showPassword}"></span>
+                                                                <button class="krds-btn svg-icon ico-pw-visible"
+                                                                        th:onclick="togglePasswordVisibility()"
+                                                                        type="button"></button>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <button class="krds-btn large primary"
+                                                                    th:text="#{comUatUia.loginForm.login}"
+                                                                    type="submit"></button>
+                                                        </div>
+                                                    </div>
+                                                </fieldset>
                                             </div>
-                                            <div class="form-conts btn-ico-wrap">
-                                                <input type="password" id="userPw" name="userPw" maxlength="12" class="krds-input" th:placeholder="#{comUatUia.validate.passCheck}">
-                                                <span class="sr-only" th:text="#{comUatUia.idPw.showPassword}"></span>
-                                                <button type="button" class="krds-btn svg-icon ico-pw-visible" th:onclick="loginView()"></button>
-                                            </div>
-                                        </div>
-                                        <div class="form-group">
-                                            <button type="button" class="krds-btn large primary" th:onclick="loginProcess()" th:text="#{comUatUia.loginForm.login}"></button>
                                         </div>
                                     </div>
-                                </fieldset>
-                            </div>
+                                </div>
+                            </form>
                         </div>
-                    </section>
+
+                        <script defer th:inline="javascript">
+                            (function () {
+                                const tabItems = document.querySelectorAll('#userSeTab > ul > li');
+                                const userSeField = document.getElementById('userSe');
+                                tabItems.forEach((tab) => {
+                                    tab.querySelector('button').addEventListener('click', () => {
+                                        tabItems.forEach((t) => {
+                                            t.classList.remove('active');
+                                            t.setAttribute('aria-selected', 'false');
+                                        });
+                                        tab.classList.add('active');
+                                        tab.setAttribute('aria-selected', 'true');
+                                        userSeField.value = tab.dataset.userSe;
+                                    });
+                                });
+
+                                const loginForm = document.getElementById('loginForm');
+                                const usernameField = document.getElementById('username');
+                                const idField = document.getElementById('id');
+                                loginForm.addEventListener('submit', (event) => {
+                                    event.preventDefault();
+                                    usernameField.value = userSeField.value + idField.value;
+                                    loginProcess();
+                                });
+                            })();
+
+                            function loginProcess() {
+                                const userId = document.getElementById('id').value;
+                                const userPw = document.getElementById('password').value;
+                                const userSe = document.getElementById('userSe').value;
+                                if (userId.length === 0) {
+                                    alert('[(#{comUatUia.validate.idCheck})]');
+                                    return;
+                                }
+                                if (userPw.length === 0) {
+                                    alert('[(#{comUatUia.validate.passCheck})]');
+                                    return;
+                                }
+                                fetch('/uat/uia/actionLogin', {
+                                    method: 'POST',
+                                    headers: {'Content-Type': 'application/json'},
+                                    body: JSON.stringify({userId: userId, userPw: userPw, userSe: userSe})
+                                })
+                                    .then(response => response.json())
+                                    .then(response => {
+                                        if (response.status === 'loginSuccess') {
+                                            window.location.href = '/uat/uia/loginView';
+                                        } else {
+                                            alert(response.errors);
+                                            document.getElementById('password').value = '';
+                                        }
+                                    })
+                                    .catch(() => alert('[(#{fail.common.login})]'));
+                            }
+
+                            function togglePasswordVisibility() {
+                                const visibleOff = document.querySelector(".krds-btn.svg-icon.ico-pw-visible");
+                                const visibleOn = document.querySelector(".krds-btn.svg-icon.ico-pw-visible-on");
+                                const passwordField = document.getElementById('password');
+                                if (passwordField.type === 'password') {
+                                    visibleOff.classList.replace("ico-pw-visible", "ico-pw-visible-on");
+                                    passwordField.type = 'text';
+                                } else {
+                                    visibleOn.classList.replace("ico-pw-visible-on", "ico-pw-visible");
+                                    passwordField.type = 'password';
+                                }
+                            }
+                        </script>
+
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-
-</form>
-
-<form id="loginContentForm" name="loginContentForm" th:object="${loginVO}">
-<input type="hidden" id="userInfo" name="userInfo"/>
-</form>
+    </main>
 </div>
-<script th:inline="javascript" defer>
-    function loginView() {
-        const visibleOff = document.querySelector(".krds-btn.svg-icon.ico-pw-visible");
-        const visibleOn = document.querySelector(".krds-btn.svg-icon.ico-pw-visible-on");
-        const passwordField = document.getElementById('userPw');
-        if (passwordField.type === 'password') {
-            visibleOff.classList.replace("ico-pw-visible","ico-pw-visible-on");
-            passwordField.type = 'text';
-        } else {
-            visibleOn.classList.replace("ico-pw-visible-on","ico-pw-visible");
-            passwordField.type = 'password';
-        }
-    }
-
-    function loginProcess() {
-        let userId = document.getElementById('userId').value;
-        let userPw = document.getElementById('userPw').value;
-        let userSe;
-        document.querySelectorAll(".tab-btn").forEach(tab =>{
-           if(tab.classList.contains("active")){
-               userSe = tab.querySelector("button").value;
-           }
-        });
-
-        if (userId.length === 0) {
-            alert('[(#{comUatUia.validate.idCheck})]');
-            return false;
-        } else if (userPw.length === 0) {
-            alert('[(#{comUatUia.validate.passCheck})]');
-            return false;
-        } else {
-            const param = {userId: userId, userPw: userPw, userSe: userSe};
-            fetch('/uat/uia/actionLogin', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(param)
-            })
-            .then(response => response.json())
-            .then(response => {
-                if (response.status === 'loginFailure') {
-                    alert(response.errors);
-                    location.reload();
-                } else {
-                    contentView(response.userInfo);
-                }
-            })
-        }
-    }
-
-    function contentView(userInfo) {
-        document.getElementById('userInfo').value = userInfo;
-        const form = document.getElementById('loginContentForm');
-        form.setAttribute('method', 'post');
-        form.setAttribute('action', '/uat/uia/loginView');
-        form.submit();
-    }
-</script>
-
+<footer id="krds-footer" th:replace="~{footer.html}"></footer>
 </body>
 </html>

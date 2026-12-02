@@ -1,6 +1,8 @@
 package egovframework.com.uss.olp.qmc.web;
 
-import egovframework.com.pagination.EgovPaginationFormat;
+import egovframework.com.security.ownership.OwnerCheck;
+
+import egovframework.com.pagination.EgovKrdsPaginationRenderer;
 import egovframework.com.uss.olp.qmc.service.*;
 import lombok.RequiredArgsConstructor;
 import org.egovframe.boot.crypto.service.impl.EgovEnvCryptoServiceImpl;
@@ -41,6 +43,7 @@ public class EgovQestnrInfoAPIController {
     private final EgovQustnrIemService qustnrIemService;
     private final EgovQustnrRspnsResultService qustnrRspnsResultService;
     private final EgovEnvCryptoServiceImpl egovEnvCryptoService;
+    private final EgovKrdsPaginationRenderer egovKrdsPaginationRenderer;
 
     @PostMapping("/qestnrInfoList")
     public ResponseEntity<?> qestnrInfoList(@ModelAttribute QestnrInfoVO qestnrInfoVO) {
@@ -56,13 +59,12 @@ public class EgovQestnrInfoAPIController {
         Page<QestnrInfoDTO> list = service.list(qestnrInfoVO);
         paginationInfo.setTotalRecordCount((int) list.getTotalElements());
 
-        EgovPaginationFormat egovPaginationFormat = new EgovPaginationFormat();
-        String pagination = egovPaginationFormat.paginationFormat(paginationInfo, "linkPage");
+        String pagination = egovKrdsPaginationRenderer.renderPagination(paginationInfo, "linkPage");
 
         Map<String, Object> response = new HashMap<>();
         response.put("qestnrInfoList", list.getContent());
         response.put("pagination", pagination);
-        response.put("lineNumber", (qestnrInfoVO.getPageIndex()-1)*pageSize);
+        response.put("lineNumber", (paginationInfo.getCurrentPageNo() - 1) * paginationInfo.getRecordCountPerPage());
 
         return ResponseEntity.ok(response);
     }
@@ -113,6 +115,7 @@ public class EgovQestnrInfoAPIController {
     }
 
     @PostMapping(value="/qestnrInfoUpdate")
+    @OwnerCheck("qestnrInfo")
     public ResponseEntity<?> qestnrInfoUpdate(@Valid @ModelAttribute QestnrInfoVO qestnrInfoVO, BindingResult bindingResult, HttpServletRequest request) {
         if (bindingResult.hasErrors()) {
             Map<String, String> errors = new HashMap<>();
@@ -139,8 +142,10 @@ public class EgovQestnrInfoAPIController {
     }
 
     @PostMapping(value="/qestnrInfoDelete")
-    public ResponseEntity<?> qestnrInfoDelete(@ModelAttribute QestnrInfoVO qestnrInfoVO) {
-        boolean result = service.delete(qestnrInfoVO);
+    @OwnerCheck("qestnrInfo")
+    public ResponseEntity<?> qestnrInfoDelete(@ModelAttribute QestnrInfoVO qestnrInfoVO, HttpServletRequest request) {
+        Map<String, String> userInfo = extracted(request);
+        boolean result = service.delete(qestnrInfoVO, userInfo);
 
         Map<String, Object> response = new HashMap<>();
         if (result) {
@@ -153,12 +158,13 @@ public class EgovQestnrInfoAPIController {
     }
 
     @PostMapping("/qustnrRspnsResultStats")
-    public ResponseEntity<?> qustnrRspnsResultStats(@RequestBody QestnrInfoVO qestnrInfoVO) {
+    public ResponseEntity<?> qustnrRspnsResultStats(@RequestBody QestnrInfoVO qestnrInfoVO, HttpServletRequest request) {
         QestnrInfoDTO qestnrInfo = service.detail(qestnrInfoVO);
+        Map<String, String> userInfo = extracted(request);
         List<QustnrQesitmDTO> qustnrQesitmList = qustnrQesitmService.qustnrQesitmList(qestnrInfoVO);
         List<QustnrIemDTO> qustnrIemList = qustnrIemService.qustnrIemList(qestnrInfoVO);
-        List<QustnrRspnsResultMCStatsDTO> qustnrRspnsResultMCStats = qustnrRspnsResultService.qustnrRspnsResultMCStats(qestnrInfoVO);
-        List<QustnrRspnsResultESStatsDTO> qustnrRspnsResultESStats = qustnrRspnsResultService.qustnrRspnsResultESStats(qestnrInfoVO);
+        List<QustnrRspnsResultMCStatsDTO> qustnrRspnsResultMCStats = qustnrRspnsResultService.qustnrRspnsResultMCStats(qestnrInfoVO, userInfo);
+        List<QustnrRspnsResultESStatsDTO> qustnrRspnsResultESStats = qustnrRspnsResultService.qustnrRspnsResultESStats(qestnrInfoVO, userInfo);
 
         Map<String, Object> response = new HashMap<>();
         response.put("qestnrInfo", qestnrInfo);

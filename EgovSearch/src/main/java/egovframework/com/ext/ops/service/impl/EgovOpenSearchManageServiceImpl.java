@@ -289,7 +289,6 @@ public class EgovOpenSearchManageServiceImpl extends EgovAbstractServiceImpl imp
                 }
 
                 logPageProgress(page, totalPages, pageStartTime);
-            //2026.02.28 KISA 보안취약점 조치
             } catch (DataAccessException e) {
                 log.error("Error processing page {} due to data access issue: {}", page, e.getMessage(), e);
             }
@@ -307,7 +306,6 @@ public class EgovOpenSearchManageServiceImpl extends EgovAbstractServiceImpl imp
                 Map<String, Object> dataMap = convertToMap(bbsArticleInfo, withVector);
                 bulkRequestBuilder.operations(ops -> ops
                         .index(idx -> idx.index(indexName).id(String.valueOf(dataMap.get("nttId"))).document(dataMap)));
-            //2026.02.28 KISA 보안취약점 조치
             } catch (IllegalArgumentException | IllegalStateException | NullPointerException e) {
                 log.error("Error processing document {}: {}", bbsArticleInfo.getNttId(), e.getMessage(), e);
             }
@@ -371,7 +369,6 @@ public class EgovOpenSearchManageServiceImpl extends EgovAbstractServiceImpl imp
             } else {
                 log.debug("Batch {}/{} completed successfully", currentPage + 1, totalPages);
             }
-        //2026.02.28 KISA 보안취약점 조치
         } catch (IOException | OpenSearchException e) {
             log.error("Error executing bulk request for page {}: {}", currentPage + 1, e.getMessage(), e);
         }
@@ -458,7 +455,6 @@ public class EgovOpenSearchManageServiceImpl extends EgovAbstractServiceImpl imp
 
                     log.error("Board not found with id: {}, marked {} logs as failed", nttId, logsForNttId.size());
                 }
-            //2026.02.28 KISA 보안취약점 조치
             } catch (DataAccessException | BeansException e) {
                 // 오류 발생 시 모든 로그를 실패로 표시
                 log.error("Failed to process nttId due to data access or bean error: {}", nttId, e);

@@ -1,6 +1,6 @@
 package egovframework.com.sec.ram.web;
 
-import egovframework.com.pagination.EgovPaginationFormat;
+import egovframework.com.pagination.EgovKrdsPaginationRenderer;
 import egovframework.com.sec.ram.service.AuthorRoleRelatedVO;
 import egovframework.com.sec.ram.service.EgovAuthorRoleService;
 import egovframework.com.sec.ram.service.RoleInfoDTO;
@@ -35,6 +35,7 @@ public class EgovRoleInfoAPIController {
 
     private final EgovAuthorRoleService service;
     private final WebClient.Builder webClientBuilder;
+    private final EgovKrdsPaginationRenderer egovKrdsPaginationRenderer;
 
     @PostMapping(value="/roleInfoList")
     public ResponseEntity<?> roleInfoList(@ModelAttribute AuthorRoleRelatedVO authorRoleRelatedVO) {
@@ -50,13 +51,12 @@ public class EgovRoleInfoAPIController {
         Page<RoleInfoDTO> list = service.list(authorRoleRelatedVO);
         paginationInfo.setTotalRecordCount((int) list.getTotalElements());
 
-        EgovPaginationFormat egovPaginationFormat = new EgovPaginationFormat();
-        String pagination = egovPaginationFormat.paginationFormat(paginationInfo, "linkPage");
+        String pagination = egovKrdsPaginationRenderer.renderPagination(paginationInfo, "linkPage");
 
         Map<String, Object> response = new HashMap<>();
         response.put("roleInfoList", list.getContent());
         response.put("pagination", pagination);
-        response.put("lineNumber", (authorRoleRelatedVO.getPageIndex()-1)*pageSize);
+        response.put("lineNumber", (paginationInfo.getCurrentPageNo() - 1) * paginationInfo.getRecordCountPerPage());
 
         return ResponseEntity.ok(response);
     }
@@ -72,18 +72,14 @@ public class EgovRoleInfoAPIController {
         String[] strRoleCodes = roleCodes.split(";");
         String[] strRegYns = regYns.split(";");
 
-        boolean result = false;
-        for (int i = 0; i < strAuthorCodes.length; i++) {
-            authorRoleRelatedVO.setAuthorCode(strAuthorCodes[i]);
-            authorRoleRelatedVO.setRoleCode(strRoleCodes[i]);
-
-            if ("Y".equals(strRegYns[i])) {
-                result = service.delete(authorRoleRelatedVO);
-                service.insert(authorRoleRelatedVO);
-            } else {
-                result = service.delete(authorRoleRelatedVO);
-            }
+        if (strAuthorCodes.length != strRoleCodes.length || strAuthorCodes.length != strRegYns.length) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("status", "error");
+            errorResponse.put("message", "authorCodes, roleCodes, regYns must have the same number of elements.");
+            return ResponseEntity.badRequest().body(errorResponse);
         }
+
+        boolean result = service.updateRoleInfoList(strAuthorCodes, strRoleCodes, strRegYns, authorRoleRelatedVO);
 
         Map<String, Object> response = new HashMap<>();
         if (!ObjectUtils.isEmpty(result)) {

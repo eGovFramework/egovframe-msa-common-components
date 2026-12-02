@@ -25,6 +25,12 @@ public class EgovRoleInfoController {
     @PostMapping(value="/roleInfoDetailView")
     public String roleInfoDetailView(RoleInfoVO roleInfoVO, Model model) {
         model.addAttribute("roleInfoVO", roleInfoVO);
+        return "sec/rmt/roleInfoDetail";
+    }
+
+    @PostMapping(value="/roleInfoUpdateView")
+    public String roleInfoUpdateView(RoleInfoVO roleInfoVO, Model model) {
+        model.addAttribute("roleInfoVO", roleInfoVO);
         return "sec/rmt/roleInfoUpdate";
     }
 

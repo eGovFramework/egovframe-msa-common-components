@@ -1,9 +1,9 @@
 package egovframework.com.sec.rgm.entity;
 
-import lombok.Data;
-
 import javax.persistence.Column;
 import javax.persistence.Embeddable;
+import lombok.Data;
+
 import java.io.Serializable;
 
 @Data

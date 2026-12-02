@@ -12,7 +12,7 @@ import javax.persistence.Table;
 @Entity(name="uapUserMaster")
 @Getter
 @Setter
-@Table(name="COMVNUSERMASTER")
+@Table(name="MSATNUSERINFO")
 @Immutable
 public class UserMaster {
 

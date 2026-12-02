@@ -14,6 +14,7 @@ import egovframework.com.sec.rmt.service.RoleInfoDTO;
 import egovframework.com.sec.rmt.service.RoleInfoVO;
 import egovframework.com.sec.rmt.util.EgovRoleInfoUtility;
 import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
+import org.egovframe.rte.fdl.cmmn.exception.FdlException;
 import org.egovframe.rte.fdl.idgnr.EgovIdGnrService;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
@@ -22,10 +23,12 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.ObjectUtils;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -110,7 +113,8 @@ public class EgovRoleInfoServiceImpl extends EgovAbstractServiceImpl implements 
     }
 
     @Override
-    public RoleInfoVO detail(RoleInfoVO roleInfoVO) {
+    public RoleInfoVO detail(RoleInfoVO roleInfoVO, Map<String, String> userInfo) {
+        requireAuthenticated(userInfo);
         String roleCode = roleInfoVO.getRoleCode();
         return repository.findById(roleCode).map(EgovRoleInfoUtility::roleEntityToVO).orElse(null);
     }
@@ -120,20 +124,18 @@ public class EgovRoleInfoServiceImpl extends EgovAbstractServiceImpl implements 
     public RoleInfoVO insert(RoleInfoVO roleInfoVO) {
         try {
             String roleTy = roleInfoVO.getRoleTy();
-            if ("method".equals(roleTy)) {
-                roleInfoVO.setRoleCode("mtd-".concat(idgenService.getNextStringId()));
-                roleInfoVO.setRoleCreatDe(LocalDateTime.now().format(formatter));
-            } else if ("pointcut".equals(roleTy)) {
-                roleInfoVO.setRoleCode("pct-".concat(idgenService.getNextStringId()));
-                roleInfoVO.setRoleCreatDe(LocalDateTime.now().format(formatter));
-            } else {
-                roleInfoVO.setRoleCode("web-".concat(idgenService.getNextStringId()));
-                roleInfoVO.setRoleCreatDe(LocalDateTime.now().format(formatter));
-            }
+            String prefix = "method".equals(roleTy) ? "mtd-" : "pointcut".equals(roleTy) ? "pct-" : "web-";
+            // 채번 테이블(ROLE_ID)이 기존 데이터보다 뒤처져도 기존 롤을 덮어쓰지 않도록 사용 중인 코드는 건너뛴다
+            String roleCode;
+            do {
+                roleCode = prefix.concat(idgenService.getNextStringId());
+            } while (repository.existsById(roleCode));
+            roleInfoVO.setRoleCode(roleCode);
+            roleInfoVO.setRoleCreatDe(LocalDateTime.now().format(formatter));
 
             RoleInfo roleInfo = EgovRoleInfoUtility.roleVOToEntity(roleInfoVO);
             return EgovRoleInfoUtility.roleEntityToVO(repository.save(roleInfo));
-        } catch (Exception ex) {
+        } catch (FdlException ex) {
             leaveaTrace("fail.common.insert");
             return null;
         }
@@ -158,9 +160,17 @@ public class EgovRoleInfoServiceImpl extends EgovAbstractServiceImpl implements 
 
     @Transactional
     @Override
-    public void delete(RoleInfoVO roleInfoVO) {
+    public void delete(RoleInfoVO roleInfoVO, Map<String, String> userInfo) {
+        requireAuthenticated(userInfo);
         String roleCode = roleInfoVO.getRoleCode();
         repository.deleteById(roleCode);
+    }
+
+    private void requireAuthenticated(Map<String, String> userInfo) {
+        if (userInfo == null || ObjectUtils.isEmpty(userInfo.get("uniqId"))) {
+            throw new IllegalStateException("인증 정보가 없습니다.");
+        }
+        // 권한 마스터 데이터는 인증된 사용자만 접근
     }
 
 }

@@ -10,13 +10,11 @@ import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 public class EgovMainCommon {
 
     @Bean
-    public ReloadableResourceBundleMessageSource messageSource() {
+    ReloadableResourceBundleMessageSource messageSource() {
         ReloadableResourceBundleMessageSource messageSource = new ReloadableResourceBundleMessageSource();
         messageSource.setBasenames(
                 "classpath:/messages/egovframework/com/message-common",
-                "classpath:/messages/egovframework/com/cmm/message",
-                "classpath:/org/egovframe/rte/fdl/idgnr/messages/idgnr",
-                "classpath:/org/egovframe/rte/fdl/property/messages/properties"
+                "classpath:/messages/egovframework/com/cmm/message"
         );
         messageSource.setDefaultEncoding("UTF-8");
         messageSource.setCacheSeconds(60);
@@ -24,12 +22,12 @@ public class EgovMainCommon {
     }
 
     @Bean
-    public MessageSourceAccessor messageSourceAccessor() {
+    MessageSourceAccessor messageSourceAccessor() {
         return new MessageSourceAccessor(messageSource());
     }
 
     @Bean
-    public SessionLocaleResolver localeResolver() {
+    SessionLocaleResolver localeResolver() {
         return new SessionLocaleResolver();
     }
 

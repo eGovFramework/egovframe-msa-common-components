@@ -1,6 +1,12 @@
 package egovframework.com.uss.olp.qqm.web;
 
-import egovframework.com.pagination.EgovPaginationFormat;
+import egovframework.com.uss.olp.EgovQestnrPeriodChecker;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+
+import egovframework.com.security.ownership.OwnerCheck;
+
+import egovframework.com.pagination.EgovKrdsPaginationRenderer;
 import egovframework.com.uss.olp.qqm.service.*;
 import lombok.RequiredArgsConstructor;
 import org.egovframe.boot.crypto.service.impl.EgovEnvCryptoServiceImpl;
@@ -40,6 +46,9 @@ public class EgovQustnrQesitmAPIController {
     private final EgovQustnrItemService qustnrItemService;
     private final EgovQustnrRspnsResultService qustnrRspnsResultService;
     private final EgovEnvCryptoServiceImpl egovEnvCryptoService;
+    private final EgovKrdsPaginationRenderer egovKrdsPaginationRenderer;
+    private final EgovQestnrPeriodChecker periodChecker;
+    private final MessageSource messageSource;
 
     @PostMapping("/qustnrQesitmList")
     public ResponseEntity<?> qustnrQesitmList(@ModelAttribute QustnrQesitmVO qustnrQesitmVO) {
@@ -55,20 +64,20 @@ public class EgovQustnrQesitmAPIController {
         Page<QustnrQesitmDTO> list = service.list(qustnrQesitmVO);
         paginationInfo.setTotalRecordCount((int) list.getTotalElements());
 
-        EgovPaginationFormat egovPaginationFormat = new EgovPaginationFormat();
-        String pagination = egovPaginationFormat.paginationFormat(paginationInfo, "linkPage");
+        String pagination = egovKrdsPaginationRenderer.renderPagination(paginationInfo, "linkPage");
 
         Map<String, Object> response = new HashMap<>();
         response.put("qustnrQesitmList", list.getContent());
         response.put("pagination", pagination);
-        response.put("lineNumber", (qustnrQesitmVO.getPageIndex()-1)*pageSize);
+        response.put("lineNumber", (paginationInfo.getCurrentPageNo() - 1) * paginationInfo.getRecordCountPerPage());
 
         return ResponseEntity.ok(response);
     }
 
     @PostMapping(value="/qustnrQesitmDetail")
-    public ResponseEntity<?> qustnrQesitmDetail(@ModelAttribute QustnrQesitmVO qustnrQesitmVO) {
-        QustnrQesitmDTO result = service.detail(qustnrQesitmVO);
+    public ResponseEntity<?> qustnrQesitmDetail(@ModelAttribute QustnrQesitmVO qustnrQesitmVO, HttpServletRequest request) {
+        Map<String, String> userInfo = extracted(request);
+        QustnrQesitmDTO result = service.detail(qustnrQesitmVO, userInfo);
         List<CmmnDetailCodeVO> cmmnDetailCodeList = cmmnDetailCodeService.list("COM018");
 
         Map<String, Object> response = new HashMap<>();
@@ -83,6 +92,20 @@ public class EgovQustnrQesitmAPIController {
         }
     }
 
+    /**
+     * 등록 화면에서 설문 선택 시 시작된 설문인지 확인. 시작된 설문이면 안내메시지를 돌려준다.
+     */
+    @PostMapping("/qestnrStartedCheck")
+    public ResponseEntity<?> qestnrStartedCheck(@ModelAttribute QustnrQesitmVO qustnrQesitmVO) {
+        boolean started = periodChecker.isStarted(qustnrQesitmVO.getQustnrTmplatId(), qustnrQesitmVO.getQestnrId());
+        Map<String, Object> response = new HashMap<>();
+        response.put("started", started);
+        if (started) {
+            response.put("message", messageSource.getMessage("fail.qustnrStarted.msg", null, LocaleContextHolder.getLocale()));
+        }
+        return ResponseEntity.ok(response);
+    }
+
     @PostMapping(value="/qustnrQesitmInsert")
     public ResponseEntity<?> qustnrQesitmInsert(@Valid @ModelAttribute QustnrQesitmVO qustnrQesitmVO, BindingResult bindingResult, HttpServletRequest request) {
         if (bindingResult.hasErrors()) {
@@ -93,6 +116,13 @@ public class EgovQustnrQesitmAPIController {
             Map<String, Object> response = new HashMap<>();
             response.put("status", "valid");
             response.put("errors", errors);
+            return ResponseEntity.ok(response);
+        }
+
+        if (periodChecker.isStarted(qustnrQesitmVO.getQustnrTmplatId(), qustnrQesitmVO.getQestnrId())) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("status", "started");
+            response.put("message", messageSource.getMessage("fail.qustnrStarted.msg", null, LocaleContextHolder.getLocale()));
             return ResponseEntity.ok(response);
         }
 
@@ -110,6 +140,7 @@ public class EgovQustnrQesitmAPIController {
     }
 
     @PostMapping(value="/qustnrQesitmUpdate")
+    @OwnerCheck("qustnrQesitm")
     public ResponseEntity<?> qustnrQesitmUpdate(@Valid @ModelAttribute QustnrQesitmVO qustnrQesitmVO, BindingResult bindingResult, HttpServletRequest request) {
         if (bindingResult.hasErrors()) {
             Map<String, String> errors = new HashMap<>();
@@ -136,8 +167,10 @@ public class EgovQustnrQesitmAPIController {
     }
 
     @PostMapping(value="/qustnrQesitmDelete")
-    public ResponseEntity<?> qustnrQesitmDelete(@ModelAttribute QustnrQesitmVO qustnrQesitmVO) {
-        boolean result = service.delete(qustnrQesitmVO);
+    @OwnerCheck("qustnrQesitm")
+    public ResponseEntity<?> qustnrQesitmDelete(@ModelAttribute QustnrQesitmVO qustnrQesitmVO, HttpServletRequest request) {
+        Map<String, String> userInfo = extracted(request);
+        boolean result = service.delete(qustnrQesitmVO, userInfo);
 
         Map<String, Object> response = new HashMap<>();
         if (result) {
@@ -150,12 +183,13 @@ public class EgovQustnrQesitmAPIController {
     }
 
     @PostMapping("/qustnrRspnsResultStats")
-    public ResponseEntity<?> qustnrRspnsResultStats(@RequestBody QustnrQesitmVO qustnrQesitmVO) {
+    public ResponseEntity<?> qustnrRspnsResultStats(@RequestBody QustnrQesitmVO qustnrQesitmVO, HttpServletRequest request) {
+        Map<String, String> userInfo = extracted(request);
         QestnrInfoDTO qestnrInfo = qestnrInfoService.detail(qustnrQesitmVO);
         List<QustnrQesitmDTO> qustnrQesitmList = service.qustnrQusitmList(qustnrQesitmVO);
         List<QustnrIemDTO> qustnrIemList = qustnrItemService.qustnrIemList(qustnrQesitmVO);
-        List<QustnrRspnsResultMCStatsDTO> qustnrRspnsResultMCStats = qustnrRspnsResultService.qustnrRspnsResultMCStats(qustnrQesitmVO);
-        List<QustnrRspnsResultESStatsDTO> qustnrRspnsResultESStats = qustnrRspnsResultService.qustnrRspnsResultESStats(qustnrQesitmVO);
+        List<QustnrRspnsResultMCStatsDTO> qustnrRspnsResultMCStats = qustnrRspnsResultService.qustnrRspnsResultMCStats(qustnrQesitmVO, userInfo);
+        List<QustnrRspnsResultESStatsDTO> qustnrRspnsResultESStats = qustnrRspnsResultService.qustnrRspnsResultESStats(qustnrQesitmVO, userInfo);
 
         Map<String, Object> response = new HashMap<>();
         response.put("qestnrInfo", qestnrInfo);

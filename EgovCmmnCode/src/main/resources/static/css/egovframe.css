@@ -1,22 +1,24 @@
 /* main Layout */
 
-.layout{
+.layout {
     min-height: calc(100vh - 277px);
     padding-bottom: var(--krds-pc-gap-layout-contents-footer);
 }
-.in-between{
+
+.in-between {
     display: flex;
     align-items: normal;
     justify-content: flex-start;
     flex-direction: row;
     gap: var(--krds-gap-12);
 }
-.contents{
-    width:100%;
+
+.contents {
+    width: 100%;
 }
 
 /* lnb(sideMenu) */
-.krds-side-navigation{
+.krds-side-navigation {
     flex-shrink: 0;
     width: 24.8rem;
     padding: var(--krds-padding-8) 0 0;
@@ -24,21 +26,32 @@
 }
 
 /* Headeer */
-#krds-header{
+#krds-header {
     border-bottom: 0.1rem solid var(--krds-color-light-gray-20);
 }
-#krds-header .left{
-    margin-left:20px;
+
+/* 이 앱은 KRDS 데모의 다단 헤더(유틸리티행+GNB행) 없이 로고 한 줄만 쓰므로,
+   header-container .inner의 기본 column 방향을 row로 고정해 로고와 모바일 메뉴 버튼을 한 줄에 배치한다. */
+#krds-header .header-container .inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
 }
-.header-actions button a{
+
+#krds-header .left {
+    margin-left: 20px;
+}
+
+.header-actions button a {
     font-weight: 700;
 }
-.header-actions button a.active{
+
+.header-actions button a.active {
     color: #246BEB;
     font-weight: 700;
 }
 
-.conts-area{
+.conts-area {
     display: flex;
     align-items: flex-start;
     justify-content: flex-start;
@@ -48,81 +61,144 @@
     width: 100%;
     height: 100%;
 }
-.conts-wrap{
-    margin-bottom:var(--krds-number-9);
+
+.conts-wrap {
+    margin-bottom: var(--krds-number-9);
 }
 
-.krds-side-navigation .lnb-list .lnb-item.active .lnb-btn:not(.lnb-toggle-popup)::after{
+.krds-side-navigation .lnb-list .lnb-item.active .lnb-btn:not(.lnb-toggle-popup)::after {
     transform: rotate(180deg);
 }
 
 .krds-side-navigation .lnb-list .lnb-item .lnb-submenu .lnb-subitem.active .lnb-btn,
-.krds-side-navigation .lnb-list .lnb-item .lnb-submenu .lnb-subitem.active .lnb-submenu-lv2 ul li.active .lnb-btn{
+.krds-side-navigation .lnb-list .lnb-item .lnb-submenu .lnb-subitem.active .lnb-submenu-lv2 ul li.active .lnb-btn {
     color: var(--krds-side-navigation--color-text-selected);
     font-weight: var(--krds-font-weight-bold);
     background-color: var(--krds-side-navigation--color-action-selected);
 }
 
-.krds-side-navigation .lnb-list .lnb-item .lnb-submenu .lnb-subitem.active .lnb-submenu-lv2 .lnb-btn{
-    color:black;
-    font-weight: var( --krds-typo-font-weight-regular);
-    background-color:transparent;
+.krds-side-navigation .lnb-list .lnb-item .lnb-submenu .lnb-subitem.active .lnb-submenu-lv2 .lnb-btn {
+    color: black;
+    font-weight: var(--krds-typo-font-weight-regular);
+    background-color: transparent;
 }
 
-.krds-main-menu .gnb-menu .gnb-main-trigger.active::before{
+.krds-main-menu .gnb-menu .gnb-main-trigger.active::before {
     bottom: -1.6rem;
 }
 
 .krds-breadcrumb-wrap .breadcrumb {
-    flex-wrap:wrap;
+    flex-wrap: wrap;
+}
+
+/* title: 화면 대표 제목(h1). KRDS 타이포그래피 토큰(heading-large)을 pc/mobile 767px 기준으로 적용한다. */
+.h-tit, .heading-large {
+    font-size: var(--krds-pc-font-size-heading-large);
+    margin-bottom: 1.5rem;
+}
+
+@media (max-width: 767px) {
+    .h-tit, .heading-large {
+        font-size: var(--krds-mobile-font-size-heading-large);
+    }
 }
 
 /* Search Wrap */
-.search-wrap{
+.search-wrap {
     display: flex;
     gap: 1rem;
     margin: var(--krds-number-9) 0;
     justify-content: space-between;
 }
-.search-body{
-    display:flex;
+
+/* 검색조건 선택박스는 내용 폭, 검색어 입력란이 남은 폭을 채운다 */
+.search-body {
+    display: flex;
+    align-items: center;
     gap: 1rem;
+    flex: 1;
+    min-width: 0;
 }
-.search-wrap .searchOption{
+
+.search-wrap .searchOption {
     width: auto;
-    flex-grow: 1;
+    flex: none;
 }
-.search-wrap  .searchKeyword{
+
+.search-wrap .searchKeyword {
     width: auto;
     flex-grow: 3;
 }
-.search-wrap .search-tit{
+
+/* 검색줄 오른쪽 버튼 묶음 (등록·목록 등 버튼이 여러 개인 경우) */
+.search-wrap > .btn-wrap {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: none;
+    width: auto;
+}
+
+.search-wrap .search-tit {
     align-self: center;
     text-wrap: nowrap;
 }
 
+/* 모바일 : 검색조건·검색어를 한 줄로 두고 버튼은 다음 줄 오른쪽에 */
+@media (max-width: 767px) {
+    .search-wrap:has(> .search-body) {
+        flex-wrap: wrap;
+    }
+
+    .search-wrap > .search-body {
+        flex-basis: 100%;
+    }
+
+    .search-wrap > .search-body ~ * {
+        margin-left: auto;
+    }
+}
+
 /* btn wrap*/
-.page-btn-wrap{
+.page-btn-wrap {
     display: flex;
     gap: 1rem;
     justify-content: space-between;
     margin-top: var(--krds-number-7);
 }
-.page-btn-wrap .btn-wrap{
+
+.page-btn-wrap .btn-wrap {
     display: flex;
     gap: 1rem;
-    width:auto;
+    width: auto;
 }
 
 /* input-form */
-.input-form{
+.input-form {
     border: 1px solid;
     border-radius: var(--krds-number-6);
     padding: var(--krds-number-9);
     margin: var(--krds-number-9) 0;
 }
 
+.form-group-wrap {
+    display: flex;
+    align-items: normal;
+    justify-content: flex-start;
+    flex-direction: column;
+    gap: var(--krds-gap-7);
+    width: 100%;
+}
+
+.form-group-wrap .sec-tit {
+    font-size: 2.4rem;
+}
+
 /* dd */
+.def-list-wrap {
+    margin-bottom: var(--krds-number-9);
+}
+
 .def-list-wrap .def-list {
     display: flex;
     flex-wrap: wrap;
@@ -142,15 +218,451 @@
     width: calc(100% - (18rem + var(--krds-gap-7)));
 }
 
+/* modal */
+.modal-wrap {
+    flex-direction: row;
+}
+
 /* table */
 .krds-table-wrap .tbl.data tbody td {
     word-break: break-word;
 }
-.krds-table-wrap .tbl.data .text-center, .krds-table-wrap .tbl.data .text-center a{
+
+.krds-table-wrap .tbl.data .text-center, .krds-table-wrap .tbl.data .text-center a {
     text-align: center;
 }
 
-/* title*/
-.heading-large{
+/* input date */
+.input_date_wrap {
+    flex-direction: row;
+    gap: var(--krds-gap-6);
+}
+
+/* Comment / Sfsfdg (EgovBoard) */
+.comment-wrap {
+    margin-top: 2rem;
+    padding: 2rem;
+    border: 1px solid #dbdbdb;
+    border-radius: 0.5rem;
+}
+
+.comment_cnt {
+    font-size: 2rem;
+}
+
+.comment_cnt .keyword {
+    color: var(--krds-color-light-information-60);
+}
+
+#comment-list, #satisfaction-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid lightgray;
+    border-bottom: 1px solid lightgray;
+    margin-top: 2rem;
+    padding-right: 1rem;
+}
+
+.comment-top {
+    display: flex;
+    justify-content: space-between;
+}
+
+#comment-list li:not(:last-child), #satisfaction-list li:not(:last-child) {
+    border-bottom: 1px solid lightgray;
+}
+
+#comment-list li, #satisfaction-list li {
+    padding: 2rem;
+}
+
+#comment-list li .info-top, #satisfaction-list .info-top {
+    display: flex;
+}
+
+#comment-list li .info-body, #satisfaction-list li .info-body {
+    background-color: #fff;
+    padding: 1rem 1rem 0 1rem;
+}
+
+.comment-wrap {
+    padding: 1rem;
+    border: 1px solid #e7e7e7
+}
+
+.comment-list-top {
+    display: flex;
+    align-items: end;
+    gap: 1rem;
+}
+
+.comment-wrap .textarea-wrap {
+    position: relative;
+    width: 100%;
+    padding-right: 10rem;
+    background-color: #e3e3e3;
+}
+
+.commentBtn {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+}
+
+#answer {
+    height: 50%;
+    border: none;
+    background-color: transparent;
+    padding: 1rem;
+}
+
+.star {
+    position: relative;
+    color: lightgray;
+}
+
+.star input {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    left: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.star span {
+    width: 0;
+    position: absolute;
+    left: 0;
+    color: rgba(250, 208, 0, 0.99);
+    overflow: hidden;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+/* icon (EgovBoard) */
+.svg-icon.ico-reply {
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center center;
+    -webkit-mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center center;
+    mask-size: contain;
+    width: 20px;
+    height: 20px;
+    -webkit-mask-image: url(../img/egovframework/icon_reply.png);
+    mask-image: url(../img/egovframework/icon_reply.png);
+}
+
+.svg-icon.ico-secret {
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center center;
+    -webkit-mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center center;
+    mask-size: contain;
+    width: 20px;
+    height: 20px;
+    -webkit-mask-image: url(../img/egovframework/icon_secret.svg);
+    mask-image: url(../img/egovframework/icon_secret.svg);
+}
+
+.svg-icon.ico-notice {
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center center;
+    -webkit-mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center center;
+    mask-size: contain;
+    width: 20px;
+    height: 20px;
+    -webkit-mask-image: url(../img/egovframework/icon_notice.png);
+    mask-image: url(../img/egovframework/icon_notice.png);
+}
+
+/* EgovSearch */
+.search_top_border {
+    --search-list-color-text-primary: var(--krds-light-color-text-primary);
+    --search-list-width-border: var(--krds-light-border-width-variable-regular);
+    --search-list-color-border: var(--krds-light-color-divider-gray);
+    display: flex;
+    justify-content: space-between;
+    flex-direction: row;
+    gap: var(--krds-gap-9);
+    flex-wrap: wrap;
+    align-items: center;
+    padding-bottom: var(--krds-padding-8);
+    border-bottom: var(--krds-light-border-width-variable-regular) solid var(--krds-light-color-divider-gray);
+}
+
+.search_info {
+    display: flex;
+    gap: 1rem;
+    font-size: var(--krds-pc-font-size-body-large);
+    font-weight: var(--krds-font-weight-bold);
+}
+
+.search_top_border .search_info li:first-child {
+    position: relative;
+    padding-right: 2rem;
+    display: inline;
+}
+
+.search_top_border .search_info li:first-child::after {
+    content: "";
+    display: inline-flex;
+    width: var(--search-list-width-border);
+    height: var(--krds-size-height-3);
+    background-color: var(--krds-color-light-information-60);
+    position: absolute;
+    bottom: 0.3rem;
+    right: 0.5rem;
+}
+
+.search_top_border .search_info li span.keyword, .search_top_border .search_info li span.count {
+    word-break: break-all;
+    color: var(--krds-color-light-information-60);
+}
+
+.search_top_border .search_info li span:first-child {
+    margin-right: 0.8rem;
+}
+
+.search_header {
     margin-bottom: 1.5rem;
+}
+
+#search_list {
+    --total-search-color-border: var(--krds-light-color-divider-gray);
+    --total-search-width-border: var(--krds-light-border-width-variable-regular);
+    --total-search-keyword-color: var(--krds-light-color-text-primary);
+    --total-search-keyword-background: var(--krds-light-color-element-primary-lighter);
+    --total-search-info-color: var(--krds-light-color-text-subtle);
+    --total-search-info-btm-color: var(--krds-light-color-text-basic);
+}
+
+.search_item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--krds-gap-7);
+    padding: var(--krds-padding-10) 0;
+    border-bottom: var(--total-search-width-border) solid var(--total-search-color-border);
+}
+
+#search_list:first-child {
+    padding-top: 0;
+}
+
+.search_item_header {
+    display: flex;
+    justify-content: space-between;
+}
+
+.search_item_header_right {
+    display: flex;
+    gap: 1rem;
+}
+
+.search_item_header_right span {
+    position: relative;
+    padding-right: 2rem;
+}
+
+.search_item_header_right span:first-child::after {
+    content: "";
+    display: inline-flex;
+    width: 0.1rem;
+    height: var(--krds-size-height-2);
+    background-color: var(--krds-light-color-divider-gray);
+    position: absolute;
+    bottom: 0.3rem;
+    right: 0.5rem;
+}
+
+.search_item_body_contents {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3; /* 제한할 줄 길이 */
+    overflow: hidden;
+}
+
+.tab-conts-wrap {
+    margin-bottom: var(--krds-number-7);
+}
+
+ul[role=tablist] {
+    margin-top: var(--krds-number-7);
+}
+
+/* 페이지 공통 레이아웃(헤더/사이드메뉴/콘텐츠/푸터 wrapper).
+   iframe 기반 콘텐츠 뷰어를 걷어내고 각 페이지를 header.html/menu.html/footer.html을
+   직접 포함하는 완전한 문서로 전환하면서, index.html에만 있던 인라인 스타일을 이관함. */
+html, body {
+    height: 100%;
+}
+
+.wrapper {
+    height: auto;
+    min-height: 100%;
+    padding-bottom: 90px;
+}
+
+.wrapper footer {
+    height: auto;
+    position: relative;
+    transform: translateY(-100%);
+}
+
+.wrapper .main-container {
+    margin-bottom: 2.4rem;
+}
+
+/* loginPolicyList.html의 #container에만 있던 인라인 스타일(width:100%)을 이관함. */
+#container {
+    width: 100%;
+}
+
+/* 반응형: 1024px 미만에서 좌측 내비게이션(LNB)을 오프캔버스 드로어로 전환.
+   KRDS는 이 폭에서 상단 GNB용 .btn-navi.all 버튼을 자동 노출하는데(output.css:5838,5865),
+   이 앱은 별도 GNB 없이 LNB 하나만 쓰므로 같은 버튼을 LNB 토글 용도로 재사용한다. */
+#lnb-mobile-toggle {
+    display: none;
+}
+
+.lnb-mobile-backdrop {
+    display: none;
+}
+
+@media (max-width: 1023px) {
+    #lnb-mobile-toggle {
+        display: inline-flex;
+    }
+
+    .krds-side-navigation {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 80;
+        width: 28rem;
+        max-width: 84vw;
+        height: 100%;
+        overflow-y: auto;
+        background-color: var(--krds-light-color-surface-white);
+        box-shadow: 0.4rem 0 1.2rem rgba(0, 0, 0, 0.15);
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+
+    .krds-side-navigation.is-active {
+        transform: translateX(0);
+    }
+
+    .lnb-mobile-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 75;
+        background-color: var(--krds-light-color-background-dim);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease;
+    }
+
+    .lnb-mobile-backdrop.is-active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    body.is-lnb-open {
+        overflow: hidden;
+    }
+
+    .contents {
+        min-width: 0;
+    }
+
+    /* 모바일/태블릿에서는 헤더의 "전자정부 표준프레임워크 공통컴포넌트 VERSION 5.1" 타이틀을 숨겨
+       로고와 햄버거 버튼만 남긴다. */
+    #krds-header .header-container .header-branding .left {
+        display: none;
+    }
+}
+
+/* 구조화 목록 : PC 는 표형(.egov-list-table), 모바일(KRDS 기준 767px 이하)은 기본형(.egov-list) */
+.egov-list-table {
+    container-type: inline-size;
+}
+
+/* 표 : 칸 폭은 내용 기준(colgroup 비율은 참고값), 넘치면 가로 스크롤.
+   공백 없는 짧은 값(ID, 날짜 등, structuredList.js 가 .egov-nowrap 표시)과 제목은 줄바꿈하지 않고,
+   한글은 어절 단위로만 줄바꿈한다. */
+.egov-list-table .krds-table-wrap {
+    overflow-x: auto;
+}
+
+.egov-list-table .krds-table-wrap .tbl.data {
+    table-layout: auto;
+}
+
+.egov-list-table .krds-table-wrap .tbl.data tbody td {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+}
+
+.egov-list-table .krds-table-wrap .tbl.data thead th,
+.egov-list-table .krds-table-wrap .tbl.data tbody td.egov-nowrap,
+.egov-list-table .krds-table-wrap .tbl.data tbody td.egov-nowrap * {
+    white-space: nowrap;
+    word-break: keep-all;
+}
+
+/* 표 영역이 좁을 때(태블릿 폭, 사이드메뉴 표시) : colgroup 비율을 해제하고 내용 기준으로만 배분 */
+@container (max-width: 800px) {
+    .egov-list-table col {
+        width: auto !important;
+    }
+}
+
+.egov-list {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .egov-list-table {
+        display: none;
+    }
+
+    .egov-list {
+        display: grid;
+    }
+}
+
+.egov-list .card-top {
+    display: flex;
+    align-items: center;
+    gap: var(--krds-gap-3);
+}
+
+.egov-list .list-no {
+    color: var(--krds-light-color-text-subtle);
+    font-weight: var(--krds-typo-font-weight-bold);
+}
+
+.egov-list .card-body .c-text .value {
+    word-break: break-word;
+}
+
+.egov-list .card-body .c-tit .krds-btn.text {
+    padding: 0;
+    height: auto;
+    font-size: inherit;
+    font-weight: inherit;
+    text-align: left;
+}
+
+.egov-list .egov-list-empty {
+    padding: var(--krds-padding-8);
+    border: 1px solid var(--krds-light-color-border-gray-light);
+    border-radius: var(--krds-number-6);
+    text-align: center;
 }

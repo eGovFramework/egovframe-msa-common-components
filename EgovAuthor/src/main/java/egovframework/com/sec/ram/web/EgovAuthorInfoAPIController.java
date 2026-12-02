@@ -1,9 +1,12 @@
 package egovframework.com.sec.ram.web;
 
-import egovframework.com.pagination.EgovPaginationFormat;
+import egovframework.com.pagination.EgovKrdsPaginationRenderer;
 import egovframework.com.sec.ram.service.AuthorInfoVO;
 import egovframework.com.sec.ram.service.EgovAuthorManageService;
+import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.egovframe.boot.crypto.service.impl.EgovEnvCryptoServiceImpl;
 import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -16,7 +19,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import javax.validation.Valid;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -32,6 +34,8 @@ public class EgovAuthorInfoAPIController {
     private int pageSize;
 
     private final EgovAuthorManageService service;
+    private final EgovKrdsPaginationRenderer egovKrdsPaginationRenderer;
+    private final EgovEnvCryptoServiceImpl egovEnvCryptoService;
 
     @PostMapping(value="/authorInfoList")
     public ResponseEntity<?> authorInfoList(@ModelAttribute AuthorInfoVO authorInfoVO) {
@@ -47,20 +51,20 @@ public class EgovAuthorInfoAPIController {
         Page<AuthorInfoVO> list = service.list(authorInfoVO);
         paginationInfo.setTotalRecordCount((int) list.getTotalElements());
 
-        EgovPaginationFormat egovPaginationFormat = new EgovPaginationFormat();
-        String pagination = egovPaginationFormat.paginationFormat(paginationInfo, "linkPage");
+        String pagination = egovKrdsPaginationRenderer.renderPagination(paginationInfo, "linkPage");
 
         Map<String, Object> response = new HashMap<>();
         response.put("authorInfoList", list.getContent());
         response.put("pagination", pagination);
-        response.put("lineNumber", (authorInfoVO.getPageIndex()-1)*pageSize);
+        response.put("lineNumber", (paginationInfo.getCurrentPageNo() - 1) * paginationInfo.getRecordCountPerPage());
 
         return ResponseEntity.ok(response);
     }
 
     @PostMapping(value="/authorInfoDetail")
-    public ResponseEntity<?> authorInfoDetail(@ModelAttribute AuthorInfoVO authorInfoVO) {
-        AuthorInfoVO result = service.detail(authorInfoVO);
+    public ResponseEntity<?> authorInfoDetail(@ModelAttribute AuthorInfoVO authorInfoVO, HttpServletRequest request) {
+        Map<String, String> userInfo = extracted(request);
+        AuthorInfoVO result = service.detail(authorInfoVO, userInfo);
 
         Map<String, Object> response = new HashMap<>();
         if (!ObjectUtils.isEmpty(result)) {
@@ -75,6 +79,10 @@ public class EgovAuthorInfoAPIController {
 
     @PostMapping(value="/authorInfoInsert")
     public ResponseEntity<?> authorInfoInsert(@Valid @ModelAttribute AuthorInfoVO authorInfoVO, BindingResult bindingResult) {
+        // 이미 사용 중인 키로 등록하면 기존 데이터가 덮어써지므로 입력 오류로 처리
+        if (!bindingResult.hasFieldErrors("authorCode") && service.exists(authorInfoVO)) {
+            bindingResult.rejectValue("authorCode", "duplicate", "이미 사용 중인 권한코드입니다.");
+        }
         if (bindingResult.hasErrors()) {
             Map<String, String> errors = new HashMap<>();
             for (FieldError error : bindingResult.getFieldErrors()) {
@@ -124,8 +132,9 @@ public class EgovAuthorInfoAPIController {
     }
 
     @PostMapping(value="/authorInfoDelete")
-    public ResponseEntity<?> authorInfoDelete(@ModelAttribute AuthorInfoVO authorInfoVO) {
-        boolean result = service.delete(authorInfoVO);
+    public ResponseEntity<?> authorInfoDelete(@ModelAttribute AuthorInfoVO authorInfoVO, HttpServletRequest request) {
+        Map<String, String> userInfo = extracted(request);
+        boolean result = service.delete(authorInfoVO, userInfo);
 
         Map<String, Object> response = new HashMap<>();
         if (result) {
@@ -135,6 +144,17 @@ public class EgovAuthorInfoAPIController {
             response.put("status", "error");
             return ResponseEntity.ok(response);
         }
+    }
+
+    private Map<String, String> extracted(HttpServletRequest request) {
+        Map<String, String> userInfo = new HashMap<>();
+        String encryptUserId = request.getHeader("X-USER-ID");
+        String encryptUserNm = request.getHeader("X-USER-NM");
+        String encryptUniqId = request.getHeader("X-UNIQ-ID");
+        userInfo.put("userId", egovEnvCryptoService.decrypt(encryptUserId));
+        userInfo.put("userName", egovEnvCryptoService.decrypt(encryptUserNm));
+        userInfo.put("uniqId", egovEnvCryptoService.decrypt(encryptUniqId));
+        return userInfo;
     }
 
 }

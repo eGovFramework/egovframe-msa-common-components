@@ -1,5 +1,7 @@
 package egovframework.com.sym.ccm.cde.service.impl;
 
+import egovframework.com.sym.ccm.cde.entity.CmmnDetailCodeId;
+
 import egovframework.com.sym.ccm.cde.entity.CmmnCode;
 import egovframework.com.sym.ccm.cde.entity.CmmnDetailCode;
 import egovframework.com.sym.ccm.cde.repository.EgovCmmnDetailCodeManageRepository;
@@ -103,6 +105,18 @@ public class EgovCmmnDetailCodeManageServiceImpl extends EgovAbstractServiceImpl
                     return repository.save(result);
                 })
                 .map(EgovCmmnDetailCodeUtility::entityToVO).orElse(null);
+    }
+
+    @Override
+    public boolean exists(CmmnDetailCodeVO cmmnDetailCodeVO) {
+        return repository.existsById(detailCodeId(cmmnDetailCodeVO));
+    }
+
+    private static CmmnDetailCodeId detailCodeId(CmmnDetailCodeVO cmmnDetailCodeVO) {
+        CmmnDetailCodeId id = new CmmnDetailCodeId();
+        id.setCodeId(cmmnDetailCodeVO.getCodeId());
+        id.setCode(cmmnDetailCodeVO.getCode());
+        return id;
     }
 
 }

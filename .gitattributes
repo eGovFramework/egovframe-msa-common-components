@@ -3,3 +3,19 @@
 
 # 모든 텍스트 파일은 클론 시 CRLF로 자동 변환 (Windows 우선)
 * text eol=crlf
+
+# 바이너리 파일은 줄바꿈 변환 제외 (변환 시 파일 손상)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+*.pdf binary
+*.zip binary
+*.jar binary
