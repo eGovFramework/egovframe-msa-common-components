@@ -297,8 +297,8 @@ public class EgovBoardServiceImpl extends EgovAbstractServiceImpl implements Ego
                 bbsVO.setSortOrdr(Math.toIntExact(bbsVO.getNttId()));
             }
 
-            /* 익명글 처리 */
-            if (!ObjectUtils.isEmpty(bbsVO.getAnonymousAt())) {
+            /* 익명글 처리: 화면은 체크했을 때만 값을 보내지만, API로 "N"을 보내도 익명으로 처리되지 않게 "Y"일 때만 익명으로 본다 */
+            if ("Y".equals(bbsVO.getAnonymousAt())) {
                 bbsVO.setNtcrId("annoymous");
                 bbsVO.setNtcrNm("익명");
                 bbsVO.setFrstRegisterId("annoymous");
