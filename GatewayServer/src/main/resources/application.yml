@@ -15,6 +15,13 @@ spring:
     gateway:
       server:
         webflux:
+          # 클라이언트 IP 전달(EgovLogin 로그인 정책의 접속 IP 제한 등). trusted-proxies가 없으면 게이트웨이가
+          # X-Forwarded-* 헤더를 지워 서비스는 게이트웨이 IP만 본다. 이 값과 맞지 않는 주소는 X-Forwarded-For에서 빠지므로,
+          # 게이트웨이가 클라이언트를 직접 받는 구성은 모든 주소를 신뢰하고(.*) for-append=false로 클라이언트가 보낸 값을 버리고
+          # 실제 접속 주소로 덮어쓴다(위조 방지). 앞단에 로드밸런서가 있으면 GATEWAY_TRUSTED_PROXIES와 함께 구성을 다시 정한다.
+          trusted-proxies: ${GATEWAY_TRUSTED_PROXIES:.*}
+          x-forwarded:
+            for-append: false
           default-filters:
             - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials
             - PreserveHostHeader # Thymeleaf URL 생성용 원본 Host 유지
