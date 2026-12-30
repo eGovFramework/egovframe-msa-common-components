@@ -45,9 +45,8 @@ jobs:
       - name: Test and package all modules
         env:
           SPRING_CLOUD_CONFIG_ENABLED: 'false'
+          SPRING_CONFIG_ADDITIONAL_LOCATION: file:${{ github.workspace }}/ConfigServer/src/main/resources/config/
           EUREKA_CLIENT_ENABLED: 'false'
-          DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
-          DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/com?connectionCollation=utf8mb4_unicode_ci
-          DATASOURCE_USERNAME: com
-          DATASOURCE_PASSWORD: com01
+          DB_DRIVER: com.mysql.cj.jdbc.Driver
+          DB_URL: jdbc:mysql://127.0.0.1:3306/com?connectionCollation=utf8mb4_unicode_ci
         run: mvn -B -ntp --fail-at-end verify
