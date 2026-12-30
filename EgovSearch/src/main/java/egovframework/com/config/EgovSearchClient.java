@@ -6,6 +6,7 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.hc.client5.http.auth.AuthScope;
 import org.apache.hc.client5.http.auth.UsernamePasswordCredentials;
+import org.apache.hc.client5.http.impl.async.HttpAsyncClientBuilder;
 import org.apache.hc.client5.http.impl.auth.BasicCredentialsProvider;
 import org.apache.hc.client5.http.impl.nio.PoolingAsyncClientConnectionManager;
 import org.apache.hc.client5.http.impl.nio.PoolingAsyncClientConnectionManagerBuilder;
@@ -67,11 +68,13 @@ public class EgovSearchClient {
                 objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
                 JacksonJsonpMapper jacksonJsonpMapper = new JacksonJsonpMapper(objectMapper);
 
+                // OpenSearch 전송 계층에서 gzip 응답을 해제하므로 HttpClient의 중복 해제를 끕니다.
                 // 3. HTTP 프로토콜인 경우 간단하게 생성
                 if ("http".equalsIgnoreCase(protocol)) {
                         log.info("HTTP 프로토콜 사용 - 간단한 클라이언트 생성");
                         final OpenSearchTransport transport = ApacheHttpClient5TransportBuilder
                                         .builder(host)
+                                        .setHttpClientConfigCallback(HttpAsyncClientBuilder::disableContentCompression)
                                         .setMapper(jacksonJsonpMapper)
                                         .build();
                         log.info("=== OpenSearch Client Bean 초기화 완료 (HTTP) ===");
@@ -115,6 +118,7 @@ public class EgovSearchClient {
                                         .build();
 
                         return httpClientBuilder
+                                        .disableContentCompression()
                                         .setDefaultCredentialsProvider(credentialsProvider)
                                         .setConnectionManager(connectionManager);
                 });

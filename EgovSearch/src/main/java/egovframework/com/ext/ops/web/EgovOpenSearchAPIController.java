@@ -119,7 +119,10 @@ public class EgovOpenSearchAPIController {
 
     @PostMapping("/reprocess/{syncSttusCode}")
     public ResponseEntity<String> reprocessFailedSync(@PathVariable String syncSttusCode) {
-        openSearchManageService.reprocessFailedSync(syncSttusCode);
+        int failed = openSearchManageService.reprocessFailedSync(syncSttusCode);
+        if (failed > 0) {
+            return ResponseEntity.internalServerError().body("Reprocess failed for " + failed + " article(s)");
+        }
         return ResponseEntity.ok("Reprocess completed successfully");
     }
 }
