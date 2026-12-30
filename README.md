@@ -80,6 +80,7 @@
 - 모든 모듈은 `org.egovframe.boot:egovframe-boot-starter-parent:5.1.0` 을 parent 로 사용하며 프로젝트 버전은 `5.1.0` 입니다. 대부분의 라이브러리 버전은 parent(Spring Boot 3.5.16 + 표준프레임워크 실행환경 5.1.0 BOM)가 관리합니다.
 - 모듈에서 사용하는 표준프레임워크 스타터(`egovframe-boot-starter-crypto` 5.1.0 — 대부분의 모듈, `egovframe-boot-starter-security` 5.1.0 — `EgovLogin`)와 parent 는 Maven 저장소(`https://maven.egovframe.go.kr/maven/`)에서 받을 수 있어야 합니다. 실행환경의 `-egov.N` 자체 빌드(예: Spring Security 6.5.11-egov.2)는 Maven Central 에 없습니다.
 - JDK 17 이상, Maven 3.9 권장.
+- [Build](.github/workflows/build.yml)에서는 Java 17 컴파일 기준을 유지하면서 JDK 17·21·25별로 루트에서 `mvn -B -ntp --fail-at-end verify`를 실행합니다. 11개 모듈을 패키징하고, DB 연동 테스트에는 `docker-compose/mysql`로 초기화한 MySQL을 사용합니다.
 
 ```bash
 # 전체 모듈 빌드 (루트에서)
