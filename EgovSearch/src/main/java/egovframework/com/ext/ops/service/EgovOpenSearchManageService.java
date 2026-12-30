@@ -14,6 +14,7 @@ public interface EgovOpenSearchManageService {
 
 	void deleteIndex(String indexName) throws IOException;
 
-	void reprocessFailedSync(String syncSttusCode);
+	/** 재처리에 실패한 게시글 수를 반환합니다. */
+	int reprocessFailedSync(String syncSttusCode);
 
 }

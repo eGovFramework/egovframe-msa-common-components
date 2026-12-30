@@ -204,7 +204,7 @@ optimum-cli export onnx -m jhgan/ko-sroberta-multitask .
 3. `POST /insertVectorData` : DB의 `COMTNBBS`(게시판 데이터) 테이블 전체 데이터 및 내용을 Vector로 변환한 값을 Index에 넣는다. Vector Index 생성 및 `Onnx` 모델의 익스포트 작업이 선행되어야 한다.
 4. `POST /insertTextData` : DB의 `COMTNBBS`(게시판 데이터) 테이블 의 전체 데이터를 Index에 넣는다. Index 생성이 선행되어야 한다.
 5. `POST /deleteIndex/{indexName}` : 만들어진 Index를 삭제한다.
-6. `POST /reprocess/{syncSttusCode}` : `COMTNBBSSYNCLOG`(이력 관리) 테이블에서 `P (Pending, 미처리)`, `F (Fail, 실패)` 값을 코드로 가지는 데이터를 Open Search Index에 넣고 값을 `C (Complete, 완료)` 로 업데이트한다. 애플리케이션 간 통신 장애 또는 오류로 인한 상황에서 사용 가능하며 parameter로 넣은 데이터들을 일괄 처리한다.
+6. `POST /reprocess/{syncSttusCode}` : `COMTNBBSSYNCLOG`에서 `P`(미처리) 또는 `F`(실패)인 게시글을 다시 색인합니다. 텍스트와 벡터 색인이 모두 성공한 글만 `C`(완료)로 바뀝니다. 실패한 글이 있으면 HTTP 500과 실패한 게시글 수를 반환합니다. 장애를 복구한 뒤 `POST /reprocess/F`를 호출하면 이미 저장된 문서는 같은 게시글 ID로 갱신됩니다.
 
 ## Application.yml
 

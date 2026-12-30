@@ -11,12 +11,8 @@ import egovframework.com.ext.ops.service.BoardVectorVO;
 import egovframework.com.ext.ops.service.EgovOpenSearchService;
 import egovframework.com.ext.ops.util.StrUtil;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
 import org.opensearch.client.opensearch.OpenSearchClient;
-import org.opensearch.client.opensearch.core.GetRequest;
-import org.opensearch.client.opensearch.core.GetResponse;
-import org.opensearch.client.opensearch.core.IndexRequest;
 import org.opensearch.client.opensearch.core.UpdateRequest;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.InitializingBean;
@@ -27,7 +23,6 @@ import java.io.IOException;
 
 @Service("opsEgovOpenSearchService")
 @RequiredArgsConstructor
-@Slf4j
 public class EgovOpenSearchServiceImpl extends EgovAbstractServiceImpl implements EgovOpenSearchService, InitializingBean {
 
     @Value("${opensearch.text.indexname}")
@@ -35,9 +30,6 @@ public class EgovOpenSearchServiceImpl extends EgovAbstractServiceImpl implement
 
     @Value("${opensearch.vector.indexname}")
     private String vectorIndexName;
-
-    @Value("${app.search-config-path}")
-    private String configPath;
 
     private EmbeddingModel embeddingModel;
     private final OpenSearchClient client;
@@ -55,101 +47,29 @@ public class EgovOpenSearchServiceImpl extends EgovAbstractServiceImpl implement
     }
 
     @Override
-    public void processOpenSearchOperations(Long nttId, BoardVO boardVO) {
-        performOpenSearchTextOperation(nttId, boardVO);
-        performOpenSearchVectorOperation(nttId, boardVO);
+    public void processOpenSearchOperations(Long nttId, BoardVO boardVO) throws IOException {
+        BoardVO cleaned = new BoardVO();
+        BeanUtils.copyProperties(boardVO, cleaned);
+        cleaned.setNttCn(StrUtil.cleanString(boardVO.getNttCn()));
+        cleaned.setNttSj(StrUtil.cleanString(boardVO.getNttSj()));
+        if (cleaned.getLastUpdtPnttm() != null && cleaned.getLastUpdtPnttm().isBlank()) {
+            cleaned.setLastUpdtPnttm(null);
+        }
+
+        // 한쪽만 저장된 요청도 같은 게시글 ID로 다시 처리할 수 있습니다.
+        String id = nttId.toString();
+        upsert(textIndexName, id, cleaned, BoardVO.class);
+        upsert(vectorIndexName, id, addVector(cleaned), BoardVectorVO.class);
     }
 
-    private void performOpenSearchTextOperation(Long nttId, BoardVO boardVO) {
-        try {
-            // HTML 태그 제거
-            BoardVO cleanedBoardVO = new BoardVO();
-            BeanUtils.copyProperties(boardVO, cleanedBoardVO);
-            cleanedBoardVO.setNttCn(StrUtil.cleanString(boardVO.getNttCn()));
-            cleanedBoardVO.setNttSj(StrUtil.cleanString(boardVO.getNttSj()));
-            
-            if (cleanedBoardVO.getLastUpdtPnttm() != null && cleanedBoardVO.getLastUpdtPnttm().trim().isEmpty()) {
-                cleanedBoardVO.setLastUpdtPnttm(null);
-            }
-
-            GetRequest getRequest = new GetRequest.Builder()
-                    .index(textIndexName)
-                    .id(String.valueOf(nttId))
-                    .build();
-
-            GetResponse<BoardVO> getResponse = client.get(getRequest, BoardVO.class);
-
-            if (getResponse.found()) {
-                // Update existing document
-                UpdateRequest<BoardVO, BoardVO> updateRequest = new UpdateRequest.Builder<BoardVO, BoardVO>()
-                        .index(textIndexName)
-                        .id(String.valueOf(nttId))
-                        .doc(cleanedBoardVO)
-                        .build();
-
-                client.update(updateRequest, BoardVO.class);
-                log.info("Updated document in text index for nttId: {}", nttId);
-            } else {
-                // Insert new document
-                IndexRequest<BoardVO> indexRequest = new IndexRequest.Builder<BoardVO>()
-                        .index(textIndexName)
-                        .id(String.valueOf(nttId))
-                        .document(cleanedBoardVO)
-                        .build();
-
-                client.index(indexRequest);
-                log.info("Inserted new document in text index for nttId: {}", nttId);
-            }
-        } catch (IOException e) {
-            log.warn("Error in text operation for nttId: {}", nttId, e);
-        }
-    }
-
-    private void performOpenSearchVectorOperation(Long nttId, BoardVO boardVO) {
-        try {
-            // HTML 태그 제거
-            BoardVO cleanedBoardVO = new BoardVO();
-            BeanUtils.copyProperties(boardVO, cleanedBoardVO);
-            cleanedBoardVO.setNttCn(StrUtil.cleanString(boardVO.getNttCn()));
-            cleanedBoardVO.setNttSj(StrUtil.cleanString(boardVO.getNttSj()));
-            
-            if (cleanedBoardVO.getLastUpdtPnttm() != null && cleanedBoardVO.getLastUpdtPnttm().trim().isEmpty()) {
-                cleanedBoardVO.setLastUpdtPnttm(null);
-            }
-
-            BoardVectorVO vectorVO = addVector(cleanedBoardVO);
-
-            GetRequest getRequest = new GetRequest.Builder()
-                    .index(vectorIndexName)
-                    .id(String.valueOf(nttId))
-                    .build();
-
-            GetResponse<BoardVectorVO> getResponse = client.get(getRequest, BoardVectorVO.class);
-
-            if (getResponse.found()) {
-                // Update existing document
-                UpdateRequest<BoardVectorVO, BoardVectorVO> updateRequest = new UpdateRequest.Builder<BoardVectorVO, BoardVectorVO>()
-                        .index(vectorIndexName)
-                        .id(String.valueOf(nttId))
-                        .doc(vectorVO)
-                        .build();
-
-                client.update(updateRequest, BoardVectorVO.class);
-                log.info("Updated document in vector index for nttId: {}", nttId);
-            } else {
-                // Insert new document
-                IndexRequest<BoardVectorVO> indexRequest = new IndexRequest.Builder<BoardVectorVO>()
-                        .index(vectorIndexName)
-                        .id(String.valueOf(nttId))
-                        .document(vectorVO)
-                        .build();
-
-                client.index(indexRequest);
-                log.info("Inserted new document in vector index for nttId: {}", nttId);
-            }
-        } catch (IOException e) {
-            log.warn("Error in vector operation for nttId: {}", nttId);
-        }
+    private <T> void upsert(String index, String id, T document, Class<T> type) throws IOException {
+        UpdateRequest<T, T> request = new UpdateRequest.Builder<T, T>()
+                .index(index)
+                .id(id)
+                .doc(document)
+                .docAsUpsert(true)
+                .build();
+        client.update(request, type);
     }
 
     private BoardVectorVO addVector(BoardVO boardVO) {

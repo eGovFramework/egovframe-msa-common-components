@@ -393,12 +393,12 @@ public class EgovOpenSearchManageServiceImpl extends EgovAbstractServiceImpl imp
     }
 
     @Override
-    public void reprocessFailedSync(String syncSttusCode) {
+    public int reprocessFailedSync(String syncSttusCode) {
         List<BbsSyncLog> syncLogs = egovBbsSyncLogRepository.findBySyncSttusCode(syncSttusCode);
 
         if (syncLogs.isEmpty()) {
             log.info("No items found with status '{}' to process", syncSttusCode);
-            return;
+            return 0;
         }
 
         log.info("Found {} items with status '{}' to process", syncLogs.size(), syncSttusCode);
@@ -409,7 +409,7 @@ public class EgovOpenSearchManageServiceImpl extends EgovAbstractServiceImpl imp
 
         log.info("Processing {} unique nttIds", syncLogsByNttId.size());
 
-        // 각 nttId별로 처리
+        int failed = 0;
         for (Map.Entry<Long, List<BbsSyncLog>> entry : syncLogsByNttId.entrySet()) {
             Long nttId = entry.getKey();
             List<BbsSyncLog> logsForNttId = entry.getValue();
@@ -442,6 +442,7 @@ public class EgovOpenSearchManageServiceImpl extends EgovAbstractServiceImpl imp
                     log.info("Successfully processed nttId: {} and updated {} logs", nttId, logsForNttId.size());
                 } else {
                     // 게시글을 찾을 수 없는 경우, 모든 로그를 실패로 표시
+                    failed++;
                     // 밀리초를 제거한 현재 시간 설정 (for문 밖에서 한 번만 생성)
                     Calendar calendar = Calendar.getInstance();
                     calendar.set(Calendar.MILLISECOND, 0);
@@ -455,9 +456,9 @@ public class EgovOpenSearchManageServiceImpl extends EgovAbstractServiceImpl imp
 
                     log.error("Board not found with id: {}, marked {} logs as failed", nttId, logsForNttId.size());
                 }
-            } catch (DataAccessException | BeansException e) {
-                // 오류 발생 시 모든 로그를 실패로 표시
-                log.error("Failed to process nttId due to data access or bean error: {}", nttId, e);
+            } catch (IOException | OpenSearchException | DataAccessException | BeansException e) {
+                failed++;
+                log.error("Failed to reprocess nttId: {}", nttId, e);
 
                 // 밀리초를 제거한 현재 시간 설정 (for문 밖에서 한 번만 생성)
                 Calendar calendar = Calendar.getInstance();
@@ -473,6 +474,7 @@ public class EgovOpenSearchManageServiceImpl extends EgovAbstractServiceImpl imp
         }
 
         log.info("Completed processing {} unique nttIds with status '{}'", syncLogsByNttId.size(), syncSttusCode);
+        return failed;
     }
 
 }
